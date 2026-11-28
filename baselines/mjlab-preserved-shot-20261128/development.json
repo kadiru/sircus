@@ -1,0 +1,293 @@
+{
+  "status": "completed",
+  "audit_status": "passed",
+  "checks_count": 47456,
+  "provenance": {
+    "report_sha256": "d4f04d90806c52c937faa3b09a6da296ee9df2dd4842d019e24b41bdb9646b7f",
+    "audit_sha256": "b133cc05dacaa7d211717d569fb7066d798c71dfcf98f1f1c63e2972908e0ba4",
+    "contract_sha256": "d1f6813c7610022eaa47fafb2879aa10eaef207b6ddff59aaa32f1655249354c",
+    "manifest_sha256": "a24cb33f5f4e07cedd1f235fc54505fb4e96440a33f3f2de9ff0f2ea46ca2d1f"
+  },
+  "controls": {
+    "passed": 18,
+    "total": 18
+  },
+  "physics_substeps": 64,
+  "frozen_before_test": true,
+  "attempts_per_position": 3,
+  "gpu_wait_s": 0.025106337037868798,
+  "gpu_lease_s": 392.5258602540707,
+  "native_releases": 66,
+  "positions": [
+    {
+      "id": "approach-comparison-test-01",
+      "bucket_xy_m": [
+        0.14543223038973324,
+        -0.627727072067
+      ],
+      "current": {
+        "attempts": 3,
+        "captures": 3,
+        "releases": 3,
+        "outcomes": [
+          "capture",
+          "capture",
+          "capture"
+        ],
+        "request_s": 6.514923172071576
+      },
+      "preserved": {
+        "attempts": 3,
+        "captures": 3,
+        "releases": 3,
+        "outcomes": [
+          "capture",
+          "capture",
+          "capture"
+        ],
+        "request_s": 6.515055414987728,
+        "used_fallback": 3
+      }
+    },
+    {
+      "id": "approach-comparison-test-16",
+      "bucket_xy_m": [
+        0.5646092529987037,
+        -0.3148329792166097
+      ],
+      "current": {
+        "attempts": 3,
+        "captures": 3,
+        "releases": 3,
+        "outcomes": [
+          "capture",
+          "capture",
+          "capture"
+        ],
+        "request_s": 6.130628725048155
+      },
+      "preserved": {
+        "attempts": 3,
+        "captures": 3,
+        "releases": 3,
+        "outcomes": [
+          "capture",
+          "capture",
+          "capture"
+        ],
+        "request_s": 7.176676501985639,
+        "used_fallback": 3
+      }
+    },
+    {
+      "id": "approach-comparison-test-28",
+      "bucket_xy_m": [
+        0.5772830548548046,
+        -0.12931316442184562
+      ],
+      "current": {
+        "attempts": 3,
+        "captures": 0,
+        "releases": 0,
+        "outcomes": [
+          "setup refused",
+          "setup refused",
+          "setup refused"
+        ],
+        "request_s": 30.053181861992925
+      },
+      "preserved": {
+        "attempts": 3,
+        "captures": 0,
+        "releases": 0,
+        "outcomes": [
+          "setup refused",
+          "setup refused",
+          "setup refused"
+        ],
+        "request_s": 30.053410756983794,
+        "used_fallback": 0
+      }
+    },
+    {
+      "id": "approach-comparison-test-32",
+      "bucket_xy_m": [
+        0.9369689545915315,
+        -0.03554759083512249
+      ],
+      "current": {
+        "attempts": 3,
+        "captures": 0,
+        "releases": 3,
+        "outcomes": [
+          "flight miss",
+          "flight miss",
+          "flight miss"
+        ],
+        "request_s": 31.67828399699647
+      },
+      "preserved": {
+        "attempts": 3,
+        "captures": 0,
+        "releases": 3,
+        "outcomes": [
+          "flight miss",
+          "flight miss",
+          "flight miss"
+        ],
+        "request_s": 31.67877551703714,
+        "used_fallback": 3
+      }
+    },
+    {
+      "id": "approach-comparison-test-33",
+      "bucket_xy_m": [
+        0.9269575960145259,
+        -0.058113978100502395
+      ],
+      "current": {
+        "attempts": 3,
+        "captures": 3,
+        "releases": 3,
+        "outcomes": [
+          "capture",
+          "capture",
+          "capture"
+        ],
+        "request_s": 31.34181286697276
+      },
+      "preserved": {
+        "attempts": 3,
+        "captures": 3,
+        "releases": 3,
+        "outcomes": [
+          "capture",
+          "capture",
+          "capture"
+        ],
+        "request_s": 31.34200097201392,
+        "used_fallback": 3
+      }
+    },
+    {
+      "id": "approach-comparison-test-42",
+      "bucket_xy_m": [
+        0.7685461102931301,
+        0.1274794412235576
+      ],
+      "current": {
+        "attempts": 3,
+        "captures": 3,
+        "releases": 3,
+        "outcomes": [
+          "capture",
+          "capture",
+          "capture"
+        ],
+        "request_s": 7.486112841987051
+      },
+      "preserved": {
+        "attempts": 3,
+        "captures": 3,
+        "releases": 3,
+        "outcomes": [
+          "capture",
+          "capture",
+          "capture"
+        ],
+        "request_s": 15.059497810085304,
+        "used_fallback": 3
+      }
+    },
+    {
+      "id": "approach-comparison-test-43",
+      "bucket_xy_m": [
+        0.6846913181065107,
+        0.21988649969647825
+      ],
+      "current": {
+        "attempts": 3,
+        "captures": 3,
+        "releases": 3,
+        "outcomes": [
+          "capture",
+          "capture",
+          "capture"
+        ],
+        "request_s": 12.35005841893144
+      },
+      "preserved": {
+        "attempts": 3,
+        "captures": 3,
+        "releases": 3,
+        "outcomes": [
+          "capture",
+          "capture",
+          "capture"
+        ],
+        "request_s": 13.595236188964918,
+        "used_fallback": 3
+      }
+    },
+    {
+      "id": "approach-comparison-test-44",
+      "bucket_xy_m": [
+        0.9883024929117521,
+        0.14324992219226254
+      ],
+      "current": {
+        "attempts": 3,
+        "captures": 3,
+        "releases": 3,
+        "outcomes": [
+          "capture",
+          "capture",
+          "capture"
+        ],
+        "request_s": 31.277143794111907
+      },
+      "preserved": {
+        "attempts": 3,
+        "captures": 3,
+        "releases": 3,
+        "outcomes": [
+          "capture",
+          "capture",
+          "capture"
+        ],
+        "request_s": 31.277335240971297,
+        "used_fallback": 3
+      }
+    },
+    {
+      "id": "approach-comparison-test-46",
+      "bucket_xy_m": [
+        1.120139945005891,
+        0.10855756061739869
+      ],
+      "current": {
+        "attempts": 3,
+        "captures": 0,
+        "releases": 3,
+        "outcomes": [
+          "flight miss",
+          "flight miss",
+          "flight miss"
+        ],
+        "request_s": 31.18528225994669
+      },
+      "preserved": {
+        "attempts": 3,
+        "captures": 0,
+        "releases": 3,
+        "outcomes": [
+          "flight miss",
+          "flight miss",
+          "flight miss"
+        ],
+        "request_s": 31.185517065925524,
+        "used_fallback": 3
+      }
+    }
+  ]
+}
