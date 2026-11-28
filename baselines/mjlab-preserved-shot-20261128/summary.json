@@ -1,0 +1,1368 @@
+{
+  "version": "sircus-preserved-shot-display-v1",
+  "status": "completed",
+  "phase": "completed",
+  "observed_at_unix": 1795891090.6901054,
+  "diagnosis": {
+    "version": "sircus-preserved-shot-diagnosis-v1",
+    "audit_status": "passed",
+    "checks_count": 196747,
+    "provenance": {
+      "audit_sha256": "71759b8e9a427a42bf94d39e7ed2b4c5da6370d458dae45cee8a3acf775cb964",
+      "manifest_sha256": "30e71944f9d3235868c33d5cebd09d9b31106f494272a92b27396b9a8af8b44a"
+    },
+    "findings": {
+      "checked_proposals": 144,
+      "current_historical_captures": 7,
+      "current_selected_present_in_expanded_menu": 4,
+      "declined_positions": 9,
+      "expanded_local_prefix_count": 134,
+      "expanded_rejection_counts": {
+        "action_bounds_or_minimum_distance_rejected": 20,
+        "finite_ik_unresolved": 42,
+        "proven_full_pose_wrist_reach_rejected": 81,
+        "strict_endpoint_clearance_or_pose_rejected": 1
+      },
+      "expanded_timeouts": 0,
+      "explanation": "The expanded neural prefix exhausted 16 rejected proposals and returned early with no setup. Added local variants occupied most checks. No admitted setup meant no alternative-joint branch search. The current checked command was not preserved."
+    },
+    "positions": [
+      {
+        "id": "approach-comparison-test-01",
+        "bucket_xy_m": [
+          0.14543223038973324,
+          -0.627727072067
+        ],
+        "current_checks": 3,
+        "current_admitted": 3,
+        "expanded_checks": 16,
+        "expanded_local_checks": 15,
+        "expanded_decision_s": 2.1506612369557843,
+        "rejections": [
+          {
+            "reason": "proven_full_pose_wrist_reach_rejected",
+            "count": 16
+          }
+        ],
+        "current_geometry_rank": 70
+      },
+      {
+        "id": "approach-comparison-test-16",
+        "bucket_xy_m": [
+          0.5646092529987037,
+          -0.3148329792166097
+        ],
+        "current_checks": 1,
+        "current_admitted": 1,
+        "expanded_checks": 16,
+        "expanded_local_checks": 15,
+        "expanded_decision_s": 4.109931304992642,
+        "rejections": [
+          {
+            "reason": "action_bounds_or_minimum_distance_rejected",
+            "count": 4
+          },
+          {
+            "reason": "finite_ik_unresolved",
+            "count": 12
+          }
+        ],
+        "current_geometry_rank": null
+      },
+      {
+        "id": "approach-comparison-test-28",
+        "bucket_xy_m": [
+          0.5772830548548046,
+          -0.12931316442184562
+        ],
+        "current_checks": 1,
+        "current_admitted": 1,
+        "expanded_checks": 16,
+        "expanded_local_checks": 14,
+        "expanded_decision_s": 6.104167513025459,
+        "rejections": [
+          {
+            "reason": "action_bounds_or_minimum_distance_rejected",
+            "count": 16
+          }
+        ],
+        "current_geometry_rank": null
+      },
+      {
+        "id": "approach-comparison-test-32",
+        "bucket_xy_m": [
+          0.9369689545915315,
+          -0.03554759083512249
+        ],
+        "current_checks": 13,
+        "current_admitted": 6,
+        "expanded_checks": 16,
+        "expanded_local_checks": 15,
+        "expanded_decision_s": 3.932843408023473,
+        "rejections": [
+          {
+            "reason": "proven_full_pose_wrist_reach_rejected",
+            "count": 16
+          }
+        ],
+        "current_geometry_rank": 76
+      },
+      {
+        "id": "approach-comparison-test-33",
+        "bucket_xy_m": [
+          0.9269575960145259,
+          -0.058113978100502395
+        ],
+        "current_checks": 10,
+        "current_admitted": 6,
+        "expanded_checks": 16,
+        "expanded_local_checks": 15,
+        "expanded_decision_s": 5.911256991035771,
+        "rejections": [
+          {
+            "reason": "proven_full_pose_wrist_reach_rejected",
+            "count": 16
+          }
+        ],
+        "current_geometry_rank": 76
+      },
+      {
+        "id": "approach-comparison-test-42",
+        "bucket_xy_m": [
+          0.7685461102931301,
+          0.1274794412235576
+        ],
+        "current_checks": 1,
+        "current_admitted": 1,
+        "expanded_checks": 16,
+        "expanded_local_checks": 15,
+        "expanded_decision_s": 8.576590412994847,
+        "rejections": [
+          {
+            "reason": "finite_ik_unresolved",
+            "count": 15
+          },
+          {
+            "reason": "proven_full_pose_wrist_reach_rejected",
+            "count": 1
+          }
+        ],
+        "current_geometry_rank": null
+      },
+      {
+        "id": "approach-comparison-test-43",
+        "bucket_xy_m": [
+          0.6846913181065107,
+          0.21988649969647825
+        ],
+        "current_checks": 6,
+        "current_admitted": 5,
+        "expanded_checks": 16,
+        "expanded_local_checks": 15,
+        "expanded_decision_s": 4.909697955008596,
+        "rejections": [
+          {
+            "reason": "finite_ik_unresolved",
+            "count": 15
+          },
+          {
+            "reason": "strict_endpoint_clearance_or_pose_rejected",
+            "count": 1
+          }
+        ],
+        "current_geometry_rank": 60
+      },
+      {
+        "id": "approach-comparison-test-44",
+        "bucket_xy_m": [
+          0.9883024929117521,
+          0.14324992219226254
+        ],
+        "current_checks": 20,
+        "current_admitted": 13,
+        "expanded_checks": 16,
+        "expanded_local_checks": 15,
+        "expanded_decision_s": 2.6373332730145194,
+        "rejections": [
+          {
+            "reason": "proven_full_pose_wrist_reach_rejected",
+            "count": 16
+          }
+        ],
+        "current_geometry_rank": null
+      },
+      {
+        "id": "approach-comparison-test-46",
+        "bucket_xy_m": [
+          1.120139945005891,
+          0.10855756061739869
+        ],
+        "current_checks": 4,
+        "current_admitted": 3,
+        "expanded_checks": 16,
+        "expanded_local_checks": 15,
+        "expanded_decision_s": 5.4020592420129105,
+        "rejections": [
+          {
+            "reason": "proven_full_pose_wrist_reach_rejected",
+            "count": 16
+          }
+        ],
+        "current_geometry_rank": null
+      }
+    ]
+  },
+  "development": {
+    "status": "completed",
+    "audit_status": "passed",
+    "checks_count": 47456,
+    "provenance": {
+      "report_sha256": "d4f04d90806c52c937faa3b09a6da296ee9df2dd4842d019e24b41bdb9646b7f",
+      "audit_sha256": "b133cc05dacaa7d211717d569fb7066d798c71dfcf98f1f1c63e2972908e0ba4",
+      "contract_sha256": "d1f6813c7610022eaa47fafb2879aa10eaef207b6ddff59aaa32f1655249354c",
+      "manifest_sha256": "a24cb33f5f4e07cedd1f235fc54505fb4e96440a33f3f2de9ff0f2ea46ca2d1f"
+    },
+    "controls": {
+      "passed": 18,
+      "total": 18
+    },
+    "physics_substeps": 64,
+    "frozen_before_test": true,
+    "attempts_per_position": 3,
+    "gpu_wait_s": 0.025106337037868798,
+    "gpu_lease_s": 392.5258602540707,
+    "native_releases": 66,
+    "positions": [
+      {
+        "id": "approach-comparison-test-01",
+        "bucket_xy_m": [
+          0.14543223038973324,
+          -0.627727072067
+        ],
+        "current": {
+          "attempts": 3,
+          "captures": 3,
+          "releases": 3,
+          "outcomes": [
+            "capture",
+            "capture",
+            "capture"
+          ],
+          "request_s": 6.514923172071576
+        },
+        "preserved": {
+          "attempts": 3,
+          "captures": 3,
+          "releases": 3,
+          "outcomes": [
+            "capture",
+            "capture",
+            "capture"
+          ],
+          "request_s": 6.515055414987728,
+          "used_fallback": 3
+        }
+      },
+      {
+        "id": "approach-comparison-test-16",
+        "bucket_xy_m": [
+          0.5646092529987037,
+          -0.3148329792166097
+        ],
+        "current": {
+          "attempts": 3,
+          "captures": 3,
+          "releases": 3,
+          "outcomes": [
+            "capture",
+            "capture",
+            "capture"
+          ],
+          "request_s": 6.130628725048155
+        },
+        "preserved": {
+          "attempts": 3,
+          "captures": 3,
+          "releases": 3,
+          "outcomes": [
+            "capture",
+            "capture",
+            "capture"
+          ],
+          "request_s": 7.176676501985639,
+          "used_fallback": 3
+        }
+      },
+      {
+        "id": "approach-comparison-test-28",
+        "bucket_xy_m": [
+          0.5772830548548046,
+          -0.12931316442184562
+        ],
+        "current": {
+          "attempts": 3,
+          "captures": 0,
+          "releases": 0,
+          "outcomes": [
+            "setup refused",
+            "setup refused",
+            "setup refused"
+          ],
+          "request_s": 30.053181861992925
+        },
+        "preserved": {
+          "attempts": 3,
+          "captures": 0,
+          "releases": 0,
+          "outcomes": [
+            "setup refused",
+            "setup refused",
+            "setup refused"
+          ],
+          "request_s": 30.053410756983794,
+          "used_fallback": 0
+        }
+      },
+      {
+        "id": "approach-comparison-test-32",
+        "bucket_xy_m": [
+          0.9369689545915315,
+          -0.03554759083512249
+        ],
+        "current": {
+          "attempts": 3,
+          "captures": 0,
+          "releases": 3,
+          "outcomes": [
+            "flight miss",
+            "flight miss",
+            "flight miss"
+          ],
+          "request_s": 31.67828399699647
+        },
+        "preserved": {
+          "attempts": 3,
+          "captures": 0,
+          "releases": 3,
+          "outcomes": [
+            "flight miss",
+            "flight miss",
+            "flight miss"
+          ],
+          "request_s": 31.67877551703714,
+          "used_fallback": 3
+        }
+      },
+      {
+        "id": "approach-comparison-test-33",
+        "bucket_xy_m": [
+          0.9269575960145259,
+          -0.058113978100502395
+        ],
+        "current": {
+          "attempts": 3,
+          "captures": 3,
+          "releases": 3,
+          "outcomes": [
+            "capture",
+            "capture",
+            "capture"
+          ],
+          "request_s": 31.34181286697276
+        },
+        "preserved": {
+          "attempts": 3,
+          "captures": 3,
+          "releases": 3,
+          "outcomes": [
+            "capture",
+            "capture",
+            "capture"
+          ],
+          "request_s": 31.34200097201392,
+          "used_fallback": 3
+        }
+      },
+      {
+        "id": "approach-comparison-test-42",
+        "bucket_xy_m": [
+          0.7685461102931301,
+          0.1274794412235576
+        ],
+        "current": {
+          "attempts": 3,
+          "captures": 3,
+          "releases": 3,
+          "outcomes": [
+            "capture",
+            "capture",
+            "capture"
+          ],
+          "request_s": 7.486112841987051
+        },
+        "preserved": {
+          "attempts": 3,
+          "captures": 3,
+          "releases": 3,
+          "outcomes": [
+            "capture",
+            "capture",
+            "capture"
+          ],
+          "request_s": 15.059497810085304,
+          "used_fallback": 3
+        }
+      },
+      {
+        "id": "approach-comparison-test-43",
+        "bucket_xy_m": [
+          0.6846913181065107,
+          0.21988649969647825
+        ],
+        "current": {
+          "attempts": 3,
+          "captures": 3,
+          "releases": 3,
+          "outcomes": [
+            "capture",
+            "capture",
+            "capture"
+          ],
+          "request_s": 12.35005841893144
+        },
+        "preserved": {
+          "attempts": 3,
+          "captures": 3,
+          "releases": 3,
+          "outcomes": [
+            "capture",
+            "capture",
+            "capture"
+          ],
+          "request_s": 13.595236188964918,
+          "used_fallback": 3
+        }
+      },
+      {
+        "id": "approach-comparison-test-44",
+        "bucket_xy_m": [
+          0.9883024929117521,
+          0.14324992219226254
+        ],
+        "current": {
+          "attempts": 3,
+          "captures": 3,
+          "releases": 3,
+          "outcomes": [
+            "capture",
+            "capture",
+            "capture"
+          ],
+          "request_s": 31.277143794111907
+        },
+        "preserved": {
+          "attempts": 3,
+          "captures": 3,
+          "releases": 3,
+          "outcomes": [
+            "capture",
+            "capture",
+            "capture"
+          ],
+          "request_s": 31.277335240971297,
+          "used_fallback": 3
+        }
+      },
+      {
+        "id": "approach-comparison-test-46",
+        "bucket_xy_m": [
+          1.120139945005891,
+          0.10855756061739869
+        ],
+        "current": {
+          "attempts": 3,
+          "captures": 0,
+          "releases": 3,
+          "outcomes": [
+            "flight miss",
+            "flight miss",
+            "flight miss"
+          ],
+          "request_s": 31.18528225994669
+        },
+        "preserved": {
+          "attempts": 3,
+          "captures": 0,
+          "releases": 3,
+          "outcomes": [
+            "flight miss",
+            "flight miss",
+            "flight miss"
+          ],
+          "request_s": 31.185517065925524,
+          "used_fallback": 3
+        }
+      }
+    ]
+  },
+  "fresh": {
+    "status": "completed",
+    "audit_status": "passed",
+    "checks_count": 189878,
+    "provenance": {
+      "report_sha256": "f1f0b37b183f494b0cbe12fce99d3118d4b6a843dc4839c14bcf36e1457c0e6b",
+      "audit_sha256": "8279becaa9fe724188d97c285a00fb73ba568adc98575a0e81d27537cb4d3071",
+      "contract_sha256": "9120ad20dbd43083bd0e5bc9cf63b0e38320e6802098504550a0a5a0e51f059f",
+      "manifest_sha256": "aa2d479ecf8a6824e5fb525568803aa2a57d271616794d56709f3ac6c42bf09e"
+    },
+    "controls": {
+      "passed": 18,
+      "total": 18
+    },
+    "physics_substeps": 64,
+    "frozen_before_test": true,
+    "attempts_per_position": 1,
+    "gpu_wait_s": 30.03312180703506,
+    "gpu_lease_s": 452.0496493210085,
+    "native_releases": 118,
+    "positions": 50,
+    "methods": [
+      {
+        "id": "current",
+        "attempts": 50,
+        "captures": 47,
+        "releases": 50,
+        "setup_rejections": 0,
+        "released_misses": 3,
+        "invalid_physics": 0,
+        "request_s": {
+          "mean": 13.292785949937533,
+          "median": 6.897290832013823,
+          "p90": 30.043294728035107
+        }
+      },
+      {
+        "id": "preserved",
+        "attempts": 50,
+        "captures": 40,
+        "releases": 50,
+        "setup_rejections": 0,
+        "released_misses": 10,
+        "invalid_physics": 0,
+        "request_s": {
+          "mean": 18.196219093098772,
+          "median": 16.75798026402481,
+          "p90": 30.83751913101878
+        }
+      }
+    ],
+    "results": [
+      {
+        "id": "preserved-fresh-00",
+        "bucket_xy_m": [
+          0.207874378824224,
+          -0.5785136431901157
+        ],
+        "current": {
+          "outcome": "capture",
+          "request_s": 3.827644297038205
+        },
+        "preserved": {
+          "outcome": "capture",
+          "request_s": 6.790083830943331,
+          "used_fallback": false
+        }
+      },
+      {
+        "id": "preserved-fresh-01",
+        "bucket_xy_m": [
+          0.1275325250812314,
+          -0.5111458446660708
+        ],
+        "current": {
+          "outcome": "capture",
+          "request_s": 3.682592779980041
+        },
+        "preserved": {
+          "outcome": "capture",
+          "request_s": 4.646113180089742,
+          "used_fallback": true
+        }
+      },
+      {
+        "id": "preserved-fresh-02",
+        "bucket_xy_m": [
+          0.3799993416981666,
+          -0.5603678261992157
+        ],
+        "current": {
+          "outcome": "capture",
+          "request_s": 5.186672924901359
+        },
+        "preserved": {
+          "outcome": "capture",
+          "request_s": 6.228673612000421,
+          "used_fallback": false
+        }
+      },
+      {
+        "id": "preserved-fresh-03",
+        "bucket_xy_m": [
+          0.33410775129712944,
+          -0.619213127878307
+        ],
+        "current": {
+          "outcome": "capture",
+          "request_s": 3.290986404987052
+        },
+        "preserved": {
+          "outcome": "capture",
+          "request_s": 6.489320288063027,
+          "used_fallback": false
+        }
+      },
+      {
+        "id": "preserved-fresh-04",
+        "bucket_xy_m": [
+          0.5383158684725404,
+          -0.559789414234577
+        ],
+        "current": {
+          "outcome": "capture",
+          "request_s": 3.2874052370898426
+        },
+        "preserved": {
+          "outcome": "capture",
+          "request_s": 13.066175544983707,
+          "used_fallback": false
+        }
+      },
+      {
+        "id": "preserved-fresh-05",
+        "bucket_xy_m": [
+          0.5657744082831799,
+          -0.5981549772615081
+        ],
+        "current": {
+          "outcome": "capture",
+          "request_s": 2.949060893035494
+        },
+        "preserved": {
+          "outcome": "capture",
+          "request_s": 10.306961457012221,
+          "used_fallback": false
+        }
+      },
+      {
+        "id": "preserved-fresh-06",
+        "bucket_xy_m": [
+          0.7359766847330828,
+          -0.5669572796237653
+        ],
+        "current": {
+          "outcome": "capture",
+          "request_s": 18.355952410958707
+        },
+        "preserved": {
+          "outcome": "capture",
+          "request_s": 18.356155871995725,
+          "used_fallback": false
+        }
+      },
+      {
+        "id": "preserved-fresh-07",
+        "bucket_xy_m": [
+          0.7998286860892985,
+          -0.6032286705255899
+        ],
+        "current": {
+          "outcome": "capture",
+          "request_s": 6.996126624988392
+        },
+        "preserved": {
+          "outcome": "capture",
+          "request_s": 8.506136829964817,
+          "used_fallback": false
+        }
+      },
+      {
+        "id": "preserved-fresh-08",
+        "bucket_xy_m": [
+          0.9797805793872613,
+          -0.5732276240746255
+        ],
+        "current": {
+          "outcome": "capture",
+          "request_s": 24.031492891022936
+        },
+        "preserved": {
+          "outcome": "flight miss",
+          "request_s": 30.05733108893037,
+          "used_fallback": false
+        }
+      },
+      {
+        "id": "preserved-fresh-09",
+        "bucket_xy_m": [
+          0.9847318484445924,
+          -0.6074367166651623
+        ],
+        "current": {
+          "outcome": "capture",
+          "request_s": 30.0316329569323
+        },
+        "preserved": {
+          "outcome": "capture",
+          "request_s": 30.031848298036493,
+          "used_fallback": false
+        }
+      },
+      {
+        "id": "preserved-fresh-10",
+        "bucket_xy_m": [
+          1.1375502769163621,
+          -0.5228536991948312
+        ],
+        "current": {
+          "outcome": "capture",
+          "request_s": 30.05126704496797
+        },
+        "preserved": {
+          "outcome": "capture",
+          "request_s": 30.06653911806643,
+          "used_fallback": false
+        }
+      },
+      {
+        "id": "preserved-fresh-11",
+        "bucket_xy_m": [
+          1.2352939906165814,
+          -0.5938204494996587
+        ],
+        "current": {
+          "outcome": "capture",
+          "request_s": 28.26503848307766
+        },
+        "preserved": {
+          "outcome": "capture",
+          "request_s": 32.61335506499745,
+          "used_fallback": false
+        }
+      },
+      {
+        "id": "preserved-fresh-12",
+        "bucket_xy_m": [
+          0.1883258938881919,
+          -0.2942225060973686
+        ],
+        "current": {
+          "outcome": "capture",
+          "request_s": 7.671434549964033
+        },
+        "preserved": {
+          "outcome": "capture",
+          "request_s": 7.671601405018009,
+          "used_fallback": false
+        }
+      },
+      {
+        "id": "preserved-fresh-13",
+        "bucket_xy_m": [
+          0.10573001420123851,
+          -0.28806474743592586
+        ],
+        "current": {
+          "outcome": "capture",
+          "request_s": 5.750900293933228
+        },
+        "preserved": {
+          "outcome": "capture",
+          "request_s": 13.499355586012825,
+          "used_fallback": false
+        }
+      },
+      {
+        "id": "preserved-fresh-14",
+        "bucket_xy_m": [
+          0.36895420621148867,
+          -0.27749054453947286
+        ],
+        "current": {
+          "outcome": "capture",
+          "request_s": 5.480058914981782
+        },
+        "preserved": {
+          "outcome": "capture",
+          "request_s": 23.13496260694228,
+          "used_fallback": false
+        }
+      },
+      {
+        "id": "preserved-fresh-15",
+        "bucket_xy_m": [
+          0.4452964984494004,
+          -0.23593204490516206
+        ],
+        "current": {
+          "outcome": "capture",
+          "request_s": 4.773108503082767
+        },
+        "preserved": {
+          "outcome": "flight miss",
+          "request_s": 31.97782432101667,
+          "used_fallback": false
+        }
+      },
+      {
+        "id": "preserved-fresh-16",
+        "bucket_xy_m": [
+          0.5667709532230735,
+          -0.3380998917533107
+        ],
+        "current": {
+          "outcome": "capture",
+          "request_s": 3.6874558710260317
+        },
+        "preserved": {
+          "outcome": "capture",
+          "request_s": 5.28115557692945,
+          "used_fallback": false
+        }
+      },
+      {
+        "id": "preserved-fresh-17",
+        "bucket_xy_m": [
+          0.5910553913448164,
+          -0.2061845161087243
+        ],
+        "current": {
+          "outcome": "capture",
+          "request_s": 3.5351514510111883
+        },
+        "preserved": {
+          "outcome": "capture",
+          "request_s": 3.535352703067474,
+          "used_fallback": true
+        }
+      },
+      {
+        "id": "preserved-fresh-18",
+        "bucket_xy_m": [
+          0.7556332639422098,
+          -0.2830397118611482
+        ],
+        "current": {
+          "outcome": "capture",
+          "request_s": 2.747643223963678
+        },
+        "preserved": {
+          "outcome": "capture",
+          "request_s": 3.029317014035769,
+          "used_fallback": false
+        }
+      },
+      {
+        "id": "preserved-fresh-19",
+        "bucket_xy_m": [
+          0.8337757343246817,
+          -0.3452875511087025
+        ],
+        "current": {
+          "outcome": "capture",
+          "request_s": 5.819276095018722
+        },
+        "preserved": {
+          "outcome": "flight miss",
+          "request_s": 15.51031847903505,
+          "used_fallback": false
+        }
+      },
+      {
+        "id": "preserved-fresh-20",
+        "bucket_xy_m": [
+          0.9828762018567715,
+          -0.2809866199840775
+        ],
+        "current": {
+          "outcome": "capture",
+          "request_s": 23.430351254995912
+        },
+        "preserved": {
+          "outcome": "flight miss",
+          "request_s": 30.065752884023823,
+          "used_fallback": false
+        }
+      },
+      {
+        "id": "preserved-fresh-21",
+        "bucket_xy_m": [
+          0.9713721317501159,
+          -0.38630291539683304
+        ],
+        "current": {
+          "outcome": "capture",
+          "request_s": 6.2931573970709
+        },
+        "preserved": {
+          "outcome": "flight miss",
+          "request_s": 30.050795738003217,
+          "used_fallback": false
+        }
+      },
+      {
+        "id": "preserved-fresh-22",
+        "bucket_xy_m": [
+          1.1712685882485436,
+          -0.26989597169615115
+        ],
+        "current": {
+          "outcome": "capture",
+          "request_s": 26.853793745976873
+        },
+        "preserved": {
+          "outcome": "capture",
+          "request_s": 26.85393884195946,
+          "used_fallback": false
+        }
+      },
+      {
+        "id": "preserved-fresh-23",
+        "bucket_xy_m": [
+          1.204259135298648,
+          -0.30192074930376867
+        ],
+        "current": {
+          "outcome": "capture",
+          "request_s": 3.982767638983205
+        },
+        "preserved": {
+          "outcome": "capture",
+          "request_s": 31.654994813958183,
+          "used_fallback": false
+        }
+      },
+      {
+        "id": "preserved-fresh-24",
+        "bucket_xy_m": [
+          0.19585299678701945,
+          -0.14004474488344476
+        ],
+        "current": {
+          "outcome": "capture",
+          "request_s": 6.868270809063688
+        },
+        "preserved": {
+          "outcome": "capture",
+          "request_s": 30.063472529989667,
+          "used_fallback": false
+        }
+      },
+      {
+        "id": "preserved-fresh-25",
+        "bucket_xy_m": [
+          0.15202058549518788,
+          -0.17822616292979737
+        ],
+        "current": {
+          "outcome": "capture",
+          "request_s": 8.080738895921968
+        },
+        "preserved": {
+          "outcome": "capture",
+          "request_s": 16.79656862700358,
+          "used_fallback": false
+        }
+      },
+      {
+        "id": "preserved-fresh-26",
+        "bucket_xy_m": [
+          0.4014065599203594,
+          -0.032380317172516646
+        ],
+        "current": {
+          "outcome": "capture",
+          "request_s": 11.495708053000271
+        },
+        "preserved": {
+          "outcome": "capture",
+          "request_s": 11.495904888957739,
+          "used_fallback": true
+        }
+      },
+      {
+        "id": "preserved-fresh-27",
+        "bucket_xy_m": [
+          0.37674904900071565,
+          -0.008550703829271339
+        ],
+        "current": {
+          "outcome": "capture",
+          "request_s": 3.558382314047776
+        },
+        "preserved": {
+          "outcome": "capture",
+          "request_s": 15.02922749100253,
+          "used_fallback": false
+        }
+      },
+      {
+        "id": "preserved-fresh-28",
+        "bucket_xy_m": [
+          0.5781853427313405,
+          -0.03558893213128003
+        ],
+        "current": {
+          "outcome": "capture",
+          "request_s": 30.837398247909732
+        },
+        "preserved": {
+          "outcome": "capture",
+          "request_s": 30.83751913101878,
+          "used_fallback": false
+        }
+      },
+      {
+        "id": "preserved-fresh-29",
+        "bucket_xy_m": [
+          0.5150204903965768,
+          -0.0875069523631778
+        ],
+        "current": {
+          "outcome": "capture",
+          "request_s": 30.028326023952104
+        },
+        "preserved": {
+          "outcome": "capture",
+          "request_s": 30.02851551293861,
+          "used_fallback": false
+        }
+      },
+      {
+        "id": "preserved-fresh-30",
+        "bucket_xy_m": [
+          0.8066034537118032,
+          -0.04403919068079422
+        ],
+        "current": {
+          "outcome": "capture",
+          "request_s": 30.029488821979612
+        },
+        "preserved": {
+          "outcome": "flight miss",
+          "request_s": 30.05559989705216,
+          "used_fallback": false
+        }
+      },
+      {
+        "id": "preserved-fresh-31",
+        "bucket_xy_m": [
+          0.8554209804912088,
+          -0.14714757804916728
+        ],
+        "current": {
+          "outcome": "capture",
+          "request_s": 23.251104576978832
+        },
+        "preserved": {
+          "outcome": "capture",
+          "request_s": 23.25127609190531,
+          "used_fallback": true
+        }
+      },
+      {
+        "id": "preserved-fresh-32",
+        "bucket_xy_m": [
+          0.9334189014800742,
+          -0.09626428534571327
+        ],
+        "current": {
+          "outcome": "capture",
+          "request_s": 18.70947951602284
+        },
+        "preserved": {
+          "outcome": "capture",
+          "request_s": 18.709644534043036,
+          "used_fallback": true
+        }
+      },
+      {
+        "id": "preserved-fresh-33",
+        "bucket_xy_m": [
+          0.9790024459270982,
+          -0.043197301563196205
+        ],
+        "current": {
+          "outcome": "flight miss",
+          "request_s": 30.86441968998406
+        },
+        "preserved": {
+          "outcome": "flight miss",
+          "request_s": 30.864578062086366,
+          "used_fallback": true
+        }
+      },
+      {
+        "id": "preserved-fresh-34",
+        "bucket_xy_m": [
+          1.1662054503312558,
+          -0.13200217588321497
+        ],
+        "current": {
+          "outcome": "flight miss",
+          "request_s": 30.043294728035107
+        },
+        "preserved": {
+          "outcome": "flight miss",
+          "request_s": 30.043444167007692,
+          "used_fallback": false
+        }
+      },
+      {
+        "id": "preserved-fresh-35",
+        "bucket_xy_m": [
+          1.1980323864269988,
+          -0.19451612639214838
+        ],
+        "current": {
+          "outcome": "capture",
+          "request_s": 30.058306570979767
+        },
+        "preserved": {
+          "outcome": "flight miss",
+          "request_s": 30.05850796296727,
+          "used_fallback": false
+        }
+      },
+      {
+        "id": "preserved-fresh-36",
+        "bucket_xy_m": [
+          0.2073483064859219,
+          0.1401633972884161
+        ],
+        "current": {
+          "outcome": "capture",
+          "request_s": 5.057525516021997
+        },
+        "preserved": {
+          "outcome": "capture",
+          "request_s": 16.719391901046038,
+          "used_fallback": false
+        }
+      },
+      {
+        "id": "preserved-fresh-37",
+        "bucket_xy_m": [
+          0.13041352570323372,
+          0.1571747646442924
+        ],
+        "current": {
+          "outcome": "capture",
+          "request_s": 28.165843188064173
+        },
+        "preserved": {
+          "outcome": "capture",
+          "request_s": 28.166194357909262,
+          "used_fallback": false
+        }
+      },
+      {
+        "id": "preserved-fresh-38",
+        "bucket_xy_m": [
+          0.34203268467474773,
+          0.11245284672700889
+        ],
+        "current": {
+          "outcome": "capture",
+          "request_s": 5.170786831062287
+        },
+        "preserved": {
+          "outcome": "capture",
+          "request_s": 5.170940728974529,
+          "used_fallback": false
+        }
+      },
+      {
+        "id": "preserved-fresh-39",
+        "bucket_xy_m": [
+          0.4177961957238117,
+          0.24014036242106762
+        ],
+        "current": {
+          "outcome": "capture",
+          "request_s": 5.945758762070909
+        },
+        "preserved": {
+          "outcome": "capture",
+          "request_s": 5.9459510809974745,
+          "used_fallback": false
+        }
+      },
+      {
+        "id": "preserved-fresh-40",
+        "bucket_xy_m": [
+          0.5280345724513994,
+          0.17945554626822413
+        ],
+        "current": {
+          "outcome": "capture",
+          "request_s": 2.8986266430001706
+        },
+        "preserved": {
+          "outcome": "capture",
+          "request_s": 5.5984798449790105,
+          "used_fallback": false
+        }
+      },
+      {
+        "id": "preserved-fresh-41",
+        "bucket_xy_m": [
+          0.5721613593998445,
+          0.19490834353615846
+        ],
+        "current": {
+          "outcome": "capture",
+          "request_s": 8.137668756069615
+        },
+        "preserved": {
+          "outcome": "capture",
+          "request_s": 8.137774768052623,
+          "used_fallback": false
+        }
+      },
+      {
+        "id": "preserved-fresh-42",
+        "bucket_xy_m": [
+          0.7975993856851665,
+          0.1774841975446725
+        ],
+        "current": {
+          "outcome": "capture",
+          "request_s": 9.338323010946624
+        },
+        "preserved": {
+          "outcome": "capture",
+          "request_s": 9.338435422978364,
+          "used_fallback": true
+        }
+      },
+      {
+        "id": "preserved-fresh-43",
+        "bucket_xy_m": [
+          0.7897630134283906,
+          0.2345234791526633
+        ],
+        "current": {
+          "outcome": "capture",
+          "request_s": 5.455719680991024
+        },
+        "preserved": {
+          "outcome": "capture",
+          "request_s": 5.455865891999565,
+          "used_fallback": true
+        }
+      },
+      {
+        "id": "preserved-fresh-44",
+        "bucket_xy_m": [
+          0.908791188819057,
+          0.15981008835805122
+        ],
+        "current": {
+          "outcome": "capture",
+          "request_s": 4.768523206934333
+        },
+        "preserved": {
+          "outcome": "capture",
+          "request_s": 5.1372476919787005,
+          "used_fallback": true
+        }
+      },
+      {
+        "id": "preserved-fresh-45",
+        "bucket_xy_m": [
+          0.9771812869664924,
+          0.19580275134879846
+        ],
+        "current": {
+          "outcome": "capture",
+          "request_s": 3.4865582099882886
+        },
+        "preserved": {
+          "outcome": "capture",
+          "request_s": 3.486720835091546,
+          "used_fallback": false
+        }
+      },
+      {
+        "id": "preserved-fresh-46",
+        "bucket_xy_m": [
+          1.1102087671045484,
+          0.16745242884501205
+        ],
+        "current": {
+          "outcome": "capture",
+          "request_s": 30.22509993193671
+        },
+        "preserved": {
+          "outcome": "capture",
+          "request_s": 31.61211674893275,
+          "used_fallback": false
+        }
+      },
+      {
+        "id": "preserved-fresh-47",
+        "bucket_xy_m": [
+          1.1378974685869143,
+          0.19653365660952554
+        ],
+        "current": {
+          "outcome": "flight miss",
+          "request_s": 30.033957571024075
+        },
+        "preserved": {
+          "outcome": "capture",
+          "request_s": 30.039374673971906,
+          "used_fallback": false
+        }
+      },
+      {
+        "id": "preserved-fresh-48",
+        "bucket_xy_m": [
+          0.18785196616935984,
+          -0.1261803767102878
+        ],
+        "current": {
+          "outcome": "capture",
+          "request_s": 6.926310854963958
+        },
+        "preserved": {
+          "outcome": "capture",
+          "request_s": 8.295702354982495,
+          "used_fallback": false
+        }
+      },
+      {
+        "id": "preserved-fresh-49",
+        "bucket_xy_m": [
+          1.235586146206033,
+          -0.17977246485509152
+        ],
+        "current": {
+          "outcome": "capture",
+          "request_s": 5.2227051969384775
+        },
+        "preserved": {
+          "outcome": "flight miss",
+          "request_s": 30.04843530198559,
+          "used_fallback": false
+        }
+      }
+    ],
+    "reserved_worker_window_s": {
+      "mean": 27.248789147287606,
+      "median": 22.115512117976323,
+      "p90": 56.48767601698637
+    }
+  },
+  "progress_text": "Development repeats and the 50-position test are complete and independently audited."
+}
