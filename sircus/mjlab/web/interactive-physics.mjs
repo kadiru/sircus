@@ -1631,7 +1631,7 @@ function renderPreservedShot(root, raw) {
   if (preservedDevelopmentReady(raw.development)) {
     const d = raw.development;
     find('development-status').textContent = `Matched repeats at the nine known problem positions. ${d.controls.passed}/${d.controls.total} controls passed. These are development checks, not new-position generalization.`;
-    table('development', ['Case · bucket X, Y (mm)', 'Current captures / attempts', 'Preserved captures / attempts', 'Current / preserved releases', 'Preserved current-shot uses'], d.positions.map(r => [
+    table('development', ['Case · bucket X, Y (mm)', 'Current captures / attempts', 'Expanded + fallback captures / attempts', 'Current / preserved releases', 'Preserved current-shot uses'], d.positions.map(r => [
       `${short(r.id)} · ${xy(r)}`, `${r.current.captures} / ${r.current.attempts}`, `${r.preserved.captures} / ${r.preserved.attempts}`,
       `${r.current.releases} / ${r.preserved.releases}`, r.preserved.used_fallback,
     ]));
@@ -1641,15 +1641,15 @@ function renderPreservedShot(root, raw) {
   if (preservedFreshReady(raw.fresh)) {
     const f = raw.fresh, methods = METHODS.map(id => f.methods.find(m => m.id === id)), pair = preservedPaired(f.results);
     find('fresh-status').textContent = '50 fresh positions complete. Both methods were frozen before testing; each gets at most one drop per position. Setup refusals remain in the denominator.';
-    table('outcomes', ['Result', 'Current planner', 'Planner preserving a checked shot'], [
+    table('outcomes', ['Result', 'Current planner', 'Expanded search + fallback'], [
       ['Captured and retained', ...methods.map(m => `${m.captures} / 50 (${2 * m.captures}%)`)],
       ['Released balls', ...methods.map(m => m.releases)], ['No checked setup', ...methods.map(m => m.setup_rejections)],
       ['Released but missed', ...methods.map(m => m.released_misses)], ['Invalid physics', ...methods.map(m => m.invalid_physics)],
     ]);
-    find('paired').textContent = `Both captured ${pair.both} positions. Preserving a checked shot gained ${pair.preserved_only}, lost ${pair.current_only}; neither captured ${pair.neither}. The current checked shot was retained at ${pair.fallback}/50 positions.`;
-    table('times', ['Full planning request (seconds)', 'Current planner', 'Planner preserving a checked shot'], [['mean', 'Mean'], ['median', 'Median'], ['p90', '90th percentile']].map(([key, label]) => [label, ...methods.map(m => m.request_s[key].toFixed(2))]));
-    find('timing-note').textContent = 'Times are measured full request wall time, including initialization and optional expansion, across all 50 positions. Inner worker decision clocks are not substituted for end-to-end time. GPU queue wait and native drop execution are separate.';
-    table('positions', ['Bucket X, Y (mm)', 'Current outcome', 'Preserved outcome', 'Current shot retained?', 'Full request seconds: current / preserved'], f.results.map(r => [
+    find('paired').textContent = `Both captured ${pair.both} positions. Expanded search with fallback gained ${pair.preserved_only}, lost ${pair.current_only}; neither captured ${pair.neither}. The current checked shot was retained at ${pair.fallback}/50 positions.`;
+    table('times', ['Full planning request (seconds)', 'Current planner', 'Expanded search + fallback'], [['mean', 'Mean'], ['median', 'Median'], ['p90', '90th percentile']].map(([key, label]) => [label, ...methods.map(m => m.request_s[key].toFixed(2))]));
+    find('timing-note').textContent = 'The combined method uses two concurrent CPU planning lanes, each with a 30-second decision allowance; current alone uses one. This is not an equal-CPU-cost comparison. Current timings come from its shared lane in this paired experiment. Measured full request wall time includes initialization; the combined method waits for both searches. GPU queue wait and native drop execution are separate.';
+    table('positions', ['Bucket X, Y (mm)', 'Current outcome', 'Expanded + fallback outcome', 'Current shot retained?', 'Full request seconds: current / preserved'], f.results.map(r => [
       xy(r), r.current.outcome, r.preserved.outcome, r.preserved.used_fallback ? 'Yes' : 'No', `${r.current.request_s.toFixed(2)} / ${r.preserved.request_s.toFixed(2)}`,
     ]));
     proofs.push(`Fresh report ${f.provenance.report_sha256}; audit ${f.provenance.audit_sha256}; frozen contract ${f.provenance.contract_sha256}; evidence ${f.provenance.manifest_sha256}.`);

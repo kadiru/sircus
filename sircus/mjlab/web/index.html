@@ -9,8 +9,8 @@
 </section>
 <div class="result" role="status" aria-live="polite"><span class="status-dot" id="resultDot"></span><div><strong id="resultTitle">Waiting for the learning study</strong><p id="resultText">Manual solves unlock after the completed study and frozen-checkpoint evaluation.</p></div></div>
 <section id="preservedShot" class="results-section fast-planning-section" hidden>
-<p class="eyebrow">KEEP A CHECKED SHOT · THEN TRY ALTERNATIVES</p><h2>Can we improve a shot without losing a usable setup?</h2>
-<p class="scope-note">The earlier expanded search found no usable arm setup at nine positions where the current planner did. This study preserves the current planner’s fully checked shot while examining alternatives. If an alternative fails its checks or runs out of time, the checked shot remains available.</p>
+<p class="eyebrow">TWO PARALLEL SEARCHES · KEEP A CHECKED FALLBACK</p><h2>Can we improve a shot without losing a usable setup?</h2>
+<p class="scope-note">The earlier expanded search found no usable arm setup at nine positions where the current planner did. Here both planners run in parallel. Use expanded search’s checked shot if it finds one; otherwise retain the current planner’s exact checked shot. If neither finishes a checked shot in this request, no ball is released.</p>
 <p data-preserved-shot="status" class="subtle" role="status"></p><p data-preserved-shot="progress" class="fine"></p>
 <h3>1 · Why the nine setups were lost</h3><p data-preserved-shot="diagnosis-status" class="fine"></p>
 <div data-preserved-shot="diagnosis" class="table-wrap" tabindex="0" role="region" aria-label="Nine historical setup failures and candidate ordering"></div>

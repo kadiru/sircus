@@ -64,3 +64,19 @@ geometry supplies inputs; this experiment uses no camera perception.
 The RTX 4090 is leased for native execution only. The 4070 workload, Isaac
 installation, live interactive planner and existing services stay unchanged.
 Prior results, recipes and recordings are preserved. No model is retrained.
+
+## Nine-position development result
+
+The frozen rule retained a checked current shot at eight positions. Six
+captured on all three repeats; two missed on all three repeats. At the ninth
+position, (577.283, -129.313) mm, the current planner also returned no shot:
+its expensive arm-path check reached the 30-second deadline. Its historical
+plan had finished at 28.510 seconds, leaving only 1.490 seconds of margin.
+The evidence establishes deadline sensitivity, not an unreachable pose or
+the exact cause of the timing change.
+
+Both methods therefore captured 18 of 27 attempted slots, with 24 physical
+simulation releases and three no-release slots each. Every paired repeat
+had the same outcome. All 18 controls passed. The 66 native releases took
+392.526 seconds of the 4090 lease; the independent audit passed 47,456 checks.
+These are known development positions, not the fresh-position comparison.
