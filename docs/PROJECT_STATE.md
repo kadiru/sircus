@@ -1,5 +1,14 @@
 # Project state
 
+## Learned ranking after arm checks — November 28, 2026
+
+- [Audited results](../baselines/mjlab-postik-ranker-20261128/README.md): **current 43/50 (86%); learned ranker 44/50 (88%)** on the same 50 new bucket positions at native64. Both released all 50, with zero setup declines or invalid physics. There were 43 shared captures, one learned-only capture, no losses and six shared misses. **Keep the current live default:** one additional capture on one batch is a small gain, not proof of broad superiority. Prior 47/50 results used different positions.
+- Supervised model **77 → 64 → 32 → 1** uses proposed geometry, solved arm joints and an analytic pre-release flight forecast; no future observed outcomes enter features. Training: **24,965 settings / 1,193 positions**; validation: **1,559 settings / 292 separate positions**. Position-balanced validation selected epoch 500; this is checked-candidate ranking, not a PPO update or motor-control policy.
+- Same candidate pool and preparation rule for both methods: **203 checked choices**, 35/50 positions with alternatives, 10 changed selections. All 40 unchanged commands had matching outcomes. Shared preparation averaged **11.074 s**, with **0.078 s** extra learned reranking; not independent end-to-end timing trials.
+- **118 native releases** completed, including all **18 passed controls**. Independent preflight/final audits passed **72,984 / 92,468 checks**. 4090 execution lease **378.872 s**, queue wait **0.028 s**. No 4070 workload or Isaac setup changes, service restarts or automatic model promotion.
+- Frozen producer **`d08d2fc501ca9b9dd89ef31342161e047956f3db`**; [draft PR #171](https://github.com/kadiru/sircus/pull/171), stacked on #170. [Protocol](../sircus/mjlab/POSTIK_RANKER_STUDY.md), [sanitized outcomes/provenance](../baselines/mjlab-postik-ranker-20261128/summary.json). The additive **`#postikRanker`** panel was verified in the live browser and retains all 17 videos. Raw evidence and weights stay outside Git.
+- Version-4 capture still allows later table/robot rebounds after the board-first bounce and requires whole-ball entry plus one continuous second inside. Native arms remain held at checked endpoints; driven trajectories, perception and hardware are outside this validation.
+
 ## Checked-shot fallback comparison — November 28, 2026
 
 - [Audited results](../baselines/mjlab-preserved-shot-20261128/README.md): on **50 fresh positions**, current captured **47/50 (94%)**, while expanded search with a checked-current fallback captured **40/50 (80%)**. Both released all 50 balls with zero setup declines or invalid-physics outcomes. There were 39 shared captures, one gain and eight losses for the combined method. **Keep the current live planner; no retraining or promotion occurred.**

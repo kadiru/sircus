@@ -1,0 +1,967 @@
+{
+  "version": "sircus-postik-ranker-sanitized-results-v1",
+  "producer_commit": "d08d2fc501ca9b9dd89ef31342161e047956f3db",
+  "status": "completed",
+  "audit_status": "passed",
+  "scoring_version": "sircus-board-first-native-capture-v4",
+  "physics_substeps": 64,
+  "training": {
+    "retained_settings": 26524,
+    "valid_native_attempts": 28607,
+    "settings_with_capture": 13415,
+    "invalid_repeats_masked": 0,
+    "exclusions": {
+      "invalid_only_setting": 265,
+      "no_valid_release": 6287
+    },
+    "splits": {
+      "train": {
+        "positions": 1193,
+        "rows": 24965
+      },
+      "validation": {
+        "positions": 292,
+        "rows": 1559
+      }
+    }
+  },
+  "model": {
+    "version": "sircus-post-ik-capture-ranker-v1",
+    "architecture": [
+      77,
+      64,
+      32,
+      1
+    ],
+    "seed": 2026112801,
+    "learning_rate": 0.003,
+    "weight_decay": 0.0001,
+    "checkpoint_epochs": [
+      100,
+      250,
+      500
+    ],
+    "epoch": 500,
+    "weighting": "Equal weight per bucket, equal weight per distinct setting; repeats only estimate the target fraction",
+    "selection": "Lowest position-balanced validation BCE; earlier epoch on ties"
+  },
+  "validation": {
+    "selected_epoch": 500,
+    "selected": {
+      "epoch": 500,
+      "train_loss": 0.07087501883506775,
+      "train_brier": 0.020150545984506607,
+      "loss": 0.18345576524734497,
+      "brier": 0.04842139780521393
+    },
+    "constant_training_mean_baseline": {
+      "training_balanced_capture_fraction": 0.7372034977475896,
+      "predicted_capture_probability": 0.7372034977475896,
+      "loss": 0.5652152961341905,
+      "brier": 0.1887919456242136,
+      "probability_clipping_epsilon": 1e-06
+    },
+    "history": [
+      {
+        "epoch": 100,
+        "train_loss": 0.15395431220531464,
+        "train_brier": 0.044042523950338364,
+        "loss": 0.20121675729751587,
+        "brier": 0.05857221037149429
+      },
+      {
+        "epoch": 250,
+        "train_loss": 0.09913185238838196,
+        "train_brier": 0.028909925371408463,
+        "loss": 0.18358615040779114,
+        "brier": 0.05381586030125618
+      },
+      {
+        "epoch": 500,
+        "train_loss": 0.07087501883506775,
+        "train_brier": 0.020150545984506607,
+        "loss": 0.18345576524734497,
+        "brier": 0.04842139780521393
+      }
+    ]
+  },
+  "comparison": {
+    "methods": {
+      "current": {
+        "positions": 50,
+        "captures": 43,
+        "releases": 50,
+        "setup_rejections": 0,
+        "flight_misses": 7,
+        "invalid_physics": 0,
+        "capture_rate": 0.86,
+        "mean_request_s": 11.074047719780356,
+        "median_request_s": 5.830779822426848,
+        "p90_request_s": 30.030274263001047,
+        "max_request_s": 31.143929766956717
+      },
+      "postik": {
+        "positions": 50,
+        "captures": 44,
+        "releases": 50,
+        "setup_rejections": 0,
+        "flight_misses": 6,
+        "invalid_physics": 0,
+        "capture_rate": 0.88,
+        "mean_request_s": 11.152473714656661,
+        "median_request_s": 5.876142448396422,
+        "p90_request_s": 30.158791864989325,
+        "max_request_s": 31.15597712888848
+      }
+    },
+    "positions": [
+      {
+        "id": "postik-test-00",
+        "bucket_xy_m": [
+          0.23125619476494325,
+          -0.535171357790132
+        ],
+        "captures": {
+          "current": true,
+          "postik": true
+        }
+      },
+      {
+        "id": "postik-test-01",
+        "bucket_xy_m": [
+          0.20196813692864946,
+          -0.6327283024242117
+        ],
+        "captures": {
+          "current": true,
+          "postik": true
+        }
+      },
+      {
+        "id": "postik-test-02",
+        "bucket_xy_m": [
+          0.35253007767114164,
+          -0.4820419126478065
+        ],
+        "captures": {
+          "current": true,
+          "postik": true
+        }
+      },
+      {
+        "id": "postik-test-03",
+        "bucket_xy_m": [
+          0.3991980185475311,
+          -0.6175758070804633
+        ],
+        "captures": {
+          "current": true,
+          "postik": true
+        }
+      },
+      {
+        "id": "postik-test-04",
+        "bucket_xy_m": [
+          0.5628868327062412,
+          -0.5749765942010342
+        ],
+        "captures": {
+          "current": true,
+          "postik": true
+        }
+      },
+      {
+        "id": "postik-test-05",
+        "bucket_xy_m": [
+          0.6413647873108149,
+          -0.6373093041167174
+        ],
+        "captures": {
+          "current": true,
+          "postik": true
+        }
+      },
+      {
+        "id": "postik-test-06",
+        "bucket_xy_m": [
+          0.7294996470355227,
+          -0.5165770606208681
+        ],
+        "captures": {
+          "current": true,
+          "postik": true
+        }
+      },
+      {
+        "id": "postik-test-07",
+        "bucket_xy_m": [
+          0.7734433791991512,
+          -0.6232219295785065
+        ],
+        "captures": {
+          "current": true,
+          "postik": true
+        }
+      },
+      {
+        "id": "postik-test-08",
+        "bucket_xy_m": [
+          0.9322278045209128,
+          -0.5118721235462389
+        ],
+        "captures": {
+          "current": true,
+          "postik": true
+        }
+      },
+      {
+        "id": "postik-test-09",
+        "bucket_xy_m": [
+          1.0419981459113776,
+          -0.6056617087585455
+        ],
+        "captures": {
+          "current": true,
+          "postik": true
+        }
+      },
+      {
+        "id": "postik-test-10",
+        "bucket_xy_m": [
+          1.161135625722769,
+          -0.5427085572346032
+        ],
+        "captures": {
+          "current": true,
+          "postik": true
+        }
+      },
+      {
+        "id": "postik-test-11",
+        "bucket_xy_m": [
+          1.0649368734522102,
+          -0.5991966209740454
+        ],
+        "captures": {
+          "current": true,
+          "postik": true
+        }
+      },
+      {
+        "id": "postik-test-12",
+        "bucket_xy_m": [
+          0.18230489795337057,
+          -0.28212100829105924
+        ],
+        "captures": {
+          "current": true,
+          "postik": true
+        }
+      },
+      {
+        "id": "postik-test-13",
+        "bucket_xy_m": [
+          0.14756164753142648,
+          -0.34733171655795037
+        ],
+        "captures": {
+          "current": true,
+          "postik": true
+        }
+      },
+      {
+        "id": "postik-test-14",
+        "bucket_xy_m": [
+          0.42401286501789587,
+          -0.31803201987417323
+        ],
+        "captures": {
+          "current": true,
+          "postik": true
+        }
+      },
+      {
+        "id": "postik-test-15",
+        "bucket_xy_m": [
+          0.33602587029660774,
+          -0.2915609899040889
+        ],
+        "captures": {
+          "current": true,
+          "postik": true
+        }
+      },
+      {
+        "id": "postik-test-16",
+        "bucket_xy_m": [
+          0.5757677522925246,
+          -0.3079608429287611
+        ],
+        "captures": {
+          "current": true,
+          "postik": true
+        }
+      },
+      {
+        "id": "postik-test-17",
+        "bucket_xy_m": [
+          0.5266835067764979,
+          -0.24588413372649112
+        ],
+        "captures": {
+          "current": false,
+          "postik": false
+        }
+      },
+      {
+        "id": "postik-test-18",
+        "bucket_xy_m": [
+          0.7793372772257924,
+          -0.3285838412464176
+        ],
+        "captures": {
+          "current": true,
+          "postik": true
+        }
+      },
+      {
+        "id": "postik-test-19",
+        "bucket_xy_m": [
+          0.6743690094325595,
+          -0.22736973585264117
+        ],
+        "captures": {
+          "current": true,
+          "postik": true
+        }
+      },
+      {
+        "id": "postik-test-20",
+        "bucket_xy_m": [
+          0.9722365993812825,
+          -0.3580780885920513
+        ],
+        "captures": {
+          "current": true,
+          "postik": true
+        }
+      },
+      {
+        "id": "postik-test-21",
+        "bucket_xy_m": [
+          0.8700878311276944,
+          -0.38775712584087574
+        ],
+        "captures": {
+          "current": true,
+          "postik": true
+        }
+      },
+      {
+        "id": "postik-test-22",
+        "bucket_xy_m": [
+          1.1617087101001593,
+          -0.28523798205401707
+        ],
+        "captures": {
+          "current": true,
+          "postik": true
+        }
+      },
+      {
+        "id": "postik-test-23",
+        "bucket_xy_m": [
+          1.2205264970639165,
+          -0.22777941806519092
+        ],
+        "captures": {
+          "current": true,
+          "postik": true
+        }
+      },
+      {
+        "id": "postik-test-24",
+        "bucket_xy_m": [
+          0.19190669106618027,
+          -0.09185886495342611
+        ],
+        "captures": {
+          "current": true,
+          "postik": true
+        }
+      },
+      {
+        "id": "postik-test-25",
+        "bucket_xy_m": [
+          0.11606506173266985,
+          -0.17293480806712397
+        ],
+        "captures": {
+          "current": true,
+          "postik": true
+        }
+      },
+      {
+        "id": "postik-test-26",
+        "bucket_xy_m": [
+          0.36233556055849725,
+          -0.11297544224703232
+        ],
+        "captures": {
+          "current": true,
+          "postik": true
+        }
+      },
+      {
+        "id": "postik-test-27",
+        "bucket_xy_m": [
+          0.3268506307518039,
+          0.01835216760960498
+        ],
+        "captures": {
+          "current": true,
+          "postik": true
+        }
+      },
+      {
+        "id": "postik-test-28",
+        "bucket_xy_m": [
+          0.5326927867782778,
+          -0.06228459531898836
+        ],
+        "captures": {
+          "current": true,
+          "postik": true
+        }
+      },
+      {
+        "id": "postik-test-29",
+        "bucket_xy_m": [
+          0.4892114574411929,
+          -0.1899643256143528
+        ],
+        "captures": {
+          "current": true,
+          "postik": true
+        }
+      },
+      {
+        "id": "postik-test-30",
+        "bucket_xy_m": [
+          0.7777617888840922,
+          -0.11249306353631032
+        ],
+        "captures": {
+          "current": true,
+          "postik": true
+        }
+      },
+      {
+        "id": "postik-test-31",
+        "bucket_xy_m": [
+          0.7201657993837897,
+          -0.1801364128333778
+        ],
+        "captures": {
+          "current": false,
+          "postik": true
+        }
+      },
+      {
+        "id": "postik-test-32",
+        "bucket_xy_m": [
+          0.9898860961303662,
+          -0.045840286610146844
+        ],
+        "captures": {
+          "current": false,
+          "postik": false
+        }
+      },
+      {
+        "id": "postik-test-33",
+        "bucket_xy_m": [
+          0.9015222920257632,
+          -0.19270414270165565
+        ],
+        "captures": {
+          "current": true,
+          "postik": true
+        }
+      },
+      {
+        "id": "postik-test-34",
+        "bucket_xy_m": [
+          1.0982012648939763,
+          -0.10314602811097344
+        ],
+        "captures": {
+          "current": false,
+          "postik": false
+        }
+      },
+      {
+        "id": "postik-test-35",
+        "bucket_xy_m": [
+          1.209357723775618,
+          -0.15385838880234226
+        ],
+        "captures": {
+          "current": true,
+          "postik": true
+        }
+      },
+      {
+        "id": "postik-test-36",
+        "bucket_xy_m": [
+          0.14773875201147893,
+          0.16571049390252332
+        ],
+        "captures": {
+          "current": true,
+          "postik": true
+        }
+      },
+      {
+        "id": "postik-test-37",
+        "bucket_xy_m": [
+          0.25737882452253924,
+          0.2157729619074702
+        ],
+        "captures": {
+          "current": true,
+          "postik": true
+        }
+      },
+      {
+        "id": "postik-test-38",
+        "bucket_xy_m": [
+          0.3784692069098507,
+          0.18944308965437504
+        ],
+        "captures": {
+          "current": true,
+          "postik": true
+        }
+      },
+      {
+        "id": "postik-test-39",
+        "bucket_xy_m": [
+          0.3552911074005902,
+          0.19093070757281233
+        ],
+        "captures": {
+          "current": true,
+          "postik": true
+        }
+      },
+      {
+        "id": "postik-test-40",
+        "bucket_xy_m": [
+          0.5377546258160062,
+          0.14669812716578876
+        ],
+        "captures": {
+          "current": true,
+          "postik": true
+        }
+      },
+      {
+        "id": "postik-test-41",
+        "bucket_xy_m": [
+          0.5711972493974433,
+          0.2187305587822248
+        ],
+        "captures": {
+          "current": true,
+          "postik": true
+        }
+      },
+      {
+        "id": "postik-test-42",
+        "bucket_xy_m": [
+          0.7841723626234992,
+          0.17273060805491522
+        ],
+        "captures": {
+          "current": true,
+          "postik": true
+        }
+      },
+      {
+        "id": "postik-test-43",
+        "bucket_xy_m": [
+          0.8473552160465877,
+          0.20905385326541429
+        ],
+        "captures": {
+          "current": true,
+          "postik": true
+        }
+      },
+      {
+        "id": "postik-test-44",
+        "bucket_xy_m": [
+          0.9324627925525643,
+          0.1387446206955886
+        ],
+        "captures": {
+          "current": true,
+          "postik": true
+        }
+      },
+      {
+        "id": "postik-test-45",
+        "bucket_xy_m": [
+          0.8979730900809088,
+          0.20505368837254295
+        ],
+        "captures": {
+          "current": true,
+          "postik": true
+        }
+      },
+      {
+        "id": "postik-test-46",
+        "bucket_xy_m": [
+          1.1066151962830062,
+          0.18653708777781894
+        ],
+        "captures": {
+          "current": false,
+          "postik": false
+        }
+      },
+      {
+        "id": "postik-test-47",
+        "bucket_xy_m": [
+          1.0689043751172478,
+          0.20806143736990476
+        ],
+        "captures": {
+          "current": false,
+          "postik": false
+        }
+      },
+      {
+        "id": "postik-test-48",
+        "bucket_xy_m": [
+          0.11984581230296952,
+          0.17435397363174576
+        ],
+        "captures": {
+          "current": true,
+          "postik": true
+        }
+      },
+      {
+        "id": "postik-test-49",
+        "bucket_xy_m": [
+          1.1157661808907011,
+          0.031345055142803724
+        ],
+        "captures": {
+          "current": false,
+          "postik": false
+        }
+      }
+    ],
+    "paired": {
+      "both": 43,
+      "current_only": 0,
+      "postik_only": 1,
+      "neither": 6
+    },
+    "timing_scope": "Shared current preparation plus incremental reranking; not independent end-to-end measurements",
+    "mean_rerank_s": 0.0784259948763065,
+    "changed_choices": 10,
+    "admitted_pool_sizes": [
+      1,
+      4,
+      5,
+      3,
+      1,
+      1,
+      6,
+      3,
+      3,
+      7,
+      21,
+      8,
+      4,
+      2,
+      2,
+      3,
+      2,
+      1,
+      1,
+      1,
+      5,
+      4,
+      3,
+      18,
+      5,
+      2,
+      1,
+      2,
+      1,
+      1,
+      4,
+      4,
+      7,
+      1,
+      12,
+      16,
+      1,
+      1,
+      2,
+      2,
+      1,
+      4,
+      2,
+      2,
+      1,
+      2,
+      3,
+      9,
+      1,
+      7
+    ]
+  },
+  "controls": {
+    "controls_pre": {
+      "status": "passed",
+      "board_first_passed": true,
+      "direct_captures": 3,
+      "table_assisted_captures": 3,
+      "negative_captures": 0
+    },
+    "controls_post": {
+      "status": "passed",
+      "board_first_passed": true,
+      "direct_captures": 3,
+      "table_assisted_captures": 3,
+      "negative_captures": 0
+    }
+  },
+  "gpu_lease_s": 378.87229704798665,
+  "gpu_wait_s": 0.028433965984731913,
+  "audit_checks": 92468,
+  "preflight_checks": 72984,
+  "same_command_pairs": [
+    {
+      "id": "postik-test-00",
+      "current": true,
+      "postik": true
+    },
+    {
+      "id": "postik-test-01",
+      "current": true,
+      "postik": true
+    },
+    {
+      "id": "postik-test-02",
+      "current": true,
+      "postik": true
+    },
+    {
+      "id": "postik-test-03",
+      "current": true,
+      "postik": true
+    },
+    {
+      "id": "postik-test-04",
+      "current": true,
+      "postik": true
+    },
+    {
+      "id": "postik-test-05",
+      "current": true,
+      "postik": true
+    },
+    {
+      "id": "postik-test-06",
+      "current": true,
+      "postik": true
+    },
+    {
+      "id": "postik-test-07",
+      "current": true,
+      "postik": true
+    },
+    {
+      "id": "postik-test-08",
+      "current": true,
+      "postik": true
+    },
+    {
+      "id": "postik-test-12",
+      "current": true,
+      "postik": true
+    },
+    {
+      "id": "postik-test-13",
+      "current": true,
+      "postik": true
+    },
+    {
+      "id": "postik-test-14",
+      "current": true,
+      "postik": true
+    },
+    {
+      "id": "postik-test-16",
+      "current": true,
+      "postik": true
+    },
+    {
+      "id": "postik-test-17",
+      "current": false,
+      "postik": false
+    },
+    {
+      "id": "postik-test-18",
+      "current": true,
+      "postik": true
+    },
+    {
+      "id": "postik-test-19",
+      "current": true,
+      "postik": true
+    },
+    {
+      "id": "postik-test-20",
+      "current": true,
+      "postik": true
+    },
+    {
+      "id": "postik-test-21",
+      "current": true,
+      "postik": true
+    },
+    {
+      "id": "postik-test-22",
+      "current": true,
+      "postik": true
+    },
+    {
+      "id": "postik-test-24",
+      "current": true,
+      "postik": true
+    },
+    {
+      "id": "postik-test-25",
+      "current": true,
+      "postik": true
+    },
+    {
+      "id": "postik-test-26",
+      "current": true,
+      "postik": true
+    },
+    {
+      "id": "postik-test-27",
+      "current": true,
+      "postik": true
+    },
+    {
+      "id": "postik-test-28",
+      "current": true,
+      "postik": true
+    },
+    {
+      "id": "postik-test-29",
+      "current": true,
+      "postik": true
+    },
+    {
+      "id": "postik-test-30",
+      "current": true,
+      "postik": true
+    },
+    {
+      "id": "postik-test-32",
+      "current": false,
+      "postik": false
+    },
+    {
+      "id": "postik-test-33",
+      "current": true,
+      "postik": true
+    },
+    {
+      "id": "postik-test-34",
+      "current": false,
+      "postik": false
+    },
+    {
+      "id": "postik-test-35",
+      "current": true,
+      "postik": true
+    },
+    {
+      "id": "postik-test-36",
+      "current": true,
+      "postik": true
+    },
+    {
+      "id": "postik-test-37",
+      "current": true,
+      "postik": true
+    },
+    {
+      "id": "postik-test-38",
+      "current": true,
+      "postik": true
+    },
+    {
+      "id": "postik-test-39",
+      "current": true,
+      "postik": true
+    },
+    {
+      "id": "postik-test-40",
+      "current": true,
+      "postik": true
+    },
+    {
+      "id": "postik-test-42",
+      "current": true,
+      "postik": true
+    },
+    {
+      "id": "postik-test-44",
+      "current": true,
+      "postik": true
+    },
+    {
+      "id": "postik-test-45",
+      "current": true,
+      "postik": true
+    },
+    {
+      "id": "postik-test-47",
+      "current": false,
+      "postik": false
+    },
+    {
+      "id": "postik-test-48",
+      "current": true,
+      "postik": true
+    }
+  ],
+  "provenance": {
+    "report_sha256": "5d24dd148283bed02fb1f1ab65f01d360db74bfd9523102ae622459eab1107b5",
+    "evidence_manifest_sha256": "8c3d09ebdb55cf288b6f787eae6b887a06e60ffd72f1d4feeb4879273a9f66be",
+    "contract_sha256": "76e99a7cc7cd44cc626745289e7d28ab2cea501d5c23017f5e4a699be4bf3846",
+    "choices_sha256": "fbcf5fd11bae9312df4816b5f5f054207b4b0e3ed706be0369fc9036d9aae0ed",
+    "native_started_sha256": "3583b8d26c88f909ecac836a7f950887343195257a13aeaa02d5087744902fa3",
+    "checkpoint_sha256": {
+      "current": "3ea83197149204bb92782f9efd9a7ee985d6c7bbbfb0823bd068642eebdd1a1e",
+      "postik": "0f20cdabf224d498b68040cecd1338c49e6506fa7c579fd2646be8a2d1cfd2ac"
+    }
+  },
+  "audit_sha256": "a7ba087ceeaf9cf830f3b7e6b1607a54ae66ddf2df3215757d2539e068a6d293",
+  "live_default_changed": false,
+  "scope": "Same checked candidate pool; shared current preparation plus reranking overhead. Held arm endpoints in native simulation; no perception, driven-arm or physical validation."
+}

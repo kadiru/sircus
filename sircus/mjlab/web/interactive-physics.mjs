@@ -1660,3 +1660,72 @@ function renderPreservedShot(root, raw) {
 
 return {PRESERVED_SHOT_VERSION, preservedDiagnosisReady, preservedDevelopmentReady, preservedFreshReady, preservedPaired, renderPreservedShot};
 })();
+
+// Post-IK capture ranking: read-only display, independent audit required.
+export const {POSTIK_RANKER_VERSION, postikRankerReady, postikRankerPaired, renderPostikRanker} = (() => {
+const POSTIK_RANKER_VERSION = 'sircus-postik-capture-ranker-display-v1';
+const METHODS = ['current', 'postik'], OUTCOMES = ['capture', 'flight miss', 'setup refused', 'invalid physics'];
+const nonnegative = n => Number.isFinite(n) && n >= 0;
+const integer = n => Number.isInteger(n) && n >= 0;
+const stats = values => {const sorted = [...values].sort((a,b)=>a-b);return {mean:values.reduce((a,b)=>a+b,0)/50,median:(sorted[24]+sorted[25])/2,p90:sorted[44]};};
+function postikRankerReady(x) {
+  if (x?.version !== POSTIK_RANKER_VERSION || x.status !== 'completed' || x.audit_status !== 'passed' || x.positions !== 50 ||
+      x.physics_substeps !== 64 || x.frozen_before_test !== true || x.attempts_per_position !== 1 || x.same_candidate_pool !== true || x.extra_setup_checks !== 0 ||
+      !integer(x.checks_count) || x.checks_count < 1 || x.controls?.passed !== 18 || x.controls?.total !== 18 ||
+      !['report_sha256','audit_sha256','contract_sha256','manifest_sha256'].every(k=>/^[a-f0-9]{64}$/.test(x.provenance?.[k] || '')) ||
+      !Array.isArray(x.methods) || x.methods.length !== 2 || x.methods.map(m=>m.id).sort().join() !== [...METHODS].sort().join() ||
+      !Array.isArray(x.results) || x.results.length !== 50) return false;
+  const ids = new Set(), points = new Set();
+  for (const r of x.results) {
+    if (typeof r.id !== 'string' || ids.has(r.id) || !Array.isArray(r.bucket_xy_m) || r.bucket_xy_m.length !== 2 || !r.bucket_xy_m.every(Number.isFinite) ||
+        points.has(JSON.stringify(r.bucket_xy_m)) || !integer(r.candidate_count) || typeof r.changed_choice !== 'boolean' ||
+        (r.changed_choice && r.candidate_count < 2) || !nonnegative(r.shared_request_s) || !nonnegative(r.rerank_s) ||
+        !METHODS.every(m=>OUTCOMES.includes(r[m]?.outcome) && (r[m].outcome === 'setup refused') === (r.candidate_count === 0))) return false;
+    ids.add(r.id);points.add(JSON.stringify(r.bucket_xy_m));
+  }
+  if (!x.methods.every(m=>m.attempts===50 && ['captures','releases','setup_rejections','released_misses','invalid_physics'].every(k=>integer(m[k])) &&
+      m.releases + m.setup_rejections===50 && m.captures+m.released_misses+m.invalid_physics===m.releases &&
+      [['captures','capture'],['released_misses','flight miss'],['setup_rejections','setup refused'],['invalid_physics','invalid physics']].every(([key,value])=>x.results.filter(r=>r[m.id].outcome===value).length===m[key]))) return false;
+  return [['shared_current_request_s','shared_request_s'],['rerank_s','rerank_s']].every(([key,field])=>{
+    const expected=stats(x.results.map(r=>r[field]));
+    return ['mean','median','p90'].every(s=>nonnegative(x.timing?.[key]?.[s]) && Math.abs(x.timing[key][s]-expected[s])<1e-8);
+  });
+}
+function postikRankerPaired(rows) {
+  const result={both:0,current_only:0,postik_only:0,neither:0};
+  for(const row of rows){const a=row.current.outcome==='capture',b=row.postik.outcome==='capture';result[a&&b?'both':a?'current_only':b?'postik_only':'neither']++;}
+  return result;
+}
+const cache=new WeakMap();
+function renderPostikRanker(root,raw) {
+  if(!root)return;
+  root.hidden=raw?.version!==POSTIK_RANKER_VERSION;
+  if(root.hidden)return;
+  const signature=JSON.stringify(raw);if(cache.get(root)===signature)return;cache.set(root,signature);
+  const find=key=>root.querySelector(`[data-postik-ranker="${key}"]`),doc=root.ownerDocument;
+  for(const key of ['outcomes','times','positions'])find(key).replaceChildren();
+  for(const key of ['status','progress','training','paired','candidates','timing-note','proof'])find(key).textContent='';
+  find('status').textContent=raw.status==='failed'?'Study stopped; no audited comparison available.':raw.phase==='waiting_for_4090'?'Last reported: waiting for the RTX 4090.':'Preparing a comparison on 50 fresh bucket positions.';
+  find('progress').textContent=typeof raw.progress_text==='string'?raw.progress_text:'Final results await completed simulation, control checks and independent audit.';
+  if(!postikRankerReady(raw)){find('proof').textContent='Audit pending: final capture totals and timing comparisons are withheld.';return;}
+  const element=(parent,tag,text)=>{const node=doc.createElement(tag);if(text!==undefined)node.textContent=String(text);parent.append(node);return node;};
+  const table=(slot,headers,rows)=>{const tab=element(find(slot),'table'),head=element(element(tab,'thead'),'tr'),body=element(tab,'tbody');headers.forEach(h=>{element(head,'th',h).scope='col';});rows.forEach(row=>{const tr=element(body,'tr');row.forEach((value,i)=>{const cell=element(tr,i?'td':'th',value);if(!i)cell.scope='row';});});};
+  const methods=METHODS.map(id=>raw.methods.find(m=>m.id===id)),pair=postikRankerPaired(raw.results);
+  find('status').textContent='50 fresh positions complete · one drop per method per position · independent audit passed';
+  table('outcomes',['Result','Current choice','Learned choice after arm checks'],[
+    ['Captured for one second',...methods.map(m=>`${m.captures} / 50 (${2*m.captures}%)`)],
+    ['Released balls',...methods.map(m=>m.releases)],['No checked setup',...methods.map(m=>m.setup_rejections)],
+    ['Released but missed',...methods.map(m=>m.released_misses)],['Invalid physics',...methods.map(m=>m.invalid_physics)],
+  ]);
+  find('paired').textContent=`Both choices captured ${pair.both} positions. Learned ranking gained ${pair.postik_only}, lost ${pair.current_only}; neither captured ${pair.neither}. Setup refusals remain in the denominator.`;
+  const counts=raw.results.map(r=>r.candidate_count),choices=raw.results.filter(r=>r.changed_choice).length,multiple=counts.filter(n=>n>1).length;
+  find('candidates').textContent=`The shared pool held ${counts.reduce((a,b)=>a+b,0)} checked candidates across 50 positions (${Math.min(...counts)}–${Math.max(...counts)} per position). ${multiple}/50 positions offered more than one choice; the learned model changed ${choices}/50 choices. It cannot improve an empty or single-candidate pool by reranking.`;
+  table('times',['Timing (seconds)','Shared current preparation','Added learned reranking'],['mean','median','p90'].map(k=>[k==='p90'?'90th percentile':k==='mean'?'Mean':'Median',raw.timing.shared_current_request_s[k].toFixed(3),raw.timing.rerank_s[k].toFixed(3)]));
+  find('timing-note').textContent='Both methods use one shared preparation and the same checked candidate pool. Reranking adds the measured overhead shown here; these are not independent end-to-end planning latency measurements. Native drops and GPU queue wait are separate.';
+  const t=raw.training;
+  if(integer(t?.splits?.train?.rows)&&integer(t?.splits?.validation?.rows))find('training').textContent=`Training used ${t.splits.train.rows.toLocaleString()} distinct settings at ${t.splits.train.positions} bucket positions; validation used ${t.splits.validation.rows.toLocaleString()} settings at ${t.splits.validation.positions} separate positions. Repeated valid drops form a capture fraction for each setting. These 50 test positions were excluded from fitting.`;
+  table('positions',['Bucket X, Y (mm)','Current choice','Learned choice','Checked candidates','Choice changed?','Reranking (s)'],raw.results.map(r=>[r.bucket_xy_m.map(n=>(n*1000).toFixed(1)).join(', '),r.current.outcome,r.postik.outcome,r.candidate_count,r.changed_choice?'Yes':'No',r.rerank_s.toFixed(3)]));
+  find('proof').textContent=`18/18 matched controls passed. Audit ${raw.provenance.audit_sha256}; report ${raw.provenance.report_sha256}; contract ${raw.provenance.contract_sha256}; evidence ${raw.provenance.manifest_sha256}.`+(Number.isFinite(raw.observed_at_unix)?` Snapshot ${new Date(raw.observed_at_unix*1000).toLocaleString()}; not a live process check.`:'');
+}
+return {POSTIK_RANKER_VERSION,postikRankerReady,postikRankerPaired,renderPostikRanker};
+})();
