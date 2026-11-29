@@ -54,10 +54,11 @@ def verify_plans(study, layouts, spec, assets, prior, home, manifest, checks, *,
     libraries_by_method = dict(current=libs, expanded=dict(expanded_menu_version=MENU_VERSION,
         baseline_libraries=libs, expanded_sources=read(study/"candidate-sources.json")))
     from .board_first_selector_plan import VERSION as CONTACT_VERSION
-    libraries_by_method["expanded"], _ = configure(libraries_by_method["expanded"],
-        dict(contact_ranking_version=CONTACT_VERSION), checkpoints["expanded"])
+    if "expanded" in variants:
+        libraries_by_method["expanded"], _ = configure(libraries_by_method["expanded"],
+            dict(contact_ranking_version=CONTACT_VERSION), checkpoints["expanded"])
     rankers = {m:cls(spec["scene"],read(study/"calibration.json")["score_config"],assets,spec["flight_ranking"]["rule"])
-               for m,cls in (("current",FlightRanker),("expanded",ApproachFlightRanker))}
+               for m,cls in (("current",FlightRanker),("expanded",ApproachFlightRanker)) if m in variants}
     for ranker in rankers.values():
         implementation, predictions = ranker.predict, {}
         def independent_prediction(request, implementation=implementation, predictions=predictions):
