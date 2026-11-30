@@ -1,5 +1,14 @@
 # Project state
 
+## Saved alternatives at six shared misses — November 30, 2026
+
+- [Audited results](../baselines/mjlab-checked-alternatives-20261130/README.md): replayed **all 39 saved checked settings**, three times each, at the six shared failures from the preceding post-IK ranker comparison. Board pose, release point, arm joints and original CPU pose/path proofs were unchanged; no new IK or candidate search.
+- **Three settings captured 3/3**, at **two of six targets**: one at **(1106.6, 186.5) mm**, two at **(1068.9, 208.1) mm**. Neither selector originally chose them. All other settings missed all three repeats. The remaining four need configurations beyond this saved collection, not merely a different selection; they are not proven impossible. One target had only one saved setting.
+- **117 diagnostic releases + 18 matched controls = 135 native64 drops**. All controls passed; zero invalid physics. Independent preflight/final audits passed **1,538 / 22,749 checks**. Exclusive 4090 lease **282.678 s**, wait **0.029 s**. The 4070 and Isaac remained untouched.
+- No model training, live-planner change or service restart. The historical **43/50 current vs 44/50 learned** score remains unchanged. These six known misses are now development targets. Native arms stay at checked endpoints; this does not validate driven-arm motion, perception or hardware. Capture still requires board-first rebound, whole-ball entry and continuous one-second retention, allowing later table/robot rebounds.
+- Frozen producer **`560f4bb80c60418555fe15cb0e71c717adca6483`**; [draft PR #172](https://github.com/kadiru/sircus/pull/172), stacked on #171. [Protocol](../sircus/mjlab/CHECKED_ALTERNATIVES_STUDY.md) and [sanitized outcomes/provenance](../baselines/mjlab-checked-alternatives-20261130/summary.json). The live **`#checkedAlternatives`** panel was visually verified, preserving all prior reports and 17 videos. Raw evidence remains outside Git.
+- Next: improve selection using the three overlooked successful settings and search new configurations at the other four targets. Preserve prior working settings and use fresh positions for a later frozen-model comparison.
+
 ## Learned ranking after arm checks — November 28, 2026
 
 - [Audited results](../baselines/mjlab-postik-ranker-20261128/README.md): **current 43/50 (86%); learned ranker 44/50 (88%)** on the same 50 new bucket positions at native64. Both released all 50, with zero setup declines or invalid physics. There were 43 shared captures, one learned-only capture, no losses and six shared misses. **Keep the current live default:** one additional capture on one batch is a small gain, not proof of broad superiority. Prior 47/50 results used different positions.
