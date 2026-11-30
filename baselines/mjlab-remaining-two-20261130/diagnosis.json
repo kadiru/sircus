@@ -1,0 +1,275 @@
+{
+  "version": "remaining-two-diagnosis-summary-v1",
+  "study": "remaining-two-v1",
+  "snapshot": {
+    "search_complete": true,
+    "search_drops": 64,
+    "final_audit": "Passed; bound final evidence identified below. Derived narrative is an interpretation of the saved traces.",
+    "repeatability": "fresh confirmation outcomes not included here"
+  },
+  "evidence": "Derived measurements from saved native64 traces; no new GPU work. Targeted known-miss search, not policy evaluation.",
+  "artifact_root": "sircus-mjlab/output",
+  "scene_sha256": "9a50295d9908be8634c2df1c0b460ec6011710cf8e14ce33cbc67a75749ff1c8",
+  "counts": [
+    {
+      "case": "postik-test-32",
+      "family": "board_placement",
+      "drops": 16,
+      "captures": 1,
+      "invalid_physics": 0
+    },
+    {
+      "case": "postik-test-32",
+      "family": "near_miss",
+      "drops": 16,
+      "captures": 0,
+      "invalid_physics": 2
+    },
+    {
+      "case": "postik-test-34",
+      "family": "board_placement",
+      "drops": 16,
+      "captures": 0,
+      "invalid_physics": 0
+    },
+    {
+      "case": "postik-test-34",
+      "family": "near_miss",
+      "drops": 16,
+      "captures": 0,
+      "invalid_physics": 0
+    }
+  ],
+  "shots": [
+    {
+      "role": "recovered_case32",
+      "id": "postik-test-32-remaining-0171-b0-search-0",
+      "bucket_xy_mm": [
+        989.886096,
+        -45.840287
+      ],
+      "board_center_mm": [
+        570.441494,
+        137.10971,
+        548.929208
+      ],
+      "tilt_deg": 16.420743,
+      "gap_mm": 108.54268,
+      "heading_offset_deg": -0.078133,
+      "measured_release_center_height_mm": 694.971859,
+      "capture": true,
+      "first_board_rebound_s": 0.147656,
+      "entry_s": 0.689388,
+      "capture_s": 1.689388,
+      "native_path": "remaining-two-v1/native-32/native-0002.npz",
+      "native_sha256": "10e0f2d0cdf430ac27834d4f8480c3e5e3de96e8babf814160543044931b0f24",
+      "native_column": 2,
+      "contact_episode_starts": {
+        "bucket": [
+          {
+            "s": 0.631055,
+            "ball_mm": [
+              929.440141,
+              -24.47553,
+              211.492524
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "role": "parent_miss_case32",
+      "id": "postik-test-32-transfer-0098-b0-search-0",
+      "bucket_xy_mm": [
+        989.886096,
+        -45.840287
+      ],
+      "board_center_mm": [
+        570.441494,
+        57.10971,
+        548.929208
+      ],
+      "tilt_deg": 16.420743,
+      "gap_mm": 108.54268,
+      "heading_offset_deg": -0.078133,
+      "measured_release_center_height_mm": 694.971859,
+      "capture": false,
+      "first_board_rebound_s": 0.147656,
+      "entry_s": null,
+      "capture_s": null,
+      "native_path": "nearby-four-v1/native-32/native-0001.npz",
+      "native_sha256": "af06dbbdb03d06fa6f2c61821acacc7215b57603eeff20c661ae0a6f1d33f392",
+      "native_column": 1,
+      "contact_episode_starts": {
+        "bucket": [
+          {
+            "s": 0.652344,
+            "ball_mm": [
+              950.279713,
+              -129.075691,
+              220.473111
+            ]
+          }
+        ],
+        "table": [
+          {
+            "s": 1.036263,
+            "ball_mm": [
+              1216.81416,
+              -506.587625,
+              37.376415
+            ]
+          }
+        ],
+        "robot": [
+          {
+            "s": 0.547852,
+            "ball_mm": [
+              871.423185,
+              -20.735513,
+              395.8776
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "role": "closest_case34",
+      "id": "postik-test-34-remaining-0065-b0-search-0",
+      "bucket_xy_mm": [
+        1098.201265,
+        -103.146028
+      ],
+      "board_center_mm": [
+        572.820846,
+        13.565476,
+        477.338296
+      ],
+      "tilt_deg": 22.229517,
+      "gap_mm": 129.423485,
+      "heading_offset_deg": -7.701125,
+      "measured_release_center_height_mm": 644.261777,
+      "capture": false,
+      "first_board_rebound_s": 0.160677,
+      "entry_s": null,
+      "capture_s": null,
+      "native_path": "remaining-two-v1/native-34/native-0000.npz",
+      "native_sha256": "325d8cc3c330abf0510951f8db6fef043eba98859d5d418b7b42a491de832544",
+      "native_column": 9,
+      "contact_episode_starts": {
+        "bucket": [
+          {
+            "s": 0.840755,
+            "ball_mm": [
+              1059.814572,
+              -171.325967,
+              219.05148
+            ]
+          },
+          {
+            "s": 0.923047,
+            "ball_mm": [
+              1124.223471,
+              -169.578955,
+              216.355771
+            ]
+          },
+          {
+            "s": 0.978451,
+            "ball_mm": [
+              1159.230232,
+              -152.122676,
+              219.070688
+            ]
+          }
+        ],
+        "table": [
+          {
+            "s": 0.550195,
+            "ball_mm": [
+              866.09602,
+              -98.557256,
+              37.367731
+            ]
+          }
+        ],
+        "robot": [
+          {
+            "s": 1.185872,
+            "ball_mm": [
+              1276.014686,
+              -88.318169,
+              136.661664
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "role": "heading_only_failure_case34",
+      "id": "postik-test-34-remaining-0104-b0-search-0",
+      "bucket_xy_mm": [
+        1098.201265,
+        -103.146028
+      ],
+      "board_center_mm": [
+        572.820846,
+        13.565476,
+        477.338296
+      ],
+      "tilt_deg": 22.229517,
+      "gap_mm": 129.423485,
+      "heading_offset_deg": 0.0,
+      "measured_release_center_height_mm": 644.261777,
+      "capture": false,
+      "first_board_rebound_s": 0.160677,
+      "entry_s": null,
+      "capture_s": null,
+      "native_path": "remaining-two-v1/native-34/native-0001.npz",
+      "native_sha256": "23c46adb1ea2cdc7f565904d82691a524683c9decae96416f924a0752ea14f8a",
+      "native_column": 9,
+      "contact_episode_starts": {
+        "table": [
+          {
+            "s": 0.603581,
+            "ball_mm": [
+              871.023715,
+              -273.914218,
+              37.430234
+            ]
+          }
+        ],
+        "robot": [
+          {
+            "s": 0.439844,
+            "ball_mm": [
+              791.975617,
+              -37.893962,
+              325.454801
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "interpretation": {
+    "case32": "Board Y+80mm recovered the parent miss. Two board-contact episodes and rim assistance; no table/robot/floor contact. One initial capture; confirmation separate. Changed placement also changed absolute orientation and IK joints, so cause is not isolated.",
+    "case34": "Closest shot contacted table then bucket three times before its first robot contact; later robot contact cannot explain the initial rim miss. Heading-only correction to0deg already failed earlier on robot.",
+    "invalid_entries": "Case32 remaining-0410-b0 and remaining-0049-b0 entered briefly but through_wall_after_entry invalidated them; not captures.",
+    "next": "Proposed, not validated: combine different board XY/height with heading correction and fresh alternative joint branches; current placement family kept source heading offsets."
+  },
+  "conventions": {
+    "tabletop_z_mm": 0,
+    "ball_radius_mm": 37.5,
+    "release_height": "Native initial ball center above tabletop; configured board height+gap also needs ball radius. This is not gripper height.",
+    "contacts": "Force>0.01N, pre-integration t[k] positions, through score terminal only. Contact episode does not imply causal rebound.",
+    "cpu_inference": "IK/path/clearance admissions and approximate flight ranking are not observed capture evidence. Outcomes use native board-first v4."
+  },
+  "final_verification": {
+    "audit_sha256": "7880c9200461f300ed0ebaa77a3916ac0c6ae9f26c4142bfa38348c8f62b34c2",
+    "evidence_manifest_sha256": "467cd0440a4daf714d70ca6dc341788d99f5100a2e2efa0e4537b2c037e254d4",
+    "all_four_referenced_native_trace_hashes_match": true,
+    "case32_fresh_confirmation_captures": 3,
+    "case32_fresh_confirmation_releases": 3
+  }
+}
