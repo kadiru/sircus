@@ -1,0 +1,39 @@
+SIRCUS STANDALONE 0.1.0 — macOS 13 or later, Apple Silicon + Intel
+
+1. Unzip and drag Sircus Standalone.app to Applications. Open it.
+   This development build is ad-hoc signed, not notarized. If macOS blocks it,
+   after attempting to open it use System Settings > Privacy & Security >
+   Open Anyway. Approve only the copy obtained from this project.
+2. Enable FX. Press Test bounce on either card to hear its selected sound.
+   Select another sound from that card's Sound menu. Rapid x4 tests four bounces.
+3. To connect real balls, press Connect balls. In Audio MIDI Setup choose
+   Window > Show MIDI Studio, then MIDI Studio > Open Bluetooth Configuration.
+   Wake and connect each ODD Ball. Select a different input on each card.
+4. Expand Tap mapping, choose Learn next tap and tap only that ball once.
+   This resolves note 0 versus note 1 and channel differences. FX stays off
+   while learning. Repeat for each ball, then enable FX and play by hand.
+5. Escape or Mute all stops this app's audio. Command-E toggles FX.
+   Number keys 1-8 play test bounces when a text field is not focused.
+
+FX always starts off. MIDI reconnection, sleep and audio output changes turn
+it off again. Profiles save locally under:
+~/Library/Application Support/Sircus Standalone/settings.json
+Up to eight ball cards; sixteen overlapping audio voices in total.
+
+The app uses the Mac's current output. Choose speakers/headphones in macOS.
+It needs no Viam account, robot, Logic, Python, Internet, or local web service.
+It does not forward MIDI to Logic and does not control or modify other apps.
+Close or unassign other MIDI instruments monitoring these balls before your
+performance, to avoid sounds outside this app's mute control.
+
+For a quick film, record the balls and Mac speakers with your phone.
+macOS screen recording does not automatically capture this app's internal
+audio. This app has no video recorder or microphone recorder.
+
+Notes are configurable sound triggers, not proof of board hits or captures.
+CC traffic is visible in the event monitor but does not trigger sounds.
+The duplicate filter is off by default to preserve rapid genuine bounces.
+
+Built from https://github.com/kadiru/sircus, apps/sircus-standalone.
+Bundled sound assets include license and provenance. Developer build;
+physical multi-ball and MacBook validation is still required.

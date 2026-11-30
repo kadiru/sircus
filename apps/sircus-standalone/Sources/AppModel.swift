@@ -1,0 +1,163 @@
+import SwiftUI
+import AppKit
+
+struct MonitorLine: Identifiable {
+    let id = UUID()
+    let text: String
+}
+
+final class AppModel: ObservableObject {
+    @Published private(set) var sounds: [Sound] = []
+    @Published private(set) var balls: [BallSettings] = []
+    @Published private(set) var inputs: [MIDIInput] = []
+    @Published private(set) var connected = Set<Int32>()
+    @Published private(set) var fxEnabled = false
+    @Published private(set) var volume = 0.6
+    @Published private(set) var message = "Choose a sound, enable FX, then press Test bounce."
+    @Published private(set) var error: String?
+    @Published private(set) var events: [MonitorLine] = []
+    @Published private(set) var learning: UUID?
+    @Published private(set) var hits: [UUID: Int] = [:]
+    @Published private(set) var lastMIDI: [UUID: String] = [:]
+    @Published private(set) var audioReady = false
+    private let midi = MIDIInputs()
+    private var audio: SoundEngine?
+    private var router = ImpactRouter()
+    private var saveWork: DispatchWorkItem?
+    private var generation = 0
+    private var lastCC: [Int32: Double] = [:]
+    private var settingsWritable = true
+    private let settingsURL: URL
+
+    init() {
+        settingsURL = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("Sircus Standalone/settings.json")
+        do {
+            guard let root = Bundle.main.resourceURL else { throw AudioError.invalidCatalog }
+            let directory = root.appendingPathComponent("Sounds")
+            sounds = try Sound.load(from: directory)
+            var saved = SavedSettings.defaults()
+            if FileManager.default.fileExists(atPath: settingsURL.path) {
+                do { saved = try SavedSettings.read(settingsURL, soundIDs: Set(sounds.map(\.id))) }
+                catch {
+                    // Never overwrite a damaged / newer user preset implicitly.
+                    settingsWritable = false; self.error = "Settings not loaded: \(error.localizedDescription) Changes will stay in this session."
+                }
+            }
+            balls = saved.balls; volume = saved.volume
+            audio = try SoundEngine(sounds: sounds, directory: directory)
+            audio?.setVolume(volume); audioReady = true
+            audio?.onRouteChange = { [weak self] in self?.disable("Audio output changed. Check the Mac’s output, then enable FX again.") }
+        } catch { self.error = error.localizedDescription }
+        midi.onInputs = { [weak self] inputs, connected in self?.inputs = inputs; self?.connected = connected }
+        midi.onConnectionChange = { [weak self] in self?.disable("MIDI connections changed. Check your ball inputs, then enable FX.") }
+        midi.onError = { [weak self] error in self?.error = error; self?.disable("MIDI connection error.") }
+        midi.onMessage = { [weak self] source, message, time in self?.receive(source: source, midiMessage: message, time: time) }
+        do { try midi.start(); syncInputs() }
+        catch { self.error = "\(error.localizedDescription). Test buttons still work." }
+        NotificationCenter.default.addObserver(forName: NSApplication.willTerminateNotification, object: nil, queue: .main) { [weak self] _ in self?.close() }
+        NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.willSleepNotification, object: nil, queue: .main) { [weak self] _ in self?.disable("Mac went to sleep. Enable FX after waking.") }
+        log("Ready · FX off · local audio only")
+    }
+    func setFX(_ value: Bool) {
+        guard value else { disable("FX off. All voices stopped."); return }
+        guard let audio else { return }
+        learning = nil; router.clear(); generation += 1
+        do { try audio.enable(); fxEnabled = true; message = "FX on · tap a connected ball, or try a test bounce."; log("FX enabled") }
+        catch { self.error = error.localizedDescription; disable("Audio could not start.") }
+    }
+    func disable(_ reason: String = "Audio panic · all voices stopped.") {
+        generation += 1; fxEnabled = false; learning = nil; router.clear(); audio?.disable()
+        message = reason; log(reason)
+    }
+    func setVolume(_ value: Double) {
+        volume = min(1, max(0, value)); audio?.setVolume(volume); saveSoon()
+    }
+    func update(_ id: UUID, _ change: (inout BallSettings) -> Void) {
+        guard let index = balls.firstIndex(where: { $0.id == id }) else { return }
+        let before = balls[index]; change(&balls[index])
+        balls[index].sanitize(soundIDs: Set(sounds.map(\.id)))
+        if before.sourceID != balls[index].sourceID {
+            if let source = balls[index].sourceID, balls.contains(where: { $0.id != id && $0.sourceID == source }) {
+                balls[index].sourceID = before.sourceID; message = "That input already belongs to another ball."; return
+            }
+            disable("Ball input changed. Enable FX when ready."); syncInputs()
+        }
+        if before.note != balls[index].note || before.channel != balls[index].channel { router.clear() }
+        // Muting a card must stop its existing tail too. Global voice flush is deliberate.
+        if (!before.muted && balls[index].muted) || (before.gain > 0 && balls[index].gain == 0) {
+            audio?.disable()
+            if fxEnabled {
+                do { try audio?.enable() }
+                catch { self.error = error.localizedDescription; disable("Audio could not resume.") }
+            }
+        }
+        saveSoon()
+    }
+    func addBall() {
+        guard balls.count < 8 else { return }
+        var ball = BallSettings(); ball.name = "Ball \(balls.count + 1)"; balls.append(ball); saveSoon()
+    }
+    func removeBall(_ id: UUID) {
+        disable("Ball removed. Enable FX when ready."); balls.removeAll { $0.id == id }; syncInputs(); saveSoon()
+    }
+    func learn(_ id: UUID) {
+        guard let ball = balls.first(where: { $0.id == id }), let source = ball.sourceID, connected.contains(source) else {
+            message = "Choose a connected MIDI input before learning a tap."; return
+        }
+        if learning == id { learning = nil; message = "Tap learning cancelled."; return }
+        disable("Tap \(ball.name) once, without shaking or twisting. FX stays off while learning.")
+        learning = id
+        DispatchQueue.main.asyncAfter(deadline: .now() + 15) { [weak self] in
+            guard let self, self.learning == id else { return }; self.learning = nil; self.message = "No note learned. Check Bluetooth MIDI and try again."
+        }
+    }
+    private func receive(source: Int32, midiMessage: MIDIMessage, time: Double) {
+        guard let ball = balls.first(where: { $0.sourceID == source }) else { return }
+        if midiMessage.kind != 0xb0 || time - (lastCC[source] ?? 0) > 0.15 {
+            lastMIDI[ball.id] = midiMessage.description; log("\(ball.name) [\(source)] · \(midiMessage.description)")
+            if midiMessage.kind == 0xb0 { lastCC[source] = time }
+        }
+        if learning == ball.id, midiMessage.isImpactCandidate {
+            update(ball.id) { $0.channel = midiMessage.channel; $0.note = Int(midiMessage.data[0]) }
+            learning = nil; message = "Learned \(ball.name): channel \(midiMessage.channel), note \(midiMessage.data[0]). Enable FX to play."
+            return
+        }
+        guard fxEnabled, let velocity = router.velocity(for: midiMessage, ball: ball, time: time) else { return }
+        play(ball: ball, velocity: velocity, synthetic: false)
+    }
+    private func play(ball: BallSettings, velocity: Int, synthetic: Bool) {
+        guard !ball.muted, audio?.play(ball.soundID, velocity: velocity, gain: ball.gain) == true else { return }
+        hits[ball.id, default: 0] += 1
+        log("\(synthetic ? "TEST" : "LIVE") · \(ball.name) → \(ball.soundID) · velocity \(velocity)")
+    }
+    func test(_ id: UUID, rapid: Bool = false) {
+        guard fxEnabled else { message = "Enable FX first to hear the test sounds."; return }
+        let token = generation
+        for (index, velocity) in (rapid ? [100, 70, 90, 60] : [100]).enumerated() {
+            DispatchQueue.main.asyncAfter(deadline: .now() + Double(index) * 0.075) { [weak self] in
+                guard let self, self.fxEnabled, token == self.generation,
+                      let ball = self.balls.first(where: { $0.id == id }) else { return }
+                self.play(ball: ball, velocity: velocity, synthetic: true)
+            }
+        }
+    }
+    func openMIDISetup() { NSWorkspace.shared.open(URL(fileURLWithPath: "/System/Applications/Utilities/Audio MIDI Setup.app")) }
+    func clearMonitor() { events.removeAll() }
+    private func syncInputs() { midi.select(Set(balls.compactMap(\.sourceID))) }
+    private func log(_ text: String) {
+        events.insert(MonitorLine(text: text), at: 0)
+        if events.count > 100 { events.removeLast(events.count - 100) }
+    }
+    private func saveSoon() {
+        saveWork?.cancel()
+        let work = DispatchWorkItem { [weak self] in self?.save() }; saveWork = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35, execute: work)
+    }
+    private func save() {
+        guard settingsWritable else { return }
+        do { try SavedSettings(version: 1, volume: volume, balls: balls).write(settingsURL) }
+        catch { self.error = "Could not save settings: \(error.localizedDescription)" }
+    }
+    func close() { saveWork?.cancel(); save(); audio?.close(); midi.close() }
+}

@@ -35,6 +35,8 @@ The showcase uses nearby successful shots and fitted adjustments to propose sett
 
 | Intent | Start here |
 | --- | --- |
+| Play ODD Balls by hand on a Mac | [Sircus Standalone](apps/sircus-standalone/README.md): native sound menus per ball, independent of robots |
+| Choose between the two applications | [App boundaries and shared audio](docs/APPS.md) · [Sircus with robot arms](apps/sircus-with-robot-arms/) |
 | Understand the November planner | [Illustrated one-drop guide](docs/ONE_DROP_PLANNER.md), with pinned experiment code and replay links |
 | Inspect the portable default branch | [Two-arm geometry and kinematics](sircus/two-arm/) · [Capture scoring](sircus/two-arm/capture_scoring.py) |
 | Inspect a trained model and its held-out cases | [October synthetic checkpoint and scorecard](baselines/scene-conditioned-20261030/README.md) |

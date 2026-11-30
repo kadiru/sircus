@@ -1,0 +1,226 @@
+import SwiftUI
+import AppKit
+
+// Explicit property-wrapper alias also builds with CLT SDKs that declare a
+// same-named State macro but do not ship the SwiftUI macro compiler plugin.
+private typealias ViewState<Value> = SwiftUI.State<Value>
+
+private let ink = Color(red: 0.055, green: 0.065, blue: 0.11)
+private let panel = Color(red: 0.105, green: 0.12, blue: 0.18)
+private let mint = Color(red: 0.54, green: 0.96, blue: 0.77)
+private let palette: [Color] = [mint, Color(red: 1, green: 0.67, blue: 0.39), .purple, .cyan, .pink, .yellow, .blue, .orange]
+
+final class AppDelegate: NSObject, NSApplicationDelegate {
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
+}
+
+@main
+struct SircusApp: App {
+    @NSApplicationDelegateAdaptor(AppDelegate.self) var delegate
+    @StateObject private var model = AppModel()
+    var body: some Scene {
+        Window("Sircus Standalone", id: "main") {
+            MainView(model: model)
+                .frame(minWidth: 900, minHeight: 660)
+                .preferredColorScheme(.dark)
+        }
+        .defaultSize(width: 1120, height: 820)
+        .commands {
+            CommandGroup(replacing: .newItem) {}
+            CommandMenu("Performance") {
+                Button(model.fxEnabled ? "Disable FX" : "Enable FX") { model.setFX(!model.fxEnabled) }
+                    .keyboardShortcut("e", modifiers: [.command])
+                Button("Audio panic") { model.disable() }.keyboardShortcut(".", modifiers: [.command])
+                Button("Audio MIDI Setup…") { model.openMIDISetup() }
+            }
+        }
+    }
+}
+
+struct MainView: View {
+    @ObservedObject var model: AppModel
+    @ViewState private var showMonitor = false
+    @ViewState private var showHelp = false
+    var body: some View {
+        VStack(spacing: 0) {
+            header
+            controls
+            ScrollView {
+                VStack(alignment: .leading, spacing: 22) {
+                    HStack {
+                        Text("YOUR BALLS").font(.system(size: 12, weight: .bold, design: .monospaced)).tracking(2).foregroundColor(.secondary)
+                        Spacer()
+                        Text("\(model.connected.count) MIDI inputs connected").font(.caption).foregroundColor(.secondary)
+                        Button { model.addBall() } label: { Label("Add ball", systemImage: "plus") }.disabled(model.balls.count >= 8)
+                    }
+                    LazyVGrid(columns: [GridItem(.flexible(), spacing: 18), GridItem(.flexible())], spacing: 18) {
+                        ForEach(Array(model.balls.enumerated()), id: \.element.id) { index, ball in
+                            BallCard(model: model, ball: ball, index: index)
+                        }
+                    }
+                    if model.balls.isEmpty {
+                        Text("Add a ball to choose its sound. You can test it without a MIDI device.")
+                            .foregroundColor(.secondary).padding(30)
+                    }
+                    HStack(alignment: .top, spacing: 18) {
+                        Image(systemName: "hand.tap").font(.title2).foregroundColor(mint)
+                        VStack(alignment: .leading, spacing: 5) {
+                            Text("A circus in your hands.").font(.headline)
+                            Text("Bounce, tap, or drop your ODD Balls by hand. Each mapped tap plays the selected sound; MIDI velocity controls its loudness. Test buttons are synthetic.")
+                                .font(.callout).foregroundColor(.secondary).fixedSize(horizontal: false, vertical: true)
+                        }
+                        Spacer()
+                        Button("Connect balls…") { model.openMIDISetup() }
+                    }.padding(20).background(panel.opacity(0.5), in: RoundedRectangle(cornerRadius: 16))
+                    DisclosureGroup(isExpanded: $showMonitor) {
+                        VStack(alignment: .leading, spacing: 5) {
+                            HStack {
+                                Text("Actual MIDI + labeled test events · CC display limited to 7/sec per input; notes are unfiltered")
+                                    .font(.caption).foregroundColor(.secondary)
+                                Spacer(); Button("Clear") { model.clearMonitor() }
+                            }
+                            ScrollView {
+                                LazyVStack(alignment: .leading, spacing: 4) {
+                                    ForEach(model.events) { line in Text(line.text).font(.system(size: 11, design: .monospaced)).textSelection(.enabled) }
+                                }.frame(maxWidth: .infinity, alignment: .leading)
+                            }.frame(height: 145)
+                        }.padding(.top, 12)
+                    } label: { Text("MIDI & event monitor").font(.callout.bold()) }
+                }.padding(28)
+            }
+            HStack {
+                Circle().fill(model.fxEnabled ? mint : Color.gray).frame(width: 7, height: 7)
+                Text(model.message).font(.caption).lineLimit(2)
+                Spacer()
+                Text("LOCAL AUDIO · NO ROBOT CONNECTION").font(.system(size: 9, weight: .semibold, design: .monospaced)).foregroundColor(.secondary)
+            }.padding(.horizontal, 24).padding(.vertical, 14).background(panel)
+        }.background(ink)
+        .sheet(isPresented: $showHelp) { help }
+    }
+    private var header: some View {
+        HStack(alignment: .center) {
+            ZStack {
+                RoundedRectangle(cornerRadius: 13).fill(mint).frame(width: 48, height: 48)
+                Image(systemName: "sparkles").font(.title).foregroundColor(ink)
+            }
+            VStack(alignment: .leading, spacing: 2) {
+                Text("sircus").font(.system(size: 32, weight: .heavy, design: .rounded))
+                Text("STANDALONE / BALL SOUND STUDIO").font(.system(size: 10, weight: .medium, design: .monospaced)).tracking(1.5).foregroundColor(.secondary)
+            }
+            Spacer()
+            Text("Pick a sound. Make a bounce.").font(.callout).foregroundColor(.secondary)
+            Button { showHelp = true } label: { Image(systemName: "questionmark.circle").font(.title2) }.buttonStyle(.plain).help("Connection and recording instructions")
+        }.padding(.horizontal, 28).padding(.vertical, 22)
+    }
+    private var controls: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 24) {
+                Toggle(isOn: Binding(get: { model.fxEnabled }, set: model.setFX)) {
+                    Text(model.fxEnabled ? "FX ON" : "FX OFF").font(.system(.headline, design: .monospaced)).frame(width: 68, alignment: .leading)
+                }.toggleStyle(.switch).tint(mint).disabled(!model.audioReady).fixedSize()
+                Divider().frame(height: 30)
+                Image(systemName: "speaker.wave.2").foregroundColor(.secondary)
+                Slider(value: Binding(get: { model.volume }, set: model.setVolume), in: 0...1).tint(mint).frame(maxWidth: 240).accessibilityLabel("Master volume")
+                Text("\(Int(model.volume * 100))%").font(.system(.callout, design: .monospaced)).frame(width: 45)
+                Spacer()
+                Button { model.disable() } label: { Label("Mute all", systemImage: "speaker.slash.fill").padding(.horizontal, 12).padding(.vertical, 5) }
+                    .tint(.red).keyboardShortcut(.escape, modifiers: []).help("Immediately stop all app sounds. Audio only.")
+            }
+            if let error = model.error { Text(error).font(.caption).foregroundColor(.orange).textSelection(.enabled) }
+        }.padding(.horizontal, 28).padding(.vertical, 16).background(panel)
+    }
+    private var help: some View {
+        VStack(alignment: .leading, spacing: 18) {
+            Text("Ready for a hands-on performance").font(.title2.bold())
+            Text("1. Press Connect balls to open Audio MIDI Setup. Choose Window → Show MIDI Studio, then MIDI Studio → Open Bluetooth Configuration. Wake each ODD Ball and connect it separately.")
+            Text("2. On each card, select a different input. The number identifies it even if two balls have the same name. Choose a sound from the menu.")
+            Text("3. Open Tap mapping and press Learn next tap. Tap only that ball once, without twisting or shaking. Enable FX, start quietly, and bounce by hand.")
+            Text("No ball yet? Enable FX and use Test bounce or Rapid ×4. Number keys 1–8 test the corresponding card; Escape mutes all audio.")
+            Text("For filming: use your phone to record the balls and the Mac’s speakers. macOS screen recording does not automatically capture this app’s internal audio. This app does not record video or microphone audio.")
+            Text("Keep other MIDI instruments or Ghost Booth from monitoring these same inputs during the performance, or they can produce duplicate sounds outside this app’s mute control. This app never routes MIDI to Logic.")
+            Text("This is a hand-play instrument. Notes do not establish a board hit, bucket capture, or robot event.").foregroundColor(.secondary)
+            HStack { Spacer(); Button("Got it") { showHelp = false }.keyboardShortcut(.defaultAction) }
+        }.font(.callout).padding(28).frame(width: 610)
+    }
+}
+
+struct BallCard: View {
+    @ObservedObject var model: AppModel
+    let ball: BallSettings
+    let index: Int
+    @ViewState private var expanded = false
+    @ViewState private var pulse = false
+    private var color: Color { palette[index % palette.count] }
+    private var isConnected: Bool { ball.sourceID.map { model.connected.contains($0) } ?? false }
+    private func binding<T>(_ key: WritableKeyPath<BallSettings, T>) -> Binding<T> {
+        Binding(get: { ball[keyPath: key] }, set: { value in model.update(ball.id) { $0[keyPath: key] = value } })
+    }
+    var body: some View {
+        VStack(alignment: .leading, spacing: 17) {
+            HStack(spacing: 14) {
+                ZStack {
+                    Circle().fill(color.opacity(0.12)).frame(width: 60, height: 60)
+                    Circle().fill(LinearGradient(colors: [color, color.opacity(0.5)], startPoint: .topLeading, endPoint: .bottomTrailing)).frame(width: 37, height: 37)
+                    Text("\(index + 1)").font(.system(.headline, design: .rounded)).foregroundColor(ink)
+                }.scaleEffect(pulse ? 1.15 : 1)
+                    .onChange(of: model.hits[ball.id]) { _ in
+                        withAnimation(.easeOut(duration: 0.07)) { pulse = true }
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.09) { withAnimation(.easeOut(duration: 0.2)) { pulse = false } }
+                    }
+                VStack(alignment: .leading, spacing: 4) {
+                    TextField("Ball name", text: binding(\.name)).textFieldStyle(.plain).font(.system(size: 20, weight: .bold, design: .rounded)).accessibilityLabel("Ball \(index + 1) name")
+                    Text(ball.sourceID == nil ? "TEST ONLY · choose an input for live play" : isConnected ? "CONNECTED · \(model.hits[ball.id, default: 0]) sounds played" : "DISCONNECTED · waiting for MIDI")
+                        .font(.system(size: 9, weight: .medium, design: .monospaced)).foregroundColor(isConnected ? color : .secondary)
+                }
+                Spacer(minLength: 0)
+                Button { model.removeBall(ball.id) } label: { Image(systemName: "xmark") }.buttonStyle(.plain).foregroundColor(.secondary).help("Remove this ball")
+            }
+            VStack(alignment: .leading, spacing: 7) {
+                Text("SOUND").font(.system(size: 10, weight: .bold, design: .monospaced)).foregroundColor(color).tracking(1)
+                Picker("Sound", selection: binding(\.soundID)) {
+                    ForEach(model.sounds) { sound in Text("\(sound.family) · \(sound.title)").tag(sound.id) }
+                }.labelsHidden().controlSize(.large).accessibilityLabel("Ball \(index + 1) sound")
+            }
+            Picker("Input", selection: Binding<Int32>(get: { ball.sourceID ?? 0 }, set: { value in model.update(ball.id) { $0.sourceID = value == 0 ? nil : value } })) {
+                Text("None — test buttons only").tag(Int32(0))
+                if let id = ball.sourceID, !model.inputs.contains(where: { $0.id == id }) { Text("Unavailable input [\(id)]").tag(id) }
+                ForEach(model.inputs) { input in
+                    Text("\(input.name) [\(input.id)]\(input.online ? "" : " · offline")").tag(input.id)
+                        .disabled(model.balls.contains(where: { $0.id != ball.id && $0.sourceID == input.id }))
+                }
+            }.font(.caption).accessibilityLabel("Ball \(index + 1) MIDI input")
+            HStack {
+                Image(systemName: ball.muted ? "speaker.slash" : "speaker.wave.1").foregroundColor(.secondary)
+                Slider(value: binding(\.gain), in: 0...1).tint(color).accessibilityLabel("Ball \(index + 1) volume")
+                Text("\(Int(ball.gain * 100))%").font(.system(.caption, design: .monospaced)).frame(width: 33)
+                Toggle("Mute", isOn: binding(\.muted)).toggleStyle(.checkbox).font(.caption)
+            }
+            HStack(spacing: 10) {
+                Button { model.test(ball.id) } label: { Label("Test bounce", systemImage: "play.fill").frame(maxWidth: .infinity).padding(.vertical, 5) }
+                    .buttonStyle(.borderedProminent).tint(color).foregroundColor(ink)
+                    .keyboardShortcut(KeyEquivalent(Character(String(index + 1))), modifiers: [])
+                Button("Rapid ×4") { model.test(ball.id, rapid: true) }.padding(.vertical, 5)
+            }.disabled(!model.fxEnabled || ball.muted)
+            DisclosureGroup(isExpanded: $expanded) {
+                VStack(alignment: .leading, spacing: 10) {
+                    HStack {
+                        Stepper("Ch \(ball.channel)", value: binding(\.channel), in: 1...16)
+                        Stepper("Note \(ball.note)", value: binding(\.note), in: 0...127)
+                    }.font(.caption)
+                    HStack {
+                        Button(model.learning == ball.id ? "Cancel learning" : "Learn next tap") { model.learn(ball.id) }.disabled(!isConnected)
+                        Text(model.learning == ball.id ? "Tap this ball once…" : "FX turns off while learning").font(.caption2).foregroundColor(.secondary)
+                    }
+                    Picker("Duplicate filter", selection: binding(\.duplicateWindowMS)) {
+                        Text("Off — preserve every bounce").tag(0.0)
+                        Text("2 ms identical messages").tag(2.0)
+                        Text("5 ms identical messages").tag(5.0)
+                        Text("10 ms identical messages").tag(10.0)
+                    }.font(.caption)
+                    Text(model.lastMIDI[ball.id] ?? "No MIDI messages received for this card yet.").font(.system(size: 10, design: .monospaced)).foregroundColor(.secondary)
+                }.padding(.top, 12)
+            } label: { Text("Tap mapping · ch \(ball.channel), note \(ball.note)").font(.caption).foregroundColor(.secondary) }
+        }.padding(22).background(panel, in: RoundedRectangle(cornerRadius: 20))
+            .overlay(RoundedRectangle(cornerRadius: 20).stroke(color.opacity(model.fxEnabled && !ball.muted ? 0.35 : 0.08), lineWidth: 1))
+    }
+}

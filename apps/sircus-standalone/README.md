@@ -1,0 +1,107 @@
+# Sircus Standalone
+
+A native Mac instrument for **playing multiple ODD Balls by hand**. Each ball
+gets a sound dropdown, its own input, note mapping and volume. No robot, Viam,
+Logic, Internet account, web service, Python or checkout is needed to run the
+packaged app. It plays sounds from manual ball impacts; it does not simulate
+ball physics or classify catches.
+
+## Run on the MacBook
+
+1. Transfer `Sircus-Standalone-0.1.0-macOS.zip`, unzip, and drag **Sircus
+   Standalone.app** to Applications. Requires macOS 13+; Universal Apple Silicon
+   and Intel build. The initial development build is ad-hoc signed and not
+   notarized. If blocked after opening, use **System Settings → Privacy &
+   Security → Open Anyway** for this trusted copy. Do not disable Gatekeeper.
+2. Open the app. **FX starts off.** Enable it and click **Test bounce**. Change
+   the Sound dropdown on either card; **Rapid ×4** plays four synthetic bounces
+   75 ms apart. Tests require no ball and are labeled TEST in the monitor.
+3. Click **Connect balls…**. In Audio MIDI Setup, choose **Window → Show MIDI
+   Studio**, then **MIDI Studio → Open Bluetooth Configuration**. Wake and connect
+   each ODD Ball separately. Select a different MIDI input on each app card;
+   unique IDs distinguish devices with identical names. Add up to eight cards.
+4. Open **Tap mapping → Learn next tap**, then tap only that ball once. Learning
+   records the next positive note-on and its channel, while FX stays off. Avoid
+   shaking/twisting during calibration. Repeat for each ball, then enable FX.
+5. Bounce by hand. Velocity controls loudness when the device reports it.
+   **Mute all / Escape** stops all voices and tails. Command-E toggles FX;
+   number keys 1–8 test each card when a text field is not focused.
+
+The app uses macOS's current audio output. Choose speakers or headphones in
+System Settings. Its direct route is **ODD Ball → CoreMIDI → per-ball mapping →
+native sampler → Mac output**. It creates no MIDI output or virtual feedback
+route. Other open MIDI apps may independently hear the raw balls: unassign or
+close their instruments yourself before performing if they make duplicate
+sounds. This app never changes existing Logic or Ghost Booth sessions.
+
+MIDI disconnect/reconnect, input changes, sleep and audio output changes force
+FX off; check connections and explicitly reenable it. “Connected” means
+CoreMIDI reports that endpoint online, not proof of BLE health or a recent
+physical tap. A vanished/changed device ID must be selected again. Selecting an
+input already assigned to another card is rejected. Per-card mute/zero volume
+flushes all active voices, including other cards' tails, but leaves their next
+hits enabled. Master zero clears all voices. FX on is never saved.
+
+The manufacturer's MIDI reference lists tap note 1, but a previous session on
+this user's Mac observed channel 1 / note 0. The app defaults to that observed
+note and makes no firmware assumption: learn each ball. CCs are shown in the
+monitor but do not trigger sounds. There is no automatic board-hit, capture,
+miss or motion inference. This release is free play, not the robot trial state
+machine.
+
+For a submission video, film your hand-play setup and the Mac speakers with
+your phone. The app does not record video/microphone audio. macOS screen
+recording alone does not automatically include the app's internal sound.
+
+## Build and verify from source
+
+With Apple's Command Line Tools and Python 3 for the packaging audit:
+
+```sh
+git fetch origin
+git switch codex/standalone-mac-app
+apps/sircus-standalone/test.sh --midi
+apps/sircus-standalone/build.sh
+open ".build/sircus-standalone/Sircus Standalone.app"
+```
+
+The build compiles both architectures with `swiftc`, combines them with `lipo`,
+copies only allowlisted assets, ad-hoc signs the app, verifies its signature and
+writes the ZIP plus SHA-256 sidecar under `.build/sircus-standalone/`. A clean
+source commit and dirty flag are embedded in `Contents/Resources/BUILD.json`.
+Build products stay out of Git. `QUICK_START.txt` is also inside the bundle.
+No dependency manager or third-party native frameworks are required.
+
+`test.sh` renders the actual AVAudioEngine graph **offline**, never to speakers.
+`--midi` additionally creates two temporary virtual test sources and exercises
+CoreMIDI delivery, simultaneous source identity, bursts, disconnect/reconnect
+and clearing stale parser state. Shipping builds exclude virtual input sources.
+Tests need access to the macOS audio/MIDI services; a restrictive command sandbox
+can hide those system components. Use a normal Terminal session in that case.
+This is synthetic integration coverage, not ODD/BLE hardware validation.
+
+Local preferences: `~/Library/Application Support/Sircus Standalone/settings.json`.
+No environment variables or credentials are needed. Invalid/future settings are
+preserved; the app uses defaults for that session and reports that saving is
+disabled. Original WAVs, license and provenance are in `lib/sircus-audio`.
+
+## Acceptance on the destination Mac
+
+- Open the ZIP copy on the MacBook and confirm FX off; enable and listen to a
+  few sounds at a comfortable output level.
+- Connect two actual balls, learn each tap and assign contrasting sounds. Test
+  alternating and simultaneous impacts, then rapid genuine bounces with the
+  duplicate filter off.
+- Start a long Energy hum, then Mute all; no tail should remain. Quit/reopen:
+  sound choices persist, FX stays off.
+- Disconnect/reconnect one ball while the other is present. FX must go off;
+  select a new endpoint if its ID changes, then reenable. Test sleep/output
+  changes too. No physical hardware test has been claimed by automated checks.
+
+The source is intended for review into the same `main` as the robot app; see
+[`docs/APPS.md`](../../docs/APPS.md). Existing audio PRs #1/#4 stay separate.
+
+References: [Apple Bluetooth MIDI setup](https://support.apple.com/guide/audio-midi-setup/ams33f013765/mac),
+[Apple opening trusted unsigned apps](https://support.apple.com/en-us/102445),
+[ODD MIDI overview](https://oddballism.com/pages/midi),
+[ODD MIDI reference](https://docs.google.com/document/d/14L2wokwEkl3OIqeRpiXxA0IOLzT7xJSZx7kKNLflzVw/edit).
