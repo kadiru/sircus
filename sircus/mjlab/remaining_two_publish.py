@@ -34,10 +34,10 @@ def compact_results(raw, preparation):
         groups={}
         for key in ('original','search','repeat'):
             g=case['results'][key]
-            require(all(integer(g.get(k)) for k in ('requested','completed','released','captures'))
+            require(all(integer(g.get(k)) for k in ('requested','completed','released','captures','invalid_physics'))
                     and g['requested']==g['completed']==g['released']
-                    and g['captures']<=g['completed'],'Complete accounted releases required')
-            groups[key]={k:g[k] for k in ('requested','completed','released','captures')}
+                    and g['captures']+g['invalid_physics']<=g['completed'],'Complete accounted releases required')
+            groups[key]={k:g[k] for k in ('requested','completed','released','captures','invalid_physics')}
         require(groups['original']['completed']==3 and groups['search']['completed']==case['selected']<=32
                 and groups['repeat']['completed']==3*groups['search']['captures'],'Three repeats per new capture required')
         settings=[]
@@ -72,6 +72,7 @@ def compact_results(raw, preparation):
         for setting in settings:
             require(setting['search_family']==candidates[setting['candidate_id']]['search_family'],'Changed successful-setting family')
             families[setting['search_family']]['confirmed_settings']+=int(setting['repeat_captures']==3)
+        require(sum(r.get('board_first_score',{}).get('invalid_physics') is True for r in observed)==groups['search']['invalid_physics'],'Search invalid-physics count disagrees with observed rows')
         require({s['candidate_id'] for s in settings}=={r['candidate_id'] for r in observed if captured(r)},'Repeated winners must match observed initial captures')
         require(sum(f['initial_captures'] for f in families.values())==groups['search']['captures'],'Search capture families disagree')
         confirmed=sum(s['repeat_captures']==3 for s in settings)
@@ -82,6 +83,7 @@ def compact_results(raw, preparation):
                             results=groups,confirmed_settings=confirmed,settings=settings,search_families=families))
     totals=dict(positions=2,settings_tested=sum(c['selected'] for c in results),
         initial_captures=sum(c['results']['search']['captures'] for c in results),
+        search_invalid_physics=sum(c['results']['search']['invalid_physics'] for c in results),
         confirmed_settings=sum(c['confirmed_settings'] for c in results),
         recovered_positions=sum(c['confirmed_settings']>0 for c in results),
         diagnostic_releases=sum(sum(g['released'] for g in c['results'].values()) for c in results))
