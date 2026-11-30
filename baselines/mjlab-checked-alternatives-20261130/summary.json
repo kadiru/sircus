@@ -1,0 +1,709 @@
+{
+  "version": "sircus-checked-alternatives-sanitized-results-v1",
+  "producer_commit": "560f4bb80c60418555fe15cb0e71c717adca6483",
+  "status": "completed",
+  "audit_status": "passed",
+  "physics_substeps": 64,
+  "cohort": "development",
+  "comparison": {
+    "positions": [
+      {
+        "id": "postik-test-17",
+        "bucket_xy_m": [
+          0.5266835067764979,
+          -0.24588413372649112
+        ],
+        "candidate_count": 1,
+        "capturing_settings": 0,
+        "confirmed_settings": 0,
+        "releases": 3,
+        "captures": 0,
+        "invalid_physics": 0,
+        "diagnosis": "new_configurations_needed",
+        "candidates": [
+          {
+            "candidate_id": "postik-test-17-neural-menu-037-b0",
+            "candidate_index": 0,
+            "physical_request_sha256": "b6a743f7de3c3aec031494dbe2afdaa56ed8d71ec234f50cc96534d31be55d2d",
+            "repeats": 3,
+            "captures": 0,
+            "invalid_physics": 0,
+            "selected_by": [
+              "current",
+              "postik"
+            ],
+            "outcomes": [
+              false,
+              false,
+              false
+            ]
+          }
+        ]
+      },
+      {
+        "id": "postik-test-32",
+        "bucket_xy_m": [
+          0.9898860961303662,
+          -0.045840286610146844
+        ],
+        "candidate_count": 7,
+        "capturing_settings": 0,
+        "confirmed_settings": 0,
+        "releases": 21,
+        "captures": 0,
+        "invalid_physics": 0,
+        "diagnosis": "new_configurations_needed",
+        "candidates": [
+          {
+            "candidate_id": "postik-test-32-neural-menu-036-b0",
+            "candidate_index": 0,
+            "physical_request_sha256": "e29558098eb9a584fee5f06b7016d61c069d5dd9ab0634eaccaa5d4d4c99045c",
+            "repeats": 3,
+            "captures": 0,
+            "invalid_physics": 0,
+            "selected_by": [
+              "current",
+              "postik"
+            ],
+            "outcomes": [
+              false,
+              false,
+              false
+            ]
+          },
+          {
+            "candidate_id": "postik-test-32-neural-menu-031-b0",
+            "candidate_index": 1,
+            "physical_request_sha256": "7b8a52e4ad885fffc84c7719e514745691e4c918969a0762e9e043b1bff8d96c",
+            "repeats": 3,
+            "captures": 0,
+            "invalid_physics": 0,
+            "selected_by": [],
+            "outcomes": [
+              false,
+              false,
+              false
+            ]
+          },
+          {
+            "candidate_id": "postik-test-32-neural-menu-035-b0",
+            "candidate_index": 2,
+            "physical_request_sha256": "1a74c017b5f8492aacb15cf823a6c78c155d5e2d3568069ad5e404633d84ec31",
+            "repeats": 3,
+            "captures": 0,
+            "invalid_physics": 0,
+            "selected_by": [],
+            "outcomes": [
+              false,
+              false,
+              false
+            ]
+          },
+          {
+            "candidate_id": "postik-test-32-neural-menu-033-b0",
+            "candidate_index": 3,
+            "physical_request_sha256": "cc8cb0f6265314bf6480aea39ef4637cb67bfe0e265ca125bac87a121f79f542",
+            "repeats": 3,
+            "captures": 0,
+            "invalid_physics": 0,
+            "selected_by": [],
+            "outcomes": [
+              false,
+              false,
+              false
+            ]
+          },
+          {
+            "candidate_id": "postik-test-32-neural-menu-030-b0",
+            "candidate_index": 4,
+            "physical_request_sha256": "c048cf9fcc5003fa188a86e9c881fb775651e2a8e3344f65848dfa86a95835db",
+            "repeats": 3,
+            "captures": 0,
+            "invalid_physics": 0,
+            "selected_by": [],
+            "outcomes": [
+              false,
+              false,
+              false
+            ]
+          },
+          {
+            "candidate_id": "postik-test-32-clearance-board-branch-00-b0",
+            "candidate_index": 5,
+            "physical_request_sha256": "332e4bc732a21f12fccf9c28adefac1ca67e7642f1db699775c8051c958f7388",
+            "repeats": 3,
+            "captures": 0,
+            "invalid_physics": 0,
+            "selected_by": [],
+            "outcomes": [
+              false,
+              false,
+              false
+            ]
+          },
+          {
+            "candidate_id": "postik-test-32-clearance-board-branch-01-b0",
+            "candidate_index": 6,
+            "physical_request_sha256": "543d290bd6c32160a29a4b0963248a72051437da9f1a4d0d3a3adee5bfaceb90",
+            "repeats": 3,
+            "captures": 0,
+            "invalid_physics": 0,
+            "selected_by": [],
+            "outcomes": [
+              false,
+              false,
+              false
+            ]
+          }
+        ]
+      },
+      {
+        "id": "postik-test-34",
+        "bucket_xy_m": [
+          1.0982012648939763,
+          -0.10314602811097344
+        ],
+        "candidate_count": 12,
+        "capturing_settings": 0,
+        "confirmed_settings": 0,
+        "releases": 36,
+        "captures": 0,
+        "invalid_physics": 0,
+        "diagnosis": "new_configurations_needed",
+        "candidates": [
+          {
+            "candidate_id": "postik-test-34-neural-menu-046-b0",
+            "candidate_index": 0,
+            "physical_request_sha256": "1a612684e6437f7f24a37f898fe224e475ccdebaba624a413ba757c79499fd42",
+            "repeats": 3,
+            "captures": 0,
+            "invalid_physics": 0,
+            "selected_by": [
+              "current",
+              "postik"
+            ],
+            "outcomes": [
+              false,
+              false,
+              false
+            ]
+          },
+          {
+            "candidate_id": "postik-test-34-neural-menu-047-b0",
+            "candidate_index": 1,
+            "physical_request_sha256": "5201b3f5e9be45e4cf59c35d2d25bee1f645300a68e022a16e9d0e9fab92575d",
+            "repeats": 3,
+            "captures": 0,
+            "invalid_physics": 0,
+            "selected_by": [],
+            "outcomes": [
+              false,
+              false,
+              false
+            ]
+          },
+          {
+            "candidate_id": "postik-test-34-neural-menu-028-b0",
+            "candidate_index": 2,
+            "physical_request_sha256": "c5d6f4890d29bc0ae18d6320d88d238991f34afa1ef0ff86604efdccd228e6bc",
+            "repeats": 3,
+            "captures": 0,
+            "invalid_physics": 0,
+            "selected_by": [],
+            "outcomes": [
+              false,
+              false,
+              false
+            ]
+          },
+          {
+            "candidate_id": "postik-test-34-neural-menu-041-b0",
+            "candidate_index": 3,
+            "physical_request_sha256": "79c4d641ee9b47c9dfaf01d173658ba3b663909a9d902cd56cd6e897fb5ada7b",
+            "repeats": 3,
+            "captures": 0,
+            "invalid_physics": 0,
+            "selected_by": [],
+            "outcomes": [
+              false,
+              false,
+              false
+            ]
+          },
+          {
+            "candidate_id": "postik-test-34-neural-menu-029-b0",
+            "candidate_index": 4,
+            "physical_request_sha256": "34e5cd75744587a195bfe9104ec2f3da21d895fd465fc43237ffd94af8494dbf",
+            "repeats": 3,
+            "captures": 0,
+            "invalid_physics": 0,
+            "selected_by": [],
+            "outcomes": [
+              false,
+              false,
+              false
+            ]
+          },
+          {
+            "candidate_id": "postik-test-34-neural-menu-022-b0",
+            "candidate_index": 5,
+            "physical_request_sha256": "8ff73c9a96fec94096d129720ebf54e4c0f65cdfe07c8796005bb3fc157e4b3a",
+            "repeats": 3,
+            "captures": 0,
+            "invalid_physics": 0,
+            "selected_by": [],
+            "outcomes": [
+              false,
+              false,
+              false
+            ]
+          },
+          {
+            "candidate_id": "postik-test-34-neural-menu-006-b0",
+            "candidate_index": 6,
+            "physical_request_sha256": "a1b19bf1a954982408e02f3d415ade44b1043bb94113fc0198d963aabd8607f4",
+            "repeats": 3,
+            "captures": 0,
+            "invalid_physics": 0,
+            "selected_by": [],
+            "outcomes": [
+              false,
+              false,
+              false
+            ]
+          },
+          {
+            "candidate_id": "postik-test-34-neural-menu-007-b0",
+            "candidate_index": 7,
+            "physical_request_sha256": "fa6ec8c475389b1bcff1ed0e6668de785d1b59990138fe4edb1f094a8d6ef215",
+            "repeats": 3,
+            "captures": 0,
+            "invalid_physics": 0,
+            "selected_by": [],
+            "outcomes": [
+              false,
+              false,
+              false
+            ]
+          },
+          {
+            "candidate_id": "postik-test-34-neural-menu-031-b0",
+            "candidate_index": 8,
+            "physical_request_sha256": "bfef6f4baf01d2853953ed2dc654e6e8f3007cb0a2f71a228f012c1c39b93f10",
+            "repeats": 3,
+            "captures": 0,
+            "invalid_physics": 0,
+            "selected_by": [],
+            "outcomes": [
+              false,
+              false,
+              false
+            ]
+          },
+          {
+            "candidate_id": "postik-test-34-neural-menu-024-b0",
+            "candidate_index": 9,
+            "physical_request_sha256": "2cad4f85c78c8a179f562115301181928f3d8660bcd5c7420e09810f39a9d586",
+            "repeats": 3,
+            "captures": 0,
+            "invalid_physics": 0,
+            "selected_by": [],
+            "outcomes": [
+              false,
+              false,
+              false
+            ]
+          },
+          {
+            "candidate_id": "postik-test-34-neural-menu-040-b0",
+            "candidate_index": 10,
+            "physical_request_sha256": "682ca8c7e36aa4c34aa95205f4b13be9c8d131f54d8a938082b0e4eae590f72b",
+            "repeats": 3,
+            "captures": 0,
+            "invalid_physics": 0,
+            "selected_by": [],
+            "outcomes": [
+              false,
+              false,
+              false
+            ]
+          },
+          {
+            "candidate_id": "postik-test-34-neural-menu-033-b0",
+            "candidate_index": 11,
+            "physical_request_sha256": "a6ed38d3477e74486776e5f99e593af29b539537127db4c0f9bf39c5310d38b7",
+            "repeats": 3,
+            "captures": 0,
+            "invalid_physics": 0,
+            "selected_by": [],
+            "outcomes": [
+              false,
+              false,
+              false
+            ]
+          }
+        ]
+      },
+      {
+        "id": "postik-test-46",
+        "bucket_xy_m": [
+          1.1066151962830062,
+          0.18653708777781894
+        ],
+        "candidate_count": 3,
+        "capturing_settings": 1,
+        "confirmed_settings": 1,
+        "releases": 9,
+        "captures": 3,
+        "invalid_physics": 0,
+        "diagnosis": "selection_opportunity",
+        "candidates": [
+          {
+            "candidate_id": "postik-test-46-neural-menu-047-b0",
+            "candidate_index": 0,
+            "physical_request_sha256": "94de54ea956f0edf469bd591d902133309b281048c6e97116ac0f5e7fc9b3f56",
+            "repeats": 3,
+            "captures": 0,
+            "invalid_physics": 0,
+            "selected_by": [
+              "current"
+            ],
+            "outcomes": [
+              false,
+              false,
+              false
+            ]
+          },
+          {
+            "candidate_id": "postik-test-46-neural-menu-027-b0",
+            "candidate_index": 1,
+            "physical_request_sha256": "edf1b74c1fe642957804615a67abf851307cb2f2d9c4b3ed7c35f7db7def4382",
+            "repeats": 3,
+            "captures": 3,
+            "invalid_physics": 0,
+            "selected_by": [],
+            "outcomes": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "candidate_id": "postik-test-46-neural-menu-029-b0",
+            "candidate_index": 2,
+            "physical_request_sha256": "0e1ae1d4a6c11fc4a8cf5d180c9c28cbf85b2c8cfda0b5e8dc20d9323c0e5b61",
+            "repeats": 3,
+            "captures": 0,
+            "invalid_physics": 0,
+            "selected_by": [
+              "postik"
+            ],
+            "outcomes": [
+              false,
+              false,
+              false
+            ]
+          }
+        ]
+      },
+      {
+        "id": "postik-test-47",
+        "bucket_xy_m": [
+          1.0689043751172478,
+          0.20806143736990476
+        ],
+        "candidate_count": 9,
+        "capturing_settings": 2,
+        "confirmed_settings": 2,
+        "releases": 27,
+        "captures": 6,
+        "invalid_physics": 0,
+        "diagnosis": "selection_opportunity",
+        "candidates": [
+          {
+            "candidate_id": "postik-test-47-clearance-board-branch-00-b0",
+            "candidate_index": 0,
+            "physical_request_sha256": "30f87ab3a8f0689827ff392610fdd52aca4e1a1adf9c97fc2401fa7fc9e3d1a1",
+            "repeats": 3,
+            "captures": 0,
+            "invalid_physics": 0,
+            "selected_by": [
+              "current",
+              "postik"
+            ],
+            "outcomes": [
+              false,
+              false,
+              false
+            ]
+          },
+          {
+            "candidate_id": "postik-test-47-neural-menu-013-b0",
+            "candidate_index": 1,
+            "physical_request_sha256": "c70d4bc4f8679fba970795ace0839e7790e59601e1eefb289cea4edc3f0c4a92",
+            "repeats": 3,
+            "captures": 0,
+            "invalid_physics": 0,
+            "selected_by": [],
+            "outcomes": [
+              false,
+              false,
+              false
+            ]
+          },
+          {
+            "candidate_id": "postik-test-47-neural-menu-032-b0",
+            "candidate_index": 2,
+            "physical_request_sha256": "153675799c8789e525f1f98043b1c34a8741df7ce75a19c4ac4b99050b76bdae",
+            "repeats": 3,
+            "captures": 3,
+            "invalid_physics": 0,
+            "selected_by": [],
+            "outcomes": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "candidate_id": "postik-test-47-neural-menu-036-b0",
+            "candidate_index": 3,
+            "physical_request_sha256": "eef0d3c7aa92cf1661073db0e3e8616cd5f685ab05bc9115d1c2def112592dc5",
+            "repeats": 3,
+            "captures": 3,
+            "invalid_physics": 0,
+            "selected_by": [],
+            "outcomes": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "candidate_id": "postik-test-47-neural-menu-000-b0",
+            "candidate_index": 4,
+            "physical_request_sha256": "77a5e951d50f947f9c747df857e8110f452bdaf39d70ae8433cb3a1c5265ada4",
+            "repeats": 3,
+            "captures": 0,
+            "invalid_physics": 0,
+            "selected_by": [],
+            "outcomes": [
+              false,
+              false,
+              false
+            ]
+          },
+          {
+            "candidate_id": "postik-test-47-neural-menu-007-b0",
+            "candidate_index": 5,
+            "physical_request_sha256": "ed82e10a8317242dce57ffd9f059e0587d9db06eb4b6451c10554f7423a7d925",
+            "repeats": 3,
+            "captures": 0,
+            "invalid_physics": 0,
+            "selected_by": [],
+            "outcomes": [
+              false,
+              false,
+              false
+            ]
+          },
+          {
+            "candidate_id": "postik-test-47-neural-menu-047-b0",
+            "candidate_index": 6,
+            "physical_request_sha256": "f3e7fbd88757611dddc1af11e7485c6476b74e3620c8ae39c2e6edbacd670931",
+            "repeats": 3,
+            "captures": 0,
+            "invalid_physics": 0,
+            "selected_by": [],
+            "outcomes": [
+              false,
+              false,
+              false
+            ]
+          },
+          {
+            "candidate_id": "postik-test-47-neural-menu-055-b0",
+            "candidate_index": 7,
+            "physical_request_sha256": "dccc2cc052f0afe14ae08660ef55150f436cda994ab83afff0ff916df0ee39f6",
+            "repeats": 3,
+            "captures": 0,
+            "invalid_physics": 0,
+            "selected_by": [],
+            "outcomes": [
+              false,
+              false,
+              false
+            ]
+          },
+          {
+            "candidate_id": "postik-test-47-clearance-board-branch-00-b1",
+            "candidate_index": 8,
+            "physical_request_sha256": "85ddf5f34bef447a039c66d55e5aaf095e847e8f018d7eeb2f50fefed757acda",
+            "repeats": 3,
+            "captures": 0,
+            "invalid_physics": 0,
+            "selected_by": [],
+            "outcomes": [
+              false,
+              false,
+              false
+            ]
+          }
+        ]
+      },
+      {
+        "id": "postik-test-49",
+        "bucket_xy_m": [
+          1.1157661808907011,
+          0.031345055142803724
+        ],
+        "candidate_count": 7,
+        "capturing_settings": 0,
+        "confirmed_settings": 0,
+        "releases": 21,
+        "captures": 0,
+        "invalid_physics": 0,
+        "diagnosis": "new_configurations_needed",
+        "candidates": [
+          {
+            "candidate_id": "postik-test-49-neural-menu-053-b0",
+            "candidate_index": 0,
+            "physical_request_sha256": "f89cb0a331d1bcd30de1b3c5fb02dfc2dafacd0fc86b046e95a8e4e8c9eb234c",
+            "repeats": 3,
+            "captures": 0,
+            "invalid_physics": 0,
+            "selected_by": [
+              "current"
+            ],
+            "outcomes": [
+              false,
+              false,
+              false
+            ]
+          },
+          {
+            "candidate_id": "postik-test-49-neural-menu-025-b0",
+            "candidate_index": 1,
+            "physical_request_sha256": "586968263f11ea5efdc62130c4a520a184a1834f66c645dade65c9124be8bb47",
+            "repeats": 3,
+            "captures": 0,
+            "invalid_physics": 0,
+            "selected_by": [],
+            "outcomes": [
+              false,
+              false,
+              false
+            ]
+          },
+          {
+            "candidate_id": "postik-test-49-neural-menu-052-b0",
+            "candidate_index": 2,
+            "physical_request_sha256": "71138f36d9d321a250ac4d9c2eacc5260be0b46622fb5f9695f85aaf9d7dfd6d",
+            "repeats": 3,
+            "captures": 0,
+            "invalid_physics": 0,
+            "selected_by": [
+              "postik"
+            ],
+            "outcomes": [
+              false,
+              false,
+              false
+            ]
+          },
+          {
+            "candidate_id": "postik-test-49-neural-menu-035-b0",
+            "candidate_index": 3,
+            "physical_request_sha256": "64a72bcf24bea0e141922db4535ddce38c56221544070e14643dc24038f51d07",
+            "repeats": 3,
+            "captures": 0,
+            "invalid_physics": 0,
+            "selected_by": [],
+            "outcomes": [
+              false,
+              false,
+              false
+            ]
+          },
+          {
+            "candidate_id": "postik-test-49-neural-menu-004-b0",
+            "candidate_index": 4,
+            "physical_request_sha256": "5792aca8027d302b9c5bee738845dd9c5482767c5b3ca818b286b62d14532838",
+            "repeats": 3,
+            "captures": 0,
+            "invalid_physics": 0,
+            "selected_by": [],
+            "outcomes": [
+              false,
+              false,
+              false
+            ]
+          },
+          {
+            "candidate_id": "postik-test-49-neural-menu-032-b0",
+            "candidate_index": 5,
+            "physical_request_sha256": "00acb8ec49d5886778dd2a4dbdd321060dbd0ee84fc0ea97cd85fe69999d9f29",
+            "repeats": 3,
+            "captures": 0,
+            "invalid_physics": 0,
+            "selected_by": [],
+            "outcomes": [
+              false,
+              false,
+              false
+            ]
+          },
+          {
+            "candidate_id": "postik-test-49-neural-menu-033-b0",
+            "candidate_index": 6,
+            "physical_request_sha256": "a7c7395d2da587f09d5887c93bbd106a3b2122a31985bb9b4c916e490382fa46",
+            "repeats": 3,
+            "captures": 0,
+            "invalid_physics": 0,
+            "selected_by": [],
+            "outcomes": [
+              false,
+              false,
+              false
+            ]
+          }
+        ]
+      }
+    ],
+    "totals": {
+      "capturing_settings": 3,
+      "confirmed_settings": 3,
+      "releases": 117,
+      "captures": 9,
+      "invalid_physics": 0,
+      "positions": 6,
+      "candidates": 39,
+      "positions_with_capture": 2,
+      "positions_with_confirmed_capture": 2
+    }
+  },
+  "native_releases": 135,
+  "controls": {
+    "passed": 18,
+    "total": 18
+  },
+  "checks_count": 22749,
+  "preflight_checks": 1538,
+  "gpu_lease_s": 282.6775603760034,
+  "gpu_wait_s": 0.028723140014335513,
+  "provenance": {
+    "report_sha256": "900d1a3999be7349934f3c741a51eccf9dbfce55480d04997bf2df33de7d3c28",
+    "audit_sha256": "e10e0fdb6421fc34b9483a0e87fbf8347ece82346603d58e645d0ef89b06262d",
+    "contract_sha256": "3eee99c45e9dde05ad647d71c26d86cd73989611f6affc64610e0e37c1c6c192",
+    "manifest_sha256": "2edfd007597b5f0dde87d0655585087cc987f73b7f28a44c6c327738bc2a0ba3"
+  },
+  "source_parent": {
+    "report_sha256": "5d24dd148283bed02fb1f1ab65f01d360db74bfd9523102ae622459eab1107b5",
+    "audit_sha256": "a7ba087ceeaf9cf830f3b7e6b1607a54ae66ddf2df3215757d2539e068a6d293",
+    "manifest_sha256": "8c3d09ebdb55cf288b6f787eae6b887a06e60ffd72f1d4feeb4879273a9f66be",
+    "contract_sha256": "76e99a7cc7cd44cc626745289e7d28ab2cea501d5c23017f5e4a699be4bf3846"
+  },
+  "training_performed": false,
+  "live_default_changed": false,
+  "scope": "All 39 saved checked commands repeated 3 times at 6 known misses. Native MuJoCo at 64 substeps with held arm endpoints; no new search, training, driven-arm, perception or hardware validation."
+}
