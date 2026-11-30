@@ -8,7 +8,7 @@ ball physics or classify catches.
 
 ## Run on the MacBook
 
-1. Transfer `Sircus-Standalone-0.1.0-macOS.zip`, unzip, and drag **Sircus
+1. Transfer `Sircus-Standalone-0.2.0-macOS.zip`, unzip, and drag **Sircus
    Standalone.app** to Applications. Requires macOS 13+; Universal Apple Silicon
    and Intel build. The initial development build is ad-hoc signed and not
    notarized. If blocked after opening, use **System Settings → Privacy &
@@ -18,14 +18,32 @@ ball physics or classify catches.
    75 ms apart. Tests require no ball and are labeled TEST in the monitor.
 3. Click **Connect balls…**. In Audio MIDI Setup, choose **Window → Show MIDI
    Studio**, then **MIDI Studio → Open Bluetooth Configuration**. Wake and connect
-   each ODD Ball separately. Select a different MIDI input on each app card;
-   unique IDs distinguish devices with identical names. Add up to eight cards.
-4. Open **Tap mapping → Learn next tap**, then tap only that ball once. Learning
-   records the next positive note-on and its channel, while FX stays off. Avoid
-   shaking/twisting during calibration. Repeat for each ball, then enable FX.
+   each ODD Ball separately. You do not need to guess which same-named input
+   belongs to which physical ball.
+4. Click **Identify by tap…**, choose a label such as **Purple 1**, tap that ball
+   once, and click **Assign to Purple 1**. The app listens to every connected
+   physical input while keeping FX off. It captures the unique input ID and tap
+   note/channel. Repeat for **Gray 1–5, Purple 1–2, Green 1–2 and Pink 1**.
+   Keep other balls still; taps from different inputs block assignment until
+   Retry. A source already assigned elsewhere requires an explicit **Move input**
+   confirmation. Bluetooth names are not changed.
 5. Bounce by hand. Velocity controls loudness when the device reports it.
    **Mute all / Escape** stops all voices and tails. Command-E toggles FX;
-   number keys 1–8 test each card when a text field is not focused.
+   keys 1–9 and 0 test the first ten cards when a text field is not focused.
+
+Tap an assigned ball even with FX off: **Last tap** shows its saved color/ID and
+the matching inventory tile lights up. Click that tile or **Show [label]** to
+filter to its sound card; **Show all** restores the full list. Input menus also
+include the saved label. Test buttons never create a physical identity. An
+unassigned input is visible but cannot play a sound.
+
+The initial roster matches the user's ten balls: five gray, two purple, two
+green, one pink. Labels are saved independently of optional nicknames, sounds
+and input IDs. **Label & tap settings** lets you edit color/number; duplicate
+labels are rejected and a color change picks its next available number. Up to
+16 cards may be saved. **Complete 10-ball set** adds missing inventory labels
+without replacing any existing card or assignment. These are software capacity
+and synthetic test results, not a claim that ten BLE radios have been tested.
 
 The app uses macOS's current audio output. Choose speakers or headphones in
 System Settings. Its direct route is **ODD Ball → CoreMIDI → per-ball mapping →
@@ -35,16 +53,23 @@ close their instruments yourself before performing if they make duplicate
 sounds. This app never changes existing Logic or Ghost Booth sessions.
 
 MIDI disconnect/reconnect, input changes, sleep and audio output changes force
-FX off; check connections and explicitly reenable it. “Connected” means
+FX off and cancel pending identification; check connections and explicitly
+reenable it. Identification times out after 30 seconds and cannot enable FX.
+“Connected” means
 CoreMIDI reports that endpoint online, not proof of BLE health or a recent
-physical tap. A vanished/changed device ID must be selected again. Selecting an
+physical tap. A vanished/changed device ID must be identified again. Selecting an
 input already assigned to another card is rejected. Per-card mute/zero volume
 flushes all active voices, including other cards' tails, but leaves their next
 hits enabled. Master zero clears all voices. FX on is never saved.
 
 The manufacturer's MIDI reference lists tap note 1, but a previous session on
 this user's Mac observed channel 1 / note 0. The app defaults to that observed
-note and makes no firmware assumption: learn each ball. CCs are shown in the
+note and makes no firmware assumption: identify each ball. Identification accepts
+positive note 0 or 1, plus explicitly configured tap notes. It ignores note-offs,
+CCs and the default shake/twist notes. For a device using a different note, set
+the card's note under **Label & tap settings** or select its input and use
+**Learn next tap**, then identify it. Color comes from the operator's chosen
+label, never from an inferred sensor color. CCs are shown in the
 monitor but do not trigger sounds. There is no automatic board-hit, capture,
 miss or motion inference. This release is free play, not the robot trial state
 machine.
@@ -73,9 +98,11 @@ Build products stay out of Git. `QUICK_START.txt` is also inside the bundle.
 No dependency manager or third-party native frameworks are required.
 
 `test.sh` renders the actual AVAudioEngine graph **offline**, never to speakers.
-`--midi` additionally creates two temporary virtual test sources and exercises
-CoreMIDI delivery, simultaneous source identity, bursts, disconnect/reconnect
-and clearing stale parser state. Shipping builds exclude virtual input sources.
+`--midi` additionally creates temporary virtual test sources and exercises
+CoreMIDI delivery, ten same-named inputs, unassigned-input observation, bursts,
+disconnect/reconnect and clearing stale parser state. App-model tests cover
+confirmation, ambiguous taps, ten independent mappings, moves, FX-off highlighting,
+cancellation, settings migration and persistence. Shipping builds exclude virtual input sources.
 Tests need access to the macOS audio/MIDI services; a restrictive command sandbox
 can hide those system components. Use a normal Terminal session in that case.
 This is synthetic integration coverage, not ODD/BLE hardware validation.
@@ -83,15 +110,22 @@ This is synthetic integration coverage, not ODD/BLE hardware validation.
 Local preferences: `~/Library/Application Support/Sircus Standalone/settings.json`.
 No environment variables or credentials are needed. Invalid/future settings are
 preserved; the app uses defaults for that session and reports that saving is
-disabled. Original WAVs, license and provenance are in `lib/sircus-audio`.
+disabled. Version-1 profiles are backed up verbatim beside the settings file as
+`settings-v1-<UUID>.json` before migration to version 2. Existing nicknames, input
+IDs, sounds and gains survive; missing roster labels are added. A version-2
+profile is not compatible with the old 0.1 app, which refuses it without
+overwriting it. Original WAVs, license and provenance are in `lib/sircus-audio`.
+When moving to another Mac, identify the physical balls there again: CoreMIDI
+input IDs are host-local and are not guaranteed to match across computers.
 
 ## Acceptance on the destination Mac
 
 - Open the ZIP copy on the MacBook and confirm FX off; enable and listen to a
   few sounds at a comfortable output level.
-- Connect two actual balls, learn each tap and assign contrasting sounds. Test
-  alternating and simultaneous impacts, then rapid genuine bounces with the
-  duplicate filter off.
+- Connect actual balls, identify each color/number and assign contrasting sounds.
+  Verify the label highlight with FX off, then alternating/simultaneous impacts
+  and rapid genuine bounces with the duplicate filter off. Work up to all ten;
+  the full physical BLE set remains unverified.
 - Start a long Energy hum, then Mute all; no tail should remain. Quit/reopen:
   sound choices persist, FX stays off.
 - Disconnect/reconnect one ball while the other is present. FX must go off;

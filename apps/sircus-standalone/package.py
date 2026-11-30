@@ -2,6 +2,7 @@
 import hashlib
 import json
 import pathlib
+import plistlib
 import shutil
 import subprocess
 import sys
@@ -28,7 +29,8 @@ if '--audit' not in sys.argv:
     shutil.copyfile(root / 'apps/sircus-standalone/QUICK_START.txt', resource / 'QUICK_START.txt')
     revision = subprocess.check_output(['git', '-C', str(root), 'rev-parse', 'HEAD'], text=True).strip()
     dirty = bool(subprocess.check_output(['git', '-C', str(root), 'status', '--porcelain'], text=True).strip())
-    (resource / 'BUILD.json').write_text(json.dumps({'source_commit': revision, 'working_tree_dirty': dirty, 'version': '0.1.0', 'architectures': ['arm64', 'x86_64']}, indent=2) + '\n')
+    version = plistlib.loads((app / 'Contents/Info.plist').read_bytes())['CFBundleShortVersionString']
+    (resource / 'BUILD.json').write_text(json.dumps({'source_commit': revision, 'working_tree_dirty': dirty, 'version': version, 'architectures': ['arm64', 'x86_64']}, indent=2) + '\n')
 
 expected = {f'Contents/Resources/Sounds/{f}' for f in files} | {
     'Contents/Info.plist', 'Contents/MacOS/SircusStandalone',

@@ -18,6 +18,9 @@ final class MIDIInputs {
     private var decoders: [Int32: MIDIStreamDecoder] = [:]
     private var nextToken = 1
     private(set) var inputs: [MIDIInput] = []
+    // Passive input observation makes unassigned physical balls identifiable.
+    // Playback remains restricted to the app's explicitly assigned ball cards.
+    var observeAllPhysicalInputs = false
     var onInputs: (([MIDIInput], Set<Int32>) -> Void)?
     var onConnectionChange: (() -> Void)?
     var onMessage: ((Int32, MIDIMessage, Double) -> Void)?
@@ -87,7 +90,7 @@ final class MIDIInputs {
         }
         discovered.sort { $0.name == $1.name ? $0.id < $1.id : $0.name < $1.name }
         let oldConnections = connections.mapValues(\.endpoint)
-        let available = Dictionary(discovered.filter { $0.online && wanted.contains($0.id) }.map { ($0.id, $0.endpoint) }, uniquingKeysWith: { first, _ in first })
+        let available = Dictionary(discovered.filter { $0.online && (observeAllPhysicalInputs || wanted.contains($0.id)) }.map { ($0.id, $0.endpoint) }, uniquingKeysWith: { first, _ in first })
         for (id, connection) in connections where available[id] != connection.endpoint {
             MIDIPortDisconnectSource(port, connection.endpoint)
             connections.removeValue(forKey: id); decoders.removeValue(forKey: id)

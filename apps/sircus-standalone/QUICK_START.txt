@@ -1,4 +1,4 @@
-SIRCUS STANDALONE 0.1.0 — macOS 13 or later, Apple Silicon + Intel
+SIRCUS STANDALONE 0.2.0 — macOS 13 or later, Apple Silicon + Intel
 
 1. Unzip and drag Sircus Standalone.app to Applications. Open it.
    This development build is ad-hoc signed, not notarized. If macOS blocks it,
@@ -8,17 +8,22 @@ SIRCUS STANDALONE 0.1.0 — macOS 13 or later, Apple Silicon + Intel
    Select another sound from that card's Sound menu. Rapid x4 tests four bounces.
 3. To connect real balls, press Connect balls. In Audio MIDI Setup choose
    Window > Show MIDI Studio, then MIDI Studio > Open Bluetooth Configuration.
-   Wake and connect each ODD Ball. Select a different input on each card.
-4. Expand Tap mapping, choose Learn next tap and tap only that ball once.
-   This resolves note 0 versus note 1 and channel differences. FX stays off
-   while learning. Repeat for each ball, then enable FX and play by hand.
+   Wake and connect each ODD Ball.
+4. Choose Identify by tap, select Purple 1 (or another color/number), and tap
+   that ball once. Confirm Assign. Repeat for Gray 1-5, Purple 1-2, Green 1-2,
+   Pink 1. FX stays off. If two inputs send taps, Retry with only one ball.
+   Moving an already assigned input requires explicit confirmation.
+   Tap again to highlight its saved label, even with FX off. Click its label
+   to see its sound card and choose a sound. Enable FX when ready to play.
 5. Escape or Mute all stops this app's audio. Command-E toggles FX.
-   Number keys 1-8 play test bounces when a text field is not focused.
+   Keys 1-9 and 0 play the first ten cards when a text field is not focused.
 
 FX always starts off. MIDI reconnection, sleep and audio output changes turn
 it off again. Profiles save locally under:
 ~/Library/Application Support/Sircus Standalone/settings.json
-Up to eight ball cards; sixteen overlapping audio voices in total.
+Ten preset color/number labels; room for sixteen cards and sixteen audio voices.
+Old profiles are backed up before migration; existing sound choices are kept.
+On another Mac, identify the physical balls again because MIDI IDs may differ.
 
 The app uses the Mac's current output. Choose speakers/headphones in macOS.
 It needs no Viam account, robot, Logic, Python, Internet, or local web service.

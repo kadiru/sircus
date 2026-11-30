@@ -13,10 +13,42 @@ struct AudioTests {
     static func main() throws {
         let directory = URL(fileURLWithPath: CommandLine.arguments[1])
         parserAndRouter()
+        identification()
         try settings(directory)
         try audio(directory)
         if CommandLine.arguments.contains("--midi") { try coreMIDI() }
         print("PASS: \(checks) assertions. Audio rendered offline; no test sent to speakers.")
+    }
+    static func identification() {
+        let saved = SavedSettings.defaults()
+        check(saved.balls.count == 10, "ten-ball inventory")
+        check(saved.balls.filter { $0.color == .gray }.count == 5, "five gray")
+        check(saved.balls.filter { $0.color == .purple }.count == 2, "two purple")
+        check(saved.balls.filter { $0.color == .green }.count == 2, "two green")
+        check(saved.balls.filter { $0.color == .pink }.count == 1, "one pink")
+        check(Set(saved.balls.map(\.label)).count == 10, "unique color-number labels")
+        var copy = saved.balls
+        check(BallInventory.complete(&copy) == 0, "completing inventory is idempotent")
+        copy.removeLast(); check(BallInventory.complete(&copy) == 1, "complete only missing identity")
+        let tap = TapObservation.capture(source: 10, message: MIDIMessage(status: 0x90, data: [0, 95]), time: 5)!
+        check(TapObservation.capture(source: 10, message: MIDIMessage(status: 0xb0, data: [5, 95]), time: 5) == nil, "CC cannot identify")
+        check(TapObservation.capture(source: 10, message: MIDIMessage(status: 0x90, data: [2, 95]), time: 5) == nil, "shake note cannot identify by default")
+        check(TapObservation.capture(source: 10, message: MIDIMessage(status: 0x90, data: [0, 0]), time: 5) == nil, "note off cannot identify")
+        check(TapObservation.capture(source: 10, message: MIDIMessage(status: 0x90, data: [77, 95]), time: 5, additionalNotes: [77]) != nil, "custom configured tap note can identify")
+        var session = IdentificationSession(targetID: saved.balls[0].id, startedAt: 6)
+        session.observe(tap); check(session.candidate == nil, "queued pre-session tap ignored")
+        session = IdentificationSession(targetID: saved.balls[0].id, startedAt: 5)
+        session.observe(tap)
+        let assigned = session.assignment(in: saved.balls, connected: [10], now: 6)!
+        check(assigned[0].sourceID == 10 && assigned[0].note == 0, "explicit confirmation assigns source and note")
+        check(saved.balls[0].sourceID == nil, "observing leaves original mapping unchanged")
+        check(session.assignment(in: saved.balls, connected: [], now: 6) == nil, "offline candidate cannot be assigned")
+        check(session.assignment(in: saved.balls, connected: [10], now: 35) == nil, "expired candidate cannot be assigned")
+        var move = IdentificationSession(targetID: saved.balls[1].id, startedAt: 5); move.observe(tap)
+        let moved = move.assignment(in: assigned, connected: [10], now: 6)!
+        check(moved[0].sourceID == nil && moved[1].sourceID == 10, "confirmed move keeps single ownership")
+        session.observe(TapObservation(sourceID: 11, channel: 1, note: 1, velocity: 90, time: 6))
+        check(session.ambiguous && session.assignment(in: saved.balls, connected: [10, 11], now: 7) == nil, "two-source taps block assignment")
     }
     static func parserAndRouter() {
         var a = MIDIStreamDecoder(); var b = MIDIStreamDecoder()
@@ -162,5 +194,31 @@ struct AudioTests {
         send(first, [0x90, 0, 95]); spin(0.1)
         check(events.count == post + 1, "reconnected source receives new note")
         reader.close()
+
+        var tenSources: [MIDIEndpointRef] = []
+        defer { for source in tenSources { MIDIEndpointDispose(source) } }
+        let sharedName = "\(prefix) same-name balls"
+        for _ in 0..<10 {
+            var endpoint = MIDIEndpointRef()
+            check(MIDISourceCreate(client, sharedName as CFString, &endpoint) == noErr, "create inventory test source")
+            tenSources.append(endpoint)
+        }
+        let tenIDs = Set(tenSources.map(uid))
+        check(tenIDs.count == 10, "ten independent MIDI unique IDs")
+        let allReader = MIDIInputs(); allReader.allowedVirtualTestSources = [sharedName]
+        allReader.observeAllPhysicalInputs = true
+        var seen: [(Int32, MIDIMessage)] = []; var allConnected = Set<Int32>()
+        allReader.onMessage = { id, message, _ in if tenIDs.contains(id) { seen.append((id, message)) } }
+        allReader.onInputs = { _, ids in allConnected = ids }
+        try allReader.start(); spin(0.1)
+        check(tenIDs.isSubset(of: allConnected), "identification listens to all ten unassigned inputs")
+        check(Set(allReader.inputs.filter { tenIDs.contains($0.id) }.map(\.name)).count == 1, "same display names remain distinguishable by UID")
+        for i in tenSources.indices { send(tenSources[i], [0x90, 0, UInt8(60 + i)]) }
+        spin(0.15)
+        check(Set(seen.map { $0.0 }) == tenIDs && seen.count == 10, "all ten taps delivered without merging same-name sources")
+        for i in tenSources.indices {
+            check(seen.contains(where: { $0.0 == uid(tenSources[i]) && $0.1.data == [0, UInt8(60 + i)] }), "correct velocity belongs to input \(i)")
+        }
+        allReader.close()
     }
 }

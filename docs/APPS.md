@@ -26,7 +26,8 @@ controller, and audio PRs #1/#4 are separate and unchanged by this task.
 ## Library boundary
 
 - `Models.swift`: catalog, saved settings, per-source MIDI decoder, per-ball note
-  routing. No UI, network, capture classification, robot or Viam dependencies.
+  routing, color/number inventory and confirmed tap-identification state. No UI,
+  network, capture classification, robot or Viam dependencies.
 - `MIDIInputs.swift`: input-only CoreMIDI connections, one decoder per input,
   reconnect notifications and stale callback rejection. Shipping builds reject
   virtual inputs and create no MIDI output, preventing feedback paths.

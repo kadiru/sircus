@@ -17,7 +17,8 @@ python3 "$ROOT/apps/sircus-standalone/package.py" "$ROOT" "$APP"
 codesign --force --sign - "$APP"
 codesign --verify --deep --strict "$APP"
 python3 "$ROOT/apps/sircus-standalone/package.py" "$ROOT" "$APP" --audit
-ZIP="$DEST/Sircus-Standalone-0.1.0-macOS.zip"
+VERSION=$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$APP/Contents/Info.plist")
+ZIP="$DEST/Sircus-Standalone-$VERSION-macOS.zip"
 if [ -e "$ZIP" ]; then rm "$ZIP"; fi
 ditto -c -k --keepParent "$APP" "$ZIP"
 (cd "$DEST" && shasum -a 256 "$(basename "$ZIP")" > "$(basename "$ZIP").sha256")

@@ -1,0 +1,103 @@
+import Foundation
+import CoreMIDI
+
+private var checks = 0
+private func check(_ condition: @autoclosure () -> Bool, _ label: String) {
+    checks += 1
+    if !condition() { fputs("FAIL model: \(label)\n", stderr); exit(1) }
+}
+
+@main
+struct ModelTests {
+    static func main() throws {
+        let resources = URL(fileURLWithPath: CommandLine.arguments[1])
+        let temporary = FileManager.default.temporaryDirectory.appendingPathComponent("sircus-identification-\(UUID())")
+        try FileManager.default.createDirectory(at: temporary, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: temporary) }
+        let settings = temporary.appendingPathComponent("settings.json")
+        let model = AppModel(resources: resources, settings: settings, connectMIDI: false, offlineAudio: true)
+        check(model.audioReady && model.balls.count == 10 && !model.fxEnabled, "ten-ball startup, audio ready but off")
+        let rows = (0..<10).map { MIDIInput(id: Int32(1000 + $0), name: "ODD Ball", endpoint: UInt32(100 + $0), online: true) }
+        let connected = Set(rows.map(\.id)); model.updateInputs(rows, connected: connected)
+        func tap(_ index: Int, note: UInt8 = 0) {
+            model.receive(source: rows[index].id, midiMessage: MIDIMessage(status: 0x90, data: [note, 90]), time: ProcessInfo.processInfo.systemUptime)
+        }
+        model.receive(source: 1000, midiMessage: MIDIMessage(status: 0xb0, data: [5, 100]), time: ProcessInfo.processInfo.systemUptime)
+        check(model.lastTap == nil, "CC updates monitor without identification")
+        tap(0)
+        check(model.lastTap?.sourceID == 1000 && model.owner(of: 1000) == nil, "unassigned tap visible without choosing an input first")
+        let ids = model.balls.map(\.id)
+        for i in ids.indices {
+            model.identify(ids[i])
+            check(!model.fxEnabled && model.identification?.candidate == nil, "fresh silent session \(i)")
+            model.test(ids[i]); check(model.identification?.candidate == nil, "mock audition cannot identify physical ball \(i)")
+            tap(i, note: UInt8(i % 2))
+            check(model.balls[i].sourceID == nil, "tap proposal does not auto-assign \(i)")
+            model.setFX(true); check(!model.fxEnabled, "FX cannot start during identification \(i)")
+            model.confirmIdentification()
+            model.cancelIdentification() // SwiftUI may write false when the sheet closes programmatically.
+            check(model.message.hasPrefix("Assigned"), "sheet dismissal cannot overwrite successful confirmation \(i)")
+            check(model.balls[i].sourceID == rows[i].id && model.balls[i].note == i % 2, "confirmed independent mapping \(i)")
+            check(model.inputTitle(rows[i].id).contains(model.balls[i].label), "input menu includes color ID \(i)")
+        }
+        check(Set(model.balls.compactMap(\.sourceID)).count == 10, "ten simultaneous identities retained")
+        let seen = model.tapCounts[ids[0], default: 0]
+        tap(0)
+        check(model.tapCounts[ids[0], default: 0] == seen + 1 && model.hits.isEmpty, "live identity highlight works silently")
+        model.changeColor(ids[0], to: .purple)
+        check(model.balls[0].label == "Purple 3" && model.balls[0].sourceID == 1000, "color change uses next free number, preserves source")
+        model.update(ids[0]) { $0.number = 1 }
+        check(model.balls[0].label == "Purple 3", "duplicate label rejected")
+        model.changeColor(ids[0], to: .gray)
+        model.update(ids[0]) { $0.name = "My favorite" }
+        check(model.balls[0].label == "Gray 1" && model.balls[0].name == "My favorite", "nickname independent of stable color label")
+        model.setFX(true)
+        for i in ids.indices { tap(i, note: UInt8(i % 2)) }
+        check(model.hits.values.reduce(0, +) == 10, "all ten mapped balls reach sampler")
+        model.identify(ids[1]); tap(0); tap(1, note: 1)
+        let before = model.balls
+        model.confirmIdentification()
+        check(model.identification?.ambiguous == true && model.balls == before && !model.fxEnabled, "ambiguous inputs preserve all mappings and silence")
+        model.identify(ids[1]); tap(0)
+        check(model.owner(of: 1000)?.id == ids[0], "existing owner remains until move confirmed")
+        model.confirmIdentification()
+        check(model.owner(of: 1000)?.id == ids[1] && model.balls[0].sourceID == nil, "explicit reassignment moves ownership")
+        model.identify(ids[0]); tap(2)
+        model.updateInputs(rows.filter { $0.id != 1002 }, connected: connected.subtracting([1002]))
+        check(model.identification == nil && model.lastTap == nil && !model.fxEnabled, "disconnect cancels pending identity and clears vanished tap")
+        model.confirmIdentification()
+        check(model.balls[0].sourceID == nil, "stale confirmation cannot bind disconnected ball")
+        model.updateInputs(rows, connected: connected)
+        check(!model.fxEnabled, "reconnection stays muted")
+        model.identify(ids[0]); tap(1, note: 1); model.cancelIdentification()
+        check(model.balls[0].sourceID == nil && model.identification == nil, "cancel does not assign")
+        model.close()
+        let restored = try SavedSettings.read(settings, soundIDs: Set(model.sounds.map(\.id)))
+        check(restored.version == 2 && restored.balls == model.balls, "all ten labels and maps persist")
+        let reopened = AppModel(resources: resources, settings: settings, connectMIDI: false, offlineAudio: true)
+        check(reopened.balls == model.balls && !reopened.fxEnabled, "relaunch restores labels but never FX")
+        reopened.close()
+
+        var legacyBall = BallSettings(); legacyBall.name = "Old named ball"; legacyBall.sourceID = 771; legacyBall.soundID = "pinball"
+        let encoded = try JSONEncoder().encode(SavedSettings(version: 1, volume: 0.4, balls: [legacyBall]))
+        var object = try JSONSerialization.jsonObject(with: encoded) as! [String: Any]
+        var oldBalls = object["balls"] as! [[String: Any]]; oldBalls[0].removeValue(forKey: "color"); oldBalls[0].removeValue(forKey: "number"); object["balls"] = oldBalls
+        let legacy = try JSONSerialization.data(withJSONObject: object)
+        let legacyPath = temporary.appendingPathComponent("legacy.json"); try legacy.write(to: legacyPath)
+        let migrated = AppModel(resources: resources, settings: legacyPath, connectMIDI: false, offlineAudio: true)
+        check(migrated.balls.count == 10 && migrated.balls[0].name == "Old named ball" && migrated.balls[0].sourceID == 771 && migrated.balls[0].soundID == "pinball", "v1 migration preserves sound, nickname and connection while completing roster")
+        let backups = try FileManager.default.contentsOfDirectory(at: temporary, includingPropertiesForKeys: nil).filter { $0.lastPathComponent.hasPrefix("settings-v1-") }
+        check(backups.count == 1 && (try! Data(contentsOf: backups[0])) == legacy, "exact original profile backed up before migration")
+        migrated.close()
+        let migratedAgain = AppModel(resources: resources, settings: legacyPath, connectMIDI: false, offlineAudio: true)
+        check(migratedAgain.balls.count == 10, "migration never duplicates roster on reopening")
+        migratedAgain.close()
+
+        let futurePath = temporary.appendingPathComponent("future.json")
+        let future = Data("{\"version\":99,\"volume\":0.6,\"balls\":[]}".utf8); try future.write(to: futurePath)
+        let unknown = AppModel(resources: resources, settings: futurePath, connectMIDI: false, offlineAudio: true)
+        unknown.addBall(); unknown.close()
+        check(try! Data(contentsOf: futurePath) == future, "unsupported profile never overwritten")
+        print("PASS: \(checks) app-model assertions; ten synthetic inputs, offline audio, isolated temporary profiles.")
+    }
+}
