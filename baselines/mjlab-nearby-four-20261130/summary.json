@@ -1,0 +1,497 @@
+{
+  "version": "sircus-nearby-four-display-v1",
+  "status": "completed",
+  "phase": "completed",
+  "audit_status": "passed",
+  "cohort": "development",
+  "physics_substeps": 64,
+  "repeats_per_capture": 3,
+  "live_default_changed": false,
+  "training_performed": false,
+  "observed_at_unix": 1796072022.6079984,
+  "results": [
+    {
+      "id": "postik-test-17",
+      "bucket_xy_m": [
+        0.5266835067764979,
+        -0.24588413372649112
+      ],
+      "proposed": 196,
+      "checked": 96,
+      "admitted": 77,
+      "selected": 20,
+      "results": {
+        "original": {
+          "requested": 3,
+          "completed": 3,
+          "released": 3,
+          "captures": 0
+        },
+        "search": {
+          "requested": 20,
+          "completed": 20,
+          "released": 20,
+          "captures": 11
+        },
+        "repeat": {
+          "requested": 33,
+          "completed": 33,
+          "released": 33,
+          "captures": 33
+        }
+      },
+      "confirmed_settings": 11,
+      "settings": [
+        {
+          "candidate_id": "postik-test-17-transfer-0000-multistart-b2",
+          "values": [
+            0.6778177493059397,
+            -0.32944182382677484,
+            0.2744928829292632,
+            27.621659987423406,
+            0.09412745636855185
+          ],
+          "board_heading_offset_deg": 0.0,
+          "board_twist_deg": 0.0,
+          "source_bank_id": "source:postik-test-29-current-r00",
+          "source_distance_m": 0.06731403583715585,
+          "transfer_mode": "translate",
+          "parameter_delta": {
+            "height_m": 0.0,
+            "tilt_deg": 0.0,
+            "gap_m": 0.0,
+            "heading_deg": 0.0
+          },
+          "repeat_completed": 3,
+          "repeat_captures": 3
+        },
+        {
+          "candidate_id": "postik-test-17-transfer-0014-b0",
+          "values": [
+            0.663563833247773,
+            -0.17304685831955402,
+            0.2745852778688143,
+            27.506108322085513,
+            0.08377247932018674
+          ],
+          "board_heading_offset_deg": -8.0,
+          "board_twist_deg": 0.0,
+          "source_bank_id": "source:postik-test-16-current-r00",
+          "source_distance_m": 0.07913773425655286,
+          "transfer_mode": "retain",
+          "parameter_delta": {
+            "height_m": 0.0,
+            "tilt_deg": 0.0,
+            "gap_m": 0.0,
+            "heading_deg": 0.0
+          },
+          "repeat_completed": 3,
+          "repeat_captures": 3
+        },
+        {
+          "candidate_id": "postik-test-17-transfer-0061-b0",
+          "values": [
+            0.6113925121001118,
+            -0.06237810027157775,
+            0.4845821466070467,
+            12.096248532496396,
+            0.1550463625106446
+          ],
+          "board_heading_offset_deg": 0.0,
+          "board_twist_deg": 0.0,
+          "source_bank_id": "source:postik-test-19-current-r00",
+          "source_distance_m": 0.148841494964962,
+          "transfer_mode": "retain",
+          "parameter_delta": {
+            "height_m": 0.0,
+            "tilt_deg": 0.0,
+            "gap_m": 0.0,
+            "heading_deg": 0.0
+          },
+          "repeat_completed": 3,
+          "repeat_captures": 3
+        },
+        {
+          "candidate_id": "postik-test-17-transfer-0075-b0",
+          "values": [
+            0.5375497607720809,
+            -0.07163529920850273,
+            0.4845821466070467,
+            12.096248532496396,
+            0.1550463625106446
+          ],
+          "board_heading_offset_deg": 0.0,
+          "board_twist_deg": 0.0,
+          "source_bank_id": "source:postik-test-19-current-r00",
+          "source_distance_m": 0.148841494964962,
+          "transfer_mode": "blend",
+          "parameter_delta": {
+            "height_m": 0.0,
+            "tilt_deg": 0.0,
+            "gap_m": 0.0,
+            "heading_deg": 0.0
+          },
+          "repeat_completed": 3,
+          "repeat_captures": 3
+        },
+        {
+          "candidate_id": "postik-test-17-transfer-0062-b0",
+          "values": [
+            0.6113925121001118,
+            -0.06237810027157775,
+            0.4445821466070467,
+            12.096248532496396,
+            0.1550463625106446
+          ],
+          "board_heading_offset_deg": 0.0,
+          "board_twist_deg": 0.0,
+          "source_bank_id": "source:postik-test-19-current-r00",
+          "source_distance_m": 0.148841494964962,
+          "transfer_mode": "retain",
+          "parameter_delta": {
+            "height_m": -0.04,
+            "tilt_deg": 0.0,
+            "gap_m": 0.0,
+            "heading_deg": 0.0
+          },
+          "repeat_completed": 3,
+          "repeat_captures": 3
+        },
+        {
+          "candidate_id": "postik-test-17-transfer-0076-b0",
+          "values": [
+            0.5375497607720809,
+            -0.07163529920850273,
+            0.4445821466070467,
+            12.096248532496396,
+            0.1550463625106446
+          ],
+          "board_heading_offset_deg": 0.0,
+          "board_twist_deg": 0.0,
+          "source_bank_id": "source:postik-test-19-current-r00",
+          "source_distance_m": 0.148841494964962,
+          "transfer_mode": "blend",
+          "parameter_delta": {
+            "height_m": -0.04,
+            "tilt_deg": 0.0,
+            "gap_m": 0.0,
+            "heading_deg": 0.0
+          },
+          "repeat_completed": 3,
+          "repeat_captures": 3
+        },
+        {
+          "candidate_id": "postik-test-17-transfer-0002-multistart-b3",
+          "values": [
+            0.6778177493059397,
+            -0.32944182382677484,
+            0.3144928829292632,
+            27.621659987423406,
+            0.09412745636855185
+          ],
+          "board_heading_offset_deg": 0.0,
+          "board_twist_deg": 0.0,
+          "source_bank_id": "source:postik-test-29-current-r00",
+          "source_distance_m": 0.06731403583715585,
+          "transfer_mode": "translate",
+          "parameter_delta": {
+            "height_m": 0.04,
+            "tilt_deg": 0.0,
+            "gap_m": 0.0,
+            "heading_deg": 0.0
+          },
+          "repeat_completed": 3,
+          "repeat_captures": 3
+        },
+        {
+          "candidate_id": "postik-test-17-transfer-0077-b0",
+          "values": [
+            0.5375497607720809,
+            -0.07163529920850273,
+            0.5245821466070467,
+            12.096248532496396,
+            0.1550463625106446
+          ],
+          "board_heading_offset_deg": 0.0,
+          "board_twist_deg": 0.0,
+          "source_bank_id": "source:postik-test-19-current-r00",
+          "source_distance_m": 0.148841494964962,
+          "transfer_mode": "blend",
+          "parameter_delta": {
+            "height_m": 0.04,
+            "tilt_deg": 0.0,
+            "gap_m": 0.0,
+            "heading_deg": 0.0
+          },
+          "repeat_completed": 3,
+          "repeat_captures": 3
+        },
+        {
+          "candidate_id": "postik-test-17-transfer-0032-b0",
+          "values": [
+            0.6390217104897596,
+            -0.14200850371841905,
+            0.2745852778688143,
+            27.506108322085513,
+            0.08377247932018674
+          ],
+          "board_heading_offset_deg": 0.0,
+          "board_twist_deg": 0.0,
+          "source_bank_id": "source:postik-test-16-current-r00",
+          "source_distance_m": 0.07913773425655286,
+          "transfer_mode": "blend",
+          "parameter_delta": {
+            "height_m": 0.0,
+            "tilt_deg": 0.0,
+            "gap_m": 0.0,
+            "heading_deg": 8.0
+          },
+          "repeat_completed": 3,
+          "repeat_captures": 3
+        },
+        {
+          "candidate_id": "postik-test-17-transfer-0043-b0",
+          "values": [
+            0.6144795877317463,
+            -0.11097014911728406,
+            0.2745852778688143,
+            27.506108322085513,
+            0.08377247932018674
+          ],
+          "board_heading_offset_deg": 0.0,
+          "board_twist_deg": 0.0,
+          "source_bank_id": "source:postik-test-16-current-r00",
+          "source_distance_m": 0.07913773425655286,
+          "transfer_mode": "translate",
+          "parameter_delta": {
+            "height_m": 0.0,
+            "tilt_deg": 0.0,
+            "gap_m": 0.0,
+            "heading_deg": 8.0
+          },
+          "repeat_completed": 3,
+          "repeat_captures": 3
+        },
+        {
+          "candidate_id": "postik-test-17-transfer-0018-b0",
+          "values": [
+            0.663563833247773,
+            -0.17304685831955402,
+            0.2745852778688143,
+            33.50610832208551,
+            0.08377247932018674
+          ],
+          "board_heading_offset_deg": -8.0,
+          "board_twist_deg": 0.0,
+          "source_bank_id": "source:postik-test-16-current-r00",
+          "source_distance_m": 0.07913773425655286,
+          "transfer_mode": "retain",
+          "parameter_delta": {
+            "height_m": 0.0,
+            "tilt_deg": 6.0,
+            "gap_m": 0.0,
+            "heading_deg": 0.0
+          },
+          "repeat_completed": 3,
+          "repeat_captures": 3
+        }
+      ],
+      "search_diagnosis": {
+        "board_first": 20,
+        "whole_ball_entries": 11,
+        "invalid_physics": 0,
+        "later_robot_contact": 2,
+        "captures_with_robot_contact": 2,
+        "captures_with_table_contact": 0
+      }
+    },
+    {
+      "id": "postik-test-32",
+      "bucket_xy_m": [
+        0.9898860961303662,
+        -0.045840286610146844
+      ],
+      "proposed": 341,
+      "checked": 96,
+      "admitted": 45,
+      "selected": 20,
+      "results": {
+        "original": {
+          "requested": 3,
+          "completed": 3,
+          "released": 3,
+          "captures": 0
+        },
+        "search": {
+          "requested": 20,
+          "completed": 20,
+          "released": 20,
+          "captures": 0
+        },
+        "repeat": {
+          "requested": 0,
+          "completed": 0,
+          "released": 0,
+          "captures": 0
+        }
+      },
+      "confirmed_settings": 0,
+      "settings": [],
+      "search_diagnosis": {
+        "board_first": 20,
+        "whole_ball_entries": 0,
+        "invalid_physics": 0,
+        "later_robot_contact": 20,
+        "captures_with_robot_contact": 0,
+        "captures_with_table_contact": 0
+      }
+    },
+    {
+      "id": "postik-test-34",
+      "bucket_xy_m": [
+        1.0982012648939763,
+        -0.10314602811097344
+      ],
+      "proposed": 353,
+      "checked": 96,
+      "admitted": 80,
+      "selected": 20,
+      "results": {
+        "original": {
+          "requested": 3,
+          "completed": 3,
+          "released": 3,
+          "captures": 0
+        },
+        "search": {
+          "requested": 20,
+          "completed": 20,
+          "released": 20,
+          "captures": 0
+        },
+        "repeat": {
+          "requested": 0,
+          "completed": 0,
+          "released": 0,
+          "captures": 0
+        }
+      },
+      "confirmed_settings": 0,
+      "settings": [],
+      "search_diagnosis": {
+        "board_first": 20,
+        "whole_ball_entries": 0,
+        "invalid_physics": 0,
+        "later_robot_contact": 19,
+        "captures_with_robot_contact": 0,
+        "captures_with_table_contact": 0
+      }
+    },
+    {
+      "id": "postik-test-49",
+      "bucket_xy_m": [
+        1.1157661808907011,
+        0.031345055142803724
+      ],
+      "proposed": 356,
+      "checked": 96,
+      "admitted": 79,
+      "selected": 20,
+      "results": {
+        "original": {
+          "requested": 3,
+          "completed": 3,
+          "released": 3,
+          "captures": 0
+        },
+        "search": {
+          "requested": 20,
+          "completed": 20,
+          "released": 20,
+          "captures": 1
+        },
+        "repeat": {
+          "requested": 3,
+          "completed": 3,
+          "released": 3,
+          "captures": 3
+        }
+      },
+      "confirmed_settings": 1,
+      "settings": [
+        {
+          "candidate_id": "postik-test-49-transfer-0094-multistart-b0",
+          "values": [
+            0.6110001995153005,
+            -0.13278306290605446,
+            0.42000420236027747,
+            25.993018539532084,
+            0.2528264028510086
+          ],
+          "board_heading_offset_deg": 0.0,
+          "board_twist_deg": 0.0,
+          "source_bank_id": "target:postik-test-47-neural-menu-036-b0",
+          "source_distance_m": 0.18282425601594482,
+          "transfer_mode": "blend",
+          "parameter_delta": {
+            "height_m": -0.04,
+            "tilt_deg": 0.0,
+            "gap_m": 0.0,
+            "heading_deg": 0.0
+          },
+          "repeat_completed": 3,
+          "repeat_captures": 3
+        }
+      ],
+      "search_diagnosis": {
+        "board_first": 20,
+        "whole_ball_entries": 1,
+        "invalid_physics": 0,
+        "later_robot_contact": 20,
+        "captures_with_robot_contact": 1,
+        "captures_with_table_contact": 0
+      }
+    }
+  ],
+  "totals": {
+    "positions": 4,
+    "settings_tested": 80,
+    "initial_captures": 12,
+    "confirmed_settings": 12,
+    "recovered_positions": 2,
+    "diagnostic_releases": 128
+  },
+  "preservation": {
+    "settings": 3,
+    "completed": 9,
+    "captures": 9
+  },
+  "controls": {
+    "passed": 18,
+    "total": 18
+  },
+  "native_releases": 155,
+  "checks_count": 39735,
+  "provenance": {
+    "report_sha256": "d74a507b452d9a95a71d1a14eb92eae853cd262a387e71d7bcdefa42ee7af28e",
+    "audit_sha256": "aefe53247c0cccc1b15e3104a27b78e77bff7921e98a5e556d17819af447fba0",
+    "contract_sha256": "2c8ef01cc2131ec9c63ced806895f14bb602df640bb7e40480e84b0d1c2b2bb5",
+    "plan_sha256": "e5dae8da526fb32d7b201732b9c67f3a776ccaaefcaafe5b9b3e7b4f43e3f6b6",
+    "source_bank_sha256": "acb0c063f8351e16d1b9635652ad981a54b1222c689c935e4307634c99c620d6",
+    "manifest_sha256": "a6486f4eb7c5b016ea5cb4bbd975a3eec6a6d1de85149acbabd783cd425a2210"
+  },
+  "progress_text": "All scheduled drops and fresh repeats completed; independent audit passed.",
+  "producer_commit": "6f455c49459b4127475faa4252fc54867069a9d5",
+  "preflight_checks": 11391,
+  "gpu_lease_s": 726.1556298760697,
+  "gpu_wait_s": 0.025046483031474054,
+  "source_settings": 54,
+  "producer_archive_sha256": "dd3bb7b9c76c3ea888ad72f217c12fd00d57e1d692847c2c291cdbf004966c72",
+  "value_order": [
+    "board_center_x_m",
+    "board_center_y_m",
+    "board_center_height_m",
+    "board_tilt_from_horizontal_deg",
+    "drop_gap_m"
+  ]
+}

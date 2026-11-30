@@ -1779,3 +1779,42 @@ function renderCheckedAlternatives(root,raw){
 }
 return {CHECKED_ALTERNATIVES_VERSION,checkedAlternativesReady,renderCheckedAlternatives};
 })();
+
+// Nearby four-position search: read-only evidence; no planner changes.
+export const {NEARBY_FOUR_VERSION, nearbyFourReady, renderNearbyFour} = (() => {
+const NEARBY_FOUR_VERSION='sircus-nearby-four-display-v1';
+const integer=x=>Number.isInteger(x)&&x>=0;
+function nearbyFourReady(x){
+  if(x?.version!==NEARBY_FOUR_VERSION||x.status!=='completed'||x.audit_status!=='passed'||x.cohort!=='development'||x.physics_substeps!==64||x.repeats_per_capture!==3||x.live_default_changed!==false||x.training_performed!==false||!integer(x.checks_count)||x.checks_count<1||x.controls?.passed!==18||x.controls?.total!==18||x.preservation?.settings!==3||x.preservation?.completed!==9||!integer(x.preservation?.captures)||x.preservation.captures>9||!['report_sha256','audit_sha256','contract_sha256','manifest_sha256'].every(k=>/^[a-f0-9]{64}$/.test(x.provenance?.[k]||''))||!Array.isArray(x.results)||x.results.length!==4)return false;
+  const expected=['17','32','34','49'].map(i=>'postik-test-'+i), t={positions:4,settings_tested:0,initial_captures:0,confirmed_settings:0,recovered_positions:0,diagnostic_releases:0};
+  for(const [i,r] of x.results.entries()){
+    if(r.id!==expected[i]||!Array.isArray(r.bucket_xy_m)||r.bucket_xy_m.length!==2||!r.bucket_xy_m.every(Number.isFinite)||!['proposed','checked','admitted','selected','confirmed_settings'].every(k=>integer(r[k]))||r.selected>20||!Array.isArray(r.settings))return false;
+    for(const key of ['original','search','repeat']){const g=r.results?.[key];if(!g||!['requested','completed','released','captures'].every(k=>integer(g[k]))||g.requested!==g.completed||g.completed!==g.released||g.captures>g.released)return false;t.diagnostic_releases+=g.released;}
+    if(r.results.original.completed!==3||r.results.search.completed!==r.selected||r.results.repeat.completed!==3*r.results.search.captures||r.settings.length!==r.results.search.captures)return false;
+    let confirmed=0,captures=0;const ids=new Set();
+    for(const s of r.settings){if(typeof s.candidate_id!=='string'||ids.has(s.candidate_id)||!Array.isArray(s.values)||s.values.length!==5||!s.values.every(Number.isFinite)||s.repeat_completed!==3||!integer(s.repeat_captures)||s.repeat_captures>3||!Number.isFinite(s.source_distance_m)||s.source_distance_m<0)return false;ids.add(s.candidate_id);captures+=s.repeat_captures;confirmed+=s.repeat_captures===3?1:0;}
+    if(confirmed!==r.confirmed_settings||captures!==r.results.repeat.captures)return false;
+    t.settings_tested+=r.selected;t.initial_captures+=r.results.search.captures;t.confirmed_settings+=confirmed;t.recovered_positions+=confirmed>0?1:0;
+  }
+  return Object.entries(t).every(([k,v])=>x.totals?.[k]===v)&&x.native_releases===t.diagnostic_releases+27&&x.native_releases<=359;
+}
+const cache=new WeakMap();
+function renderNearbyFour(root,raw){
+  if(!root)return;root.hidden=raw?.version!==NEARBY_FOUR_VERSION;if(root.hidden)return;
+  const signature=JSON.stringify(raw);if(cache.get(root)===signature)return;cache.set(root,signature);
+  const find=k=>root.querySelector(`[data-nearby-four="${k}"]`),doc=root.ownerDocument;
+  for(const k of ['positions','settings'])find(k).replaceChildren();
+  for(const k of ['status','summary','proof'])find(k).textContent='';
+  if(!nearbyFourReady(raw)){find('status').textContent='Search results await completed repeats and independent audit.';return;}
+  const add=(parent,tag,text)=>{const n=doc.createElement(tag);if(text!==undefined)n.textContent=String(text);parent.append(n);return n;};
+  const table=(slot,headers,rows)=>{const tab=add(find(slot),'table'),head=add(add(tab,'thead'),'tr'),body=add(tab,'tbody');headers.forEach(h=>{add(head,'th',h).scope='col';});rows.forEach(row=>{const tr=add(body,'tr');row.forEach((v,i)=>{const cell=add(tr,i?'td':'th',v);if(!i)cell.scope='row';});});};
+  const t=raw.totals;
+  find('status').textContent='Four-position search complete · 64 substeps · independent audit passed';
+  find('summary').textContent=`${t.settings_tested} new settings tested; ${t.initial_captures} captured on the first search drop. ${t.confirmed_settings} settings then captured all three fresh repeats, covering ${t.recovered_positions}/4 positions. Previously successful settings: ${raw.preservation.captures}/9 preservation drops captured. This is targeted search, not a new policy score.`;
+  table('positions',['Bucket X, Y (mm)','Arm checks','Admitted setups','New settings dropped','Initial captures','Settings repeated 3/3','Repeat captures'],raw.results.map(r=>[r.bucket_xy_m.map(v=>(v*1000).toFixed(1)).join(', '),r.checked,r.admitted,r.selected,r.results.search.captures,r.confirmed_settings,`${r.results.repeat.captures}/${r.results.repeat.completed}`]));
+  table('settings',['Bucket X, Y (mm) / setting','Board X, Y (mm)','Board height (mm)','Tilt (°)','Drop gap (mm)','Source distance (mm)','Fresh repeats'],raw.results.flatMap(r=>r.settings.map((s,i)=>[`${r.bucket_xy_m.map(v=>(v*1000).toFixed(1)).join(', ')} / ${i+1}`,s.values.slice(0,2).map(v=>(v*1000).toFixed(1)).join(', '),(s.values[2]*1000).toFixed(1),s.values[3].toFixed(1),(s.values[4]*1000).toFixed(1),(s.source_distance_m*1000).toFixed(1),`${s.repeat_captures}/3`])));
+  if(t.initial_captures===0)find('settings').textContent='No new setting captured in this bounded search. This does not prove the targets impossible.';
+  find('proof').textContent=`${raw.native_releases} native releases including 18/18 passed controls and 9 preservation drops. ${raw.checks_count} independent checks passed. Audit ${raw.provenance.audit_sha256}; report ${raw.provenance.report_sha256}.`;
+}
+return {NEARBY_FOUR_VERSION,nearbyFourReady,renderNearbyFour};
+})();

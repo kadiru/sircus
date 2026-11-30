@@ -68,7 +68,7 @@ bucket.castShadow = bucket.receiveShadow = true; bucketGroup.add(bucket);
 const bucketBase = new THREE.Mesh(new THREE.CylinderGeometry(.079, .079, .008, 64), material(0xd39a3e));
 bucketBase.rotation.x = Math.PI / 2; bucketBase.position.z = .004; bucketGroup.add(bucketBase);
 let sceneSpec = {}, report = {}, pending = false, activeRequest = null, currentTrajectory = [], playTime = 0, playing = false, pathLine;
-let renderCheckedAlternatives, renderPostikRanker, renderPreservedShot, renderApproachComparison, renderBucketApproach, renderExpandedSelectorReplays, expandedSelectorReplayAssets, renderExpandedSelector, renderBoardFirst, physics = null, physicsViewerResult, physicsProgress, savedPhysicsRecordings, clearanceExpansionSummary, neuralShotSummary, planningBudgetSummary, fastPlanningSummary, interactiveFastAcceptanceSummary, armCheckSpeedSummary, directPathFirstSummary, stalledReferenceSummary, hybridMissCorrectionSummary, boardPoseRecoverySummary, boardFallbackSummary, guardedBoardFallbackSummary, parallelBoardSummary, nearbyShotTransferSummary, remainingLinkClearanceSummary, clearShotRangeSummary, physicsSceneActive = false, physicsViewKey = '';
+let renderNearbyFour, renderCheckedAlternatives, renderPostikRanker, renderPreservedShot, renderApproachComparison, renderBucketApproach, renderExpandedSelectorReplays, expandedSelectorReplayAssets, renderExpandedSelector, renderBoardFirst, physics = null, physicsViewerResult, physicsProgress, savedPhysicsRecordings, clearanceExpansionSummary, neuralShotSummary, planningBudgetSummary, fastPlanningSummary, interactiveFastAcceptanceSummary, armCheckSpeedSummary, directPathFirstSummary, stalledReferenceSummary, hybridMissCorrectionSummary, boardPoseRecoverySummary, boardFallbackSummary, guardedBoardFallbackSummary, parallelBoardSummary, nearbyShotTransferSummary, remainingLinkClearanceSummary, clearShotRangeSummary, physicsSceneActive = false, physicsViewKey = '';
 let savedReplayRows = [], savedReplaySignature = '';
 const physicsSelected = () => $('mode').value === 'physics' && physics?.available === true;
 let methodChosen = false, farmSignature = '', gridStudySignature = '', benchmarkSignature = '';
@@ -1054,6 +1054,7 @@ async function loadStatus() {
     showRemainingLinkClearance();
     showClearShotRange();
     if (renderBoardFirst) renderBoardFirst($('boardFirstStudy'), report?.board_first_study);
+    if (renderNearbyFour) renderNearbyFour($('nearbyFour'), report?.nearby_four);
     if (renderCheckedAlternatives) renderCheckedAlternatives($('checkedAlternatives'), report?.checked_alternatives);
     if (renderPostikRanker) renderPostikRanker($('postikRanker'), report?.postik_ranker);
     if (renderPreservedShot) renderPreservedShot($('preservedShot'), report?.preserved_shot);
@@ -2063,6 +2064,7 @@ async function initializePhysics() {
     remainingLinkClearanceSummary = module.remainingLinkClearanceSummary;
     clearShotRangeSummary = module.clearShotRangeSummary;
     renderBoardFirst = module.renderBoardFirst;
+    renderNearbyFour = module.renderNearbyFour;
     renderCheckedAlternatives = module.renderCheckedAlternatives;
     renderPostikRanker = module.renderPostikRanker;
     renderPreservedShot = module.renderPreservedShot;
@@ -2090,6 +2092,7 @@ async function initializePhysics() {
     showRemainingLinkClearance();
     showClearShotRange();
     if (renderBoardFirst) renderBoardFirst($('boardFirstStudy'), report?.board_first_study);
+    if (renderNearbyFour) renderNearbyFour($('nearbyFour'), report?.nearby_four);
     if (renderCheckedAlternatives) renderCheckedAlternatives($('checkedAlternatives'), report?.checked_alternatives);
     if (renderPostikRanker) renderPostikRanker($('postikRanker'), report?.postik_ranker);
     if (renderPreservedShot) renderPreservedShot($('preservedShot'), report?.preserved_shot);
