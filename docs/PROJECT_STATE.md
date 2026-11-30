@@ -1,5 +1,14 @@
 # Project state
 
+## New configurations at four remaining misses — November 30, 2026
+
+- [Audited results and reproduction](../baselines/mjlab-nearby-four-20261130/README.md): eight successful source settings per target supplied new board-position, height, tilt, drop-gap and heading variations. Each target received **96 full CPU checks and 20 new native64 drops**, with fresh IK/clearance/path proofs. Previously tested exact commands were excluded.
+- **Two of four targets recovered**: **(526.7, -245.9) mm** had 11 new capturing settings, all passing 3/3 fresh repeats (**33/33**); **(1115.8, 31.3) mm** had one, also **3/3**. **(989.9, -45.8)** and **(1098.2, -103.1) mm** captured **0/20 each**. All 80 search shots released and rebounded board-first; at those two positions no ball fully entered. These are flight misses, not setup refusals or evidence that the positions are impossible.
+- **155 native releases** = 80 search + 36 fresh repeats + 12 unchanged misses + nine preservation + 18 controls. Original misses stayed **0/12**; prior successes stayed **9/9**; controls passed **18/18**. Independent preflight/final audits passed **11,391 / 39,735 checks**. Exclusive 4090 lease **726.156 s**, wait **0.025 s**, now released. The 4070 workload and Isaac setup were untouched.
+- Frozen producer **`6f455c49459b4127475faa4252fc54867069a9d5`**, [draft PR #174](https://github.com/kadiru/sircus/pull/174), stacked on #172. [Protocol](../sircus/mjlab/NEARBY_FOUR_STUDY.md) and [sanitized exact geometries/provenance](../baselines/mjlab-nearby-four-20261130/summary.json). Live **`#nearbyFour`** visually verified; earlier reports and 17 videos preserved. No new movies, service restart, model training or live-planner change.
+- Native arms remain held at checked endpoints. Capture requires board-first rebound, whole-ball entry and continuous one-second retention; later table/robot rebounds are allowed. Three successful discovery shots had later robot contact. Historical **43/50 current vs 44/50 learned** scores remain unchanged; fixed-setup repeats are not a fresh generalization benchmark.
+- Next: retain the 12 confirmed configurations. At (1098.2, -103.1), inspect and tune the arm-free table/rim near miss; at (989.9, -45.8), search other board placements and joint branches. Future selection training must be evaluated on fresh positions. No further experiment starts automatically from this publication.
+
 ## Saved alternatives at six shared misses — November 30, 2026
 
 - [Audited results](../baselines/mjlab-checked-alternatives-20261130/README.md): replayed **all 39 saved checked settings**, three times each, at the six shared failures from the preceding post-IK ranker comparison. Board pose, release point, arm joints and original CPU pose/path proofs were unchanged; no new IK or candidate search.
