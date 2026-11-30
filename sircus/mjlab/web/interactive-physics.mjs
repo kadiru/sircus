@@ -1729,3 +1729,53 @@ function renderPostikRanker(root,raw) {
 }
 return {POSTIK_RANKER_VERSION,postikRankerReady,postikRankerPaired,renderPostikRanker};
 })();
+
+// Saved checked alternatives: read-only development outcomes, never planner control.
+export const {CHECKED_ALTERNATIVES_VERSION, checkedAlternativesReady, renderCheckedAlternatives} = (() => {
+const CHECKED_ALTERNATIVES_VERSION='sircus-checked-alternatives-display-v1';
+const integer=n=>Number.isInteger(n)&&n>=0;
+const fields=['candidate_count','capturing_settings','confirmed_settings','releases','captures','invalid_physics'];
+const diagnoses={selection_opportunity:'A different saved shot captured',repeatability_issue:'An original choice captured on replay',new_configurations_needed:'No saved shot captured; search new settings'};
+function checkedAlternativesReady(x){
+  if(x?.version!==CHECKED_ALTERNATIVES_VERSION||x.status!=='completed'||x.audit_status!=='passed'||x.cohort!=='development'||x.physics_substeps!==64||x.repeats_per_candidate!==3||x.frozen_before_test!==true||x.live_default_changed!==false||!integer(x.checks_count)||x.checks_count<1||x.controls?.passed!==18||x.controls?.total!==18||!['report_sha256','audit_sha256','contract_sha256','manifest_sha256'].every(k=>/^[a-f0-9]{64}$/.test(x.provenance?.[k]||''))||!Array.isArray(x.results)||x.results.length!==6)return false;
+  const ids=new Set(),points=new Set(),totals={positions:6,candidates:0,capturing_settings:0,confirmed_settings:0,releases:0,captures:0,invalid_physics:0,positions_with_capture:0,positions_with_confirmed_capture:0};
+  for(const r of x.results){
+    if(typeof r.id!=='string'||ids.has(r.id)||!Array.isArray(r.bucket_xy_m)||r.bucket_xy_m.length!==2||!r.bucket_xy_m.every(Number.isFinite)||points.has(JSON.stringify(r.bucket_xy_m))||!fields.every(k=>integer(r[k]))||r.candidate_count<1||!Array.isArray(r.candidates)||r.candidates.length!==r.candidate_count)return false;
+    ids.add(r.id);points.add(JSON.stringify(r.bucket_xy_m));
+    const candidateIds=new Set(),physical=new Set();
+    let captures=0,invalid=0,any=0,confirmed=0,otherCaptures=0;
+    for(const c of r.candidates){
+      if(typeof c.candidate_id!=='string'||candidateIds.has(c.candidate_id)||!integer(c.candidate_index)||!(/^[a-f0-9]{64}$/).test(c.physical_request_sha256||'')||physical.has(c.physical_request_sha256)||c.repeats!==3||!integer(c.captures)||!integer(c.invalid_physics)||c.captures+c.invalid_physics>3||!Array.isArray(c.outcomes)||c.outcomes.length!==3||!c.outcomes.every(b=>typeof b==='boolean')||c.outcomes.filter(Boolean).length!==c.captures||!Array.isArray(c.selected_by)||c.selected_by.some(v=>!['current','postik'].includes(v))||new Set(c.selected_by).size!==c.selected_by.length)return false;
+      candidateIds.add(c.candidate_id);physical.add(c.physical_request_sha256);
+      captures+=c.captures;invalid+=c.invalid_physics;any+=c.captures>0?1:0;confirmed+=c.captures===3?1:0;
+      if(c.captures&&c.selected_by.length===0)otherCaptures++;
+    }
+    const diagnosis=otherCaptures?'selection_opportunity':any?'repeatability_issue':'new_configurations_needed';
+    if(r.captures!==captures||r.invalid_physics!==invalid||r.capturing_settings!==any||r.confirmed_settings!==confirmed||r.releases!==r.candidate_count*3||r.diagnosis!==diagnosis)return false;
+    totals.candidates+=r.candidate_count;for(const k of ['capturing_settings','confirmed_settings','releases','captures','invalid_physics'])totals[k]+=r[k];
+    totals.positions_with_capture+=any>0?1:0;totals.positions_with_confirmed_capture+=confirmed>0?1:0;
+  }
+  return totals.candidates===39&&totals.releases===117&&Object.entries(totals).every(([k,v])=>x.totals?.[k]===v)&&x.native_releases===135;
+}
+const cache=new WeakMap();
+function renderCheckedAlternatives(root,raw){
+  if(!root)return;root.hidden=raw?.version!==CHECKED_ALTERNATIVES_VERSION;if(root.hidden)return;
+  const signature=JSON.stringify(raw);if(cache.get(root)===signature)return;cache.set(root,signature);
+  const find=k=>root.querySelector(`[data-checked-alternatives="${k}"]`),doc=root.ownerDocument;
+  for(const k of ['positions','candidates'])find(k).replaceChildren();
+  for(const k of ['status','progress','summary','interpretation','proof'])find(k).textContent='';
+  find('status').textContent=raw.status==='failed'?'Study stopped; audited results unavailable.':raw.phase==='waiting_for_4090'?'Last reported: waiting for the RTX 4090.':'Testing all saved shots at the six shared misses.';
+  find('progress').textContent=typeof raw.progress_text==='string'?raw.progress_text:'Final results await all repeats, controls and independent audit.';
+  if(!checkedAlternativesReady(raw)){find('proof').textContent='Audit pending: final capture totals and conclusions are withheld.';return;}
+  const element=(parent,tag,text)=>{const node=doc.createElement(tag);if(text!==undefined)node.textContent=String(text);parent.append(node);return node;};
+  const table=(slot,headers,rows)=>{const tab=element(find(slot),'table'),head=element(element(tab,'thead'),'tr'),body=element(tab,'tbody');headers.forEach(h=>{element(head,'th',h).scope='col';});rows.forEach(row=>{const tr=element(body,'tr');row.forEach((value,i)=>{const cell=element(tr,i?'td':'th',value);if(!i)cell.scope='row';});});};
+  find('status').textContent='Six known misses complete · 39 saved settings × 3 repeats · independent audit passed';
+  const t=raw.totals;
+  find('summary').textContent=`${t.positions_with_capture}/6 positions had a saved shot that captured at least once; ${t.positions_with_confirmed_capture}/6 had a setting that captured all three repeats. ${t.capturing_settings}/39 settings captured at least once, with ${t.captures}/117 evaluation drops retained for one second. ${t.invalid_physics} evaluation drops had invalid physics.`;
+  table('positions',['Bucket X, Y (mm)','Saved settings','Captured ≥1/3','Captured 3/3','All drops captured','What this tells us'],raw.results.map(r=>[r.bucket_xy_m.map(n=>(n*1000).toFixed(1)).join(', '),r.candidate_count,r.capturing_settings,r.confirmed_settings,`${r.captures}/${r.releases}`,diagnoses[r.diagnosis]]));
+  find('interpretation').textContent='An unselected shot that captures is an opportunity to improve selection. If only an original choice captures now, investigate repeatability. If every saved setting misses, this pool needs new configurations; it does not prove that the bucket position is impossible. Three successful repeats are evidence at this setup, not a general reliability guarantee.';
+  table('candidates',['Position / shot','Earlier choice','Captured repeats','Invalid physics'],raw.results.flatMap(r=>r.candidates.map(c=>[`${r.id} / ${c.candidate_index+1}`,c.selected_by.length?c.selected_by.map(m=>m==='current'?'Current':'Learned').join(' + '):'Not selected',`${c.captures}/3`,c.invalid_physics])));
+  find('proof').textContent=`18/18 matched controls passed; 135 total native releases. Audit ${raw.provenance.audit_sha256}; report ${raw.provenance.report_sha256}; contract ${raw.provenance.contract_sha256}; evidence ${raw.provenance.manifest_sha256}.`+(Number.isFinite(raw.observed_at_unix)?` Snapshot ${new Date(raw.observed_at_unix*1000).toLocaleString()}; not a live process check.`:'');
+}
+return {CHECKED_ALTERNATIVES_VERSION,checkedAlternativesReady,renderCheckedAlternatives};
+})();
