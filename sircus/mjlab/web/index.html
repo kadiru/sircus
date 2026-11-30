@@ -8,6 +8,16 @@
 <p id="savedReplayExplanation" class="fine">Recorded native simulation. Playback runs in your browser.</p><div id="savedReplayMarkers" class="saved-replay-markers" aria-label="Jump to a measured event"></div>
 </section>
 <div class="result" role="status" aria-live="polite"><span class="status-dot" id="resultDot"></span><div><strong id="resultTitle">Waiting for the learning study</strong><p id="resultText">Manual solves unlock after the completed study and frozen-checkpoint evaluation.</p></div></div>
+<section id="remainingTwo" class="results-section fast-planning-section" hidden>
+<p class="eyebrow">TWO REMAINING POSITIONS · ADJUST CLOSE MISSES AND MOVE THE BOARD</p><h2>Can a different aim or board position complete the shot?</h2>
+<p class="scope-note">The previous search found usable arm setups at these two bucket positions, but no ball fully entered the bucket. This test starts from the closest recorded misses and nearby successful shots. It adjusts the aim and drop gap, or changes where the board sits. Every new setting receives fresh arm checks before a drop; each capture then receives three additional repeats.</p>
+<p data-remaining-two="status" class="subtle" role="status"></p><p data-remaining-two="summary" class="scope-note"></p>
+<div data-remaining-two="positions" class="table-wrap" tabindex="0" role="region" aria-label="New drops and fresh capture repeats at the two remaining bucket positions"></div>
+<details><summary>Which type of change helped?</summary><div data-remaining-two="families" class="table-wrap" tabindex="0" role="region" aria-label="Captures from close-miss adjustments and changed board placements"></div></details>
+<details><summary>Successful settings from the two-position search</summary><div data-remaining-two="settings" class="table-wrap" tabindex="0" role="region" aria-label="Successful board placements, tilt, heading and drop gaps"></div></details>
+<p class="fine">Up to 160 full arm checks and 32 new drops per position. Prior successful settings are preserved and repeated separately. A bounded search cannot prove a position impossible. Capture requires the first rebound on the board, then the whole ball inside for one continuous second; later table, rim and robot rebounds are allowed. Native MuJoCo uses 64 substeps with arms held at checked endpoints. This tests shot configurations and ball flight, not driven-arm motion, perception or a new trained policy. The interactive planner remains unchanged.</p>
+<details><summary>Two-position audit evidence</summary><p data-remaining-two="proof" class="fine"></p></details>
+</section>
 <section id="nearbyFour" class="results-section fast-planning-section" hidden>
 <p class="eyebrow">FOUR UNRESOLVED POSITIONS · START FROM NEARBY CAPTURES</p><h2>Can nearby successful shots reach these targets?</h2>
 <p class="scope-note">The earlier test found no capturing shot in the saved choices at these four bucket positions. Here we start with nearby successful settings, shift the setup and vary board height, tilt, drop gap and heading. Every new setting must pass fresh arm checks before its drop. Every capture receives three additional repeats.</p>
