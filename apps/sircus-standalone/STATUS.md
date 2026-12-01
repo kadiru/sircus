@@ -1,4 +1,4 @@
-# Sircus Standalone 0.3.0 — live device data
+# Sircus Standalone 0.3.1 — device-menu onboarding and live data
 
 Updated November 30, 2026. Branch `codex/standalone-mac-app`, draft review
 https://github.com/kadiru/sircus/pull/173 . Contains fetched origin/main
@@ -7,9 +7,14 @@ separate; no robot, Viam, Ghost Booth or private Logic changes.
 
 ## Live MIDI addition
 
-- Visible **Live device data** panel before the inventory, with a Watch input
+- Visible **Connect & label your balls** panel before the inventory, with a Device
   selector. The first connected input is selected automatically; explicit
   selection stays on that device even if it disconnects.
+- Primary onboarding: Device → Color → ID → Assign. Occupied labels are blocked;
+  moves are explicit and missing labels can be created. Assignment keeps FX off
+  and preserves the target sound and tap mapping. Then choose a sound, enable FX
+  and tap the physical ball to test. Tap identification remains an optional
+  advanced control; incoming CCs never auto-label a device.
 - Shows unassigned inputs with FX off: numeric CC tiles/bars by channel and
   controller, message count, actual CC-value-change count, latest message/hex,
   last note and an expandable twelve-message history. No tap is required.
@@ -18,19 +23,22 @@ separate; no robot, Viam, Ghost Booth or private Logic changes.
   counted as changes. Disconnect removes stale data; profiles never save it.
 - Numbers are unconverted MIDI values, not raw/calibrated IMU measurements.
   No guessed axis/controller mapping or automatic motion/label inference.
-  The user can watch one ball move, then select its input on the correct card.
+  The user can watch one ball move, then assign its color/ID in the same panel.
 - This version preserves the user's current cards and sound choices. Explicit
   Complete 10-ball set remains available for removed inventory labels.
-- Local tests: **160 shared audio/MIDI + 98 app-model assertions**, including
+- Local tests: **160 shared audio/MIDI + 113 app-model assertions**, including
   source/channel isolation, repeated versus changed values, 1,000-message burst
   accounting, bounded history, no assignment/playback side effects, disconnect
-  cleanup and no persistence. All 258 passed on arm64 and again in the Intel
+  cleanup, no persistence, direct label assignment/collisions/moves and tap-to-
+  sound after onboarding. All 273 passed on arm64 and again in the Intel
   binaries under Rosetta. Full repository checks passed again: 119 Python,
   13 Node and orientation contract.
-- Native 0.3 GUI opened with FX off and selected the user's one real ODD input.
-  Watch input, empty/waiting state and recent-message expansion were checked.
-  No new real messages arrived during that observation; physical motion-to-value
-  behavior remains pending. Existing user-edited eight-card profile was preserved.
+- Native 0.3 GUI opened with FX off and selected one real ODD input. Initially
+  waiting, it then displayed actual channel-1 CC 0–6 values, changing counters
+  and note traffic; the user identified that physical ball as Purple 1. This is
+  live MIDI/display evidence, not a validation of converted IMU units or sound.
+  Existing user sound choices were preserved. Full ten-ball BLE acceptance is
+  still outstanding.
 
 ## Implemented
 

@@ -154,6 +154,29 @@ final class AppModel: ObservableObject {
         if let tap = lastTap, !connected.contains(tap.sourceID) { lastTap = nil }
     }
     func owner(of source: Int32) -> BallSettings? { balls.first { $0.sourceID == source } }
+    @discardableResult func assignInput(_ source: Int32, color: BallColor, number: Int) -> Bool {
+        guard connected.contains(source), (1...99).contains(number) else {
+            message = "Choose a connected input and a valid color/ID."; return false
+        }
+        let target = balls.firstIndex { $0.color == color && $0.number == number }
+        if let target, let existing = balls[target].sourceID, existing != source {
+            message = "\(balls[target].label) already belongs to another input. Choose a different ID."; return false
+        }
+        guard target != nil || balls.count < BallInventory.maximumCards else {
+            message = "All ball cards are in use. Choose an existing unassigned label."; return false
+        }
+        // Explicit operator assignment: CC values never choose a color, note or channel.
+        disable("Saving ball identity. FX remains off.")
+        for i in balls.indices where balls[i].sourceID == source { balls[i].sourceID = nil }
+        if let target { balls[target].sourceID = source }
+        else {
+            var ball = BallSettings(); ball.color = color; ball.number = number; ball.sourceID = source
+            balls.append(ball)
+        }
+        syncInputs(); saveSoon()
+        message = "Assigned \(color.title) \(number). Choose its sound below; FX remains off."
+        log(message); return true
+    }
     var inventorySummary: String {
         BallColor.allCases.map { color in "\(balls.filter { $0.color == color }.count) \(color.rawValue)" }.joined(separator: " · ")
     }

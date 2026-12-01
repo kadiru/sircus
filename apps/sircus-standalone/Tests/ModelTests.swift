@@ -14,6 +14,7 @@ struct ModelTests {
         let temporary = FileManager.default.temporaryDirectory.appendingPathComponent("sircus-identification-\(UUID())")
         try FileManager.default.createDirectory(at: temporary, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: temporary) }
+        try directAssignment(resources: resources, temporary: temporary)
         let settings = temporary.appendingPathComponent("settings.json")
         let model = AppModel(resources: resources, settings: settings, connectMIDI: false, offlineAudio: true)
         check(model.audioReady && model.balls.count == 10 && !model.fxEnabled, "ten-ball startup, audio ready but off")
@@ -114,5 +115,40 @@ struct ModelTests {
         unknown.addBall(); unknown.close()
         check(try! Data(contentsOf: futurePath) == future, "unsupported profile never overwritten")
         print("PASS: \(checks) app-model assertions; ten synthetic inputs, offline audio, isolated temporary profiles.")
+    }
+
+    static func directAssignment(resources: URL, temporary: URL) throws {
+        let settings = temporary.appendingPathComponent("direct.json")
+        let model = AppModel(resources: resources, settings: settings, connectMIDI: false, offlineAudio: true)
+        let rows = [MIDIInput(id: 101, name: "ODD Ball", endpoint: 1, online: true), MIDIInput(id: 102, name: "ODD Ball", endpoint: 2, online: true)]
+        model.updateInputs(rows, connected: [101, 102])
+        model.receive(source: 101, midiMessage: MIDIMessage(status: 0xb4, data: [5, 99]), time: 1)
+        check(model.owner(of: 101) == nil, "movement data cannot label an input automatically")
+        let purple = model.balls.first { $0.label == "Purple 1" }!
+        model.removeBall(purple.id)
+        model.setFX(true)
+        check(model.assignInput(101, color: .purple, number: 1), "direct assignment recreates missing Purple 1 without a tap")
+        let saved = model.owner(of: 101)!
+        check(saved.label == "Purple 1" && saved.channel == 1 && saved.note == 0, "CC channel does not change tap mapping")
+        check(!model.fxEnabled && model.balls.count == 10, "assignment mutes audio and preserves roster size")
+        let before = model.balls
+        check(!model.assignInput(102, color: .purple, number: 1) && model.balls == before, "occupied label cannot be stolen")
+        check(!model.assignInput(999, color: .pink, number: 1) && model.balls == before, "disconnected source cannot be assigned")
+        check(!model.assignInput(101, color: .pink, number: 0) && !model.assignInput(101, color: .pink, number: 100), "invalid label numbers rejected")
+        let pink = model.balls.first { $0.label == "Pink 1" }!
+        check(model.assignInput(101, color: .pink, number: 1), "explicit move to an available label succeeds")
+        check(model.balls.first { $0.id == saved.id }?.sourceID == nil && model.owner(of: 101)?.id == pink.id, "moving leaves one owner and preserves previous card")
+        check(model.owner(of: 101)?.soundID == pink.soundID, "target label retains selected sound")
+        check(model.assignInput(102, color: .purple, number: 1), "second ball uses released label")
+        model.setFX(true)
+        model.receive(source: 101, midiMessage: MIDIMessage(status: 0x90, data: [0, 100]), time: 2)
+        check(model.hits[pink.id] == 1, "physical-style tap tests sound after direct onboarding")
+        model.disable()
+        for _ in 0..<6 { model.addBall() }
+        check(!model.assignInput(101, color: .green, number: 99) && model.owner(of: 101)?.id == pink.id, "capacity rejection preserves current mapping")
+        check(model.assignInput(101, color: .gray, number: 1), "full inventory still allows an existing free label")
+        model.close()
+        let restored = try SavedSettings.read(settings, soundIDs: Set(model.sounds.map(\.id)))
+        check(restored.balls == model.balls, "direct menu assignments persist")
     }
 }

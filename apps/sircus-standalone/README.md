@@ -8,7 +8,7 @@ ball physics or classify catches.
 
 ## Run on the MacBook
 
-1. Transfer `Sircus-Standalone-0.3.0-macOS.zip`, unzip, and drag **Sircus
+1. Transfer `Sircus-Standalone-0.3.1-macOS.zip`, unzip, and drag **Sircus
    Standalone.app** to Applications. Requires macOS 13+; Universal Apple Silicon
    and Intel build. The initial development build is ad-hoc signed and not
    notarized. If blocked after opening, use **System Settings → Privacy &
@@ -20,14 +20,14 @@ ball physics or classify catches.
    Studio**, then **MIDI Studio → Open Bluetooth Configuration**. Wake and connect
    each ODD Ball separately. You do not need to guess which same-named input
    belongs to which physical ball.
-4. Click **Identify by tap…**, choose a label such as **Purple 1**, tap that ball
-   once, and click **Assign to Purple 1**. The app listens to every connected
-   physical input while keeping FX off. It captures the unique input ID and tap
-   note/channel. Repeat for **Gray 1–5, Purple 1–2, Green 1–2 and Pink 1**.
-   Keep other balls still; taps from different inputs block assignment until
-   Retry. A source already assigned elsewhere requires an explicit **Move input**
-   confirmation. Bluetooth names are not changed.
-5. Bounce by hand. Velocity controls loudness when the device reports it.
+4. In **Connect & label your balls**, select a **Device**. Move one ball at a
+   time and watch the live values to find it. Choose **Color** and **ID**, then
+   **Assign** (for example Purple + 1). No tap is required to assign an input.
+   A label owned by a different device is blocked; moving an already labeled
+   input is explicit. Missing labels are created up to the 16-card limit.
+   Bluetooth names are not changed.
+5. Click its saved label, choose a sound, enable FX and **tap the physical ball
+   to test the sound**. Velocity controls loudness when the device reports it.
    **Mute all / Escape** stops all voices and tails. Command-E toggles FX;
    keys 1–9 and 0 test the first ten cards when a text field is not focused.
 
@@ -39,9 +39,9 @@ unassigned input is visible but cannot play a sound.
 
 ### Find a connected ball by moving it
 
-**Live device data** at the top of the app shows incoming MIDI without requiring
+**Live device data** in the onboarding panel shows incoming MIDI without requiring
 a tap, a label or FX. With one connected input it is selected automatically;
-with several, choose **Watch input**. Move or rotate one physical ball at a time
+with several, choose **Device**. Move or rotate one physical ball at a time
 and watch its CC numbers and bars. Each tile shows the actual controller number,
 channel and 0–127 value. Changes briefly highlight; repeated packets increase
 the message counter but do not count as value changes. MIDI traffic alone is
@@ -56,10 +56,18 @@ path immediately. Values stay separate by input UID and by channel/controller.
 Disconnected input data is cleared; observations are session-only and never
 written to profiles or files. The existing event log remains separate.
 
-Once you know which ball is connected, select its color card and choose that
-same device in the card's **Input** menu, or use **Identify by tap**. Watching
-data does not assign a label or change the card's sound mapping. If a saved card
+Once you know which ball is connected, select **Color** and **ID**, then
+**Assign** in the same panel. Watching data does not assign a label or change
+the card's sound mapping. Assignment turns FX off, preserves the target card's
+sound and tap settings, and never guesses a tap channel from CC traffic.
+If a saved card
 was removed, **Complete 10-ball set** restores missing labels explicitly.
+
+Optional **Identify by tap** remains under a card's **Label & tap settings**.
+It proposes a device/note/channel from a tap and requires confirmation. Keep
+other balls still; two-source ambiguity blocks assignment until Retry. This is
+an alternative to menu assignment. **Learn next tap** calibrates an already
+assigned input's note/channel if a physical tap does not trigger its sound.
 
 The initial roster matches the user's ten balls: five gray, two purple, two
 green, one pink. Labels are saved independently of optional nicknames, sounds
@@ -129,6 +137,8 @@ confirmation, ambiguous taps, ten independent mappings, moves, FX-off highlighti
 cancellation, settings migration and persistence. Live-data checks exercise
 per-source/channel isolation, repeated versus changed CCs, burst accounting,
 bounded history, no assignment/audio side effects and clearing disconnected data.
+Direct onboarding checks include saved labels, occupied-ID rejection, explicit
+moves, missing-card creation, capacity and tapping for sound after assignment.
 Shipping builds exclude virtual input sources.
 Tests need access to the macOS audio/MIDI services; a restrictive command sandbox
 can hide those system components. Use a normal Terminal session in that case.

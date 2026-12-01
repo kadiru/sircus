@@ -152,16 +152,13 @@ struct MainView: View {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(model.lastTap.map { "Last tap: \(model.owner(of: $0.sourceID)?.label ?? "Unassigned ball")" } ?? "Tap a ball to see its label here")
                         .font(.headline)
-                    Text(model.lastTap.map { "\(model.inputTitle($0.sourceID)) · ch \($0.channel), note \($0.note)" } ?? "Choose Identify by tap to connect a color label to a physical ball. FX can stay off.")
+                    Text(model.lastTap.map { "\(model.inputTitle($0.sourceID)) · ch \($0.channel), note \($0.note)" } ?? "Assign a device above, choose its sound, then enable FX and tap to test. Labels highlight even with FX off.")
                         .font(.caption).foregroundColor(.secondary).lineLimit(2)
                 }
                 Spacer()
                 if let tap = model.lastTap, let ball = model.owner(of: tap.sourceID) {
                     Button("Show \(ball.label)") { focusedBall = ball.id }
                 }
-                Button("Identify by tap…") {
-                    if let id = focusedBall ?? model.balls.first(where: { $0.sourceID == nil })?.id ?? model.balls.first?.id { model.identify(id) }
-                }.disabled(model.balls.isEmpty)
             }.padding(15).background(panel, in: RoundedRectangle(cornerRadius: 12))
         }
     }
@@ -201,8 +198,8 @@ struct MainView: View {
         VStack(alignment: .leading, spacing: 18) {
             Text("Ready for a hands-on performance").font(.title2.bold())
             Text("1. Press Connect balls to open Audio MIDI Setup. Choose Window → Show MIDI Studio, then MIDI Studio → Open Bluetooth Configuration. Wake each ODD Ball and connect it separately.")
-            Text("2. Choose Identify by tap, select a label such as Purple 1, and tap that physical ball once. Confirm the detected input. Repeat for Gray 1–5, Purple 1–2, Green 1–2 and Pink 1. Identification keeps FX off.")
-            Text("3. Tap an assigned ball: its color label lights up even with sound off. Click its label to see its sound card and choose a sound. Enable FX to play. Labels are yours; Bluetooth names are not automatically renamed.")
+            Text("2. In Connect & label your balls, select a Device. Move one ball at a time and watch the live values to find it. Choose Color and ID, then Assign. Repeat for each device; FX can stay off.")
+            Text("3. Click the saved color label, choose a sound and enable FX. Tap the ball to test the gesture and sound. Labels also highlight with FX off. Optional tap identification and note learning remain under Label & tap settings.")
             Text("No ball yet? Enable FX and use Test bounce or Rapid ×4. Keys 1–9 and 0 test the first ten cards; Escape mutes all audio. Test buttons never identify physical balls.")
             Text("For filming: use your phone to record the balls and the Mac’s speakers. macOS screen recording does not automatically capture this app’s internal audio. This app does not record video or microphone audio.")
             Text("Keep other MIDI instruments or Ghost Booth from monitoring these same inputs during the performance, or they can produce duplicate sounds outside this app’s mute control. This app never routes MIDI to Logic.")
@@ -242,14 +239,12 @@ struct BallCard: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(ball.label).font(.system(size: 20, weight: .bold, design: .rounded))
                     TextField("Nickname (optional)", text: binding(\.name)).textFieldStyle(.plain).font(.caption).accessibilityLabel("\(ball.label) nickname")
-                    Text(ball.sourceID == nil ? "UNASSIGNED · identify this ball by tap" : isConnected ? "CONNECTED · \(model.tapCounts[ball.id, default: 0]) taps seen" : "DISCONNECTED · waiting for MIDI")
+                    Text(ball.sourceID == nil ? "UNASSIGNED · choose its device above" : isConnected ? "CONNECTED · \(model.tapCounts[ball.id, default: 0]) taps seen" : "DISCONNECTED · waiting for MIDI")
                         .font(.system(size: 9, weight: .medium, design: .monospaced)).foregroundColor(isConnected ? color : .secondary)
                 }
                 Spacer(minLength: 0)
                 Button { model.removeBall(ball.id) } label: { Image(systemName: "xmark") }.buttonStyle(.plain).foregroundColor(.secondary).help("Remove this ball")
             }
-            Button { model.identify(ball.id) } label: { Label("Identify \(ball.label) by tap", systemImage: "hand.tap") }
-                .tint(color)
             VStack(alignment: .leading, spacing: 7) {
                 Text("SOUND").font(.system(size: 10, weight: .bold, design: .monospaced)).foregroundColor(color).tracking(1)
                 Picker("Sound", selection: binding(\.soundID)) {
@@ -278,6 +273,7 @@ struct BallCard: View {
             }.disabled(!model.fxEnabled || ball.muted)
             DisclosureGroup(isExpanded: $expanded) {
                 VStack(alignment: .leading, spacing: 10) {
+                    Button { model.identify(ball.id) } label: { Label("Identify \(ball.label) by tap…", systemImage: "hand.tap") }
                     HStack {
                         Picker("Color", selection: Binding(get: { ball.color }, set: { model.changeColor(ball.id, to: $0) })) {
                             ForEach(BallColor.allCases) { Text($0.title).tag($0) }
