@@ -1,0 +1,47 @@
+SIRCUS STANDALONE 0.3.2 — macOS 13 or later, Apple Silicon + Intel
+
+1. Unzip and drag Sircus Standalone.app to Applications. Open it.
+   This development build is ad-hoc signed, not notarized. If macOS blocks it,
+   after attempting to open it use System Settings > Privacy & Security >
+   Open Anyway. Approve only the copy obtained from this project.
+2. Enable FX. Press Test bounce on either card to hear its selected sound.
+   Select another sound from that card's Sound menu. Rapid x4 tests four bounces.
+3. To connect real balls, press Connect balls. In Audio MIDI Setup choose
+   Window > Show MIDI Studio, then MIDI Studio > Open Bluetooth Configuration.
+   Wake and connect each ODD Ball.
+   Live device data shows incoming MIDI immediately, even with FX off. Move
+   one ball at a time and watch the CC numbers/bars to find the connected one.
+   Device chooses the input to inspect; no sound assignment is required.
+4. Select Device, Color and ID, then Assign (for example Purple + 1).
+   Repeat for Gray 1-5, Purple 1-2, Green 1-2, Pink 1. FX stays off.
+   Occupied labels are blocked. Moving an assigned input is explicit.
+   Click its saved label, choose a sound, enable FX and tap that physical
+   ball to test the sound. The tap also highlights its label with FX off.
+   Optional Identify by tap / Learn next tap remain under Label & tap settings.
+5. Escape or Mute all stops this app's audio. Command-E toggles FX.
+   Keys 1-9 and 0 play the first ten cards when a text field is not focused.
+
+FX always starts off. MIDI reconnection, sleep and audio output changes turn
+it off again. Profiles save locally under:
+~/Library/Application Support/Sircus Standalone/settings.json
+Ten preset color/number labels; room for sixteen cards and sixteen audio voices.
+Old profiles are backed up before migration; existing sound choices are kept.
+On another Mac, identify the physical balls again because MIDI IDs may differ.
+
+The app uses the Mac's current output. Choose speakers/headphones in macOS.
+It needs no Viam account, robot, Logic, Python, Internet, or local web service.
+It does not forward MIDI to Logic and does not control or modify other apps.
+Close or unassign other MIDI instruments monitoring these balls before your
+performance, to avoid sounds outside this app's mute control.
+
+For a quick film, record the balls and Mac speakers with your phone.
+macOS screen recording does not automatically capture this app's internal
+audio. This app has no video recorder or microphone recorder.
+
+Notes are configurable sound triggers, not proof of board hits or captures.
+CC traffic is visible in the event monitor but does not trigger sounds.
+The duplicate filter is off by default to preserve rapid genuine bounces.
+
+Built from https://github.com/kadiru/sircus, apps/sircus-standalone.
+Bundled sound assets include license and provenance. Developer build;
+physical multi-ball and MacBook validation is still required.

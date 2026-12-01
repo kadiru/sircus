@@ -1,0 +1,23 @@
+{
+  "repository": "https://github.com/kadiru/sircus",
+  "source_commit": "f2be6f865369d3e0951b1c7aca86b22d0bdda4ec",
+  "source_path": "sircus/audio/booth/assets/",
+  "sha256": {
+    "boing.wav": "2b6fa4807e1758f18f76a70798ffcc632e4abe0f795cf177e84019be52efd427",
+    "bone_low.wav": "a455f207dd63a5d9a4ae0de609c1a3ab16218c4c3ca9958669887d300260e15b",
+    "bone_high.wav": "09f4647ad88db07158701d537064432bb437b5b175ad3514a4de7bbb4f8a13a2",
+    "eerie_bell.wav": "b4a9d878aeb01dc46c75aa512cfe42be363eed7a1ce988d5df77477245ef8d80",
+    "pinball.wav": "49d0dcffaa624e1779acc8a22ef0b2f6e0d2bdc39b57e42e207b701b63a54451",
+    "transport.wav": "5644e71b971a0a1ca0d6636d192ad9094ba504a8c8be939047ee2407659edfac",
+    "release.wav": "4289831a1419b6a8c6299185eb7ef971234ccf14ca3dc4448cf4b087acfe6d9e",
+    "capture.wav": "665f526c9821ed13d116e0ef99873ce691b74b9d2315073fdd19d9719e732706",
+    "miss.wav": "41a445483ffda1f4f432142db64fe2ea4d7a17720b40f180dae0eef56c36ded7",
+    "energy_sweep.wav": "a5412f85e4905457f86cd6dae3ae0f33e7dfbbeb580daf891f2624a7512fe7c9",
+    "cartoon_boing.wav": "159b81875cd202b8b46a78cb0539c65ac594f9a9cba043a26e2d3340c87decb2",
+    "cartoon_squeak.wav": "f5ed42bd6517d322b02e632a9a9622b68c50a7492913fb5207a3691f925edbe5",
+    "cartoon_plop.wav": "f2f52408a4a3c710eab2e9a0d8f4998b6bcd9a76c754da9661f11fc36e28877d",
+    "cartoon_spring.wav": "9f1dc2c580618c13c5fc243d6c4b987ef138ab2c31280690b69d432d142e1731",
+    "cartoon_celebration.wav": "0fcdf6d546a5934f274f6ef7f5f8ad3dd6fb3778b5a588fef9bd525484826de2",
+    "cartoon_wong.wav": "88258c3b9108b33a1e25200bb16a70e901cacaf9da52648c5b86ba37d1133cfc"
+  }
+}

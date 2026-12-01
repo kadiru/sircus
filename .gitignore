@@ -53,6 +53,12 @@ node_modules/
 *.pcd
 *.npy
 
+# Native app build products and private sessions
+/.build/
+*.app/
+*.logicx/
+*.band/
+
 # Generated presentation builds and device screenshots
 /sircus/.build/
 /sircus/perception/pointcloud-ui-verification.png

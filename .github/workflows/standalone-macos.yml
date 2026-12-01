@@ -1,0 +1,32 @@
+name: Standalone Mac app
+on:
+  push:
+    paths:
+      - 'apps/sircus-standalone/**'
+      - 'lib/sircus-audio/**'
+      - '.github/workflows/standalone-macos.yml'
+  pull_request:
+    paths:
+      - 'apps/sircus-standalone/**'
+      - 'lib/sircus-audio/**'
+      - '.github/workflows/standalone-macos.yml'
+permissions:
+  contents: read
+jobs:
+  mac-app:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - run: apps/sircus-standalone/test.sh --midi
+      - run: apps/sircus-standalone/build.sh
+      - run: python3 scripts/check-repository.py --tracked
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Sircus-Standalone-macOS
+          if-no-files-found: error
+          include-hidden-files: true
+          path: |
+            .build/sircus-standalone/Sircus-Standalone-*-macOS.zip
+            .build/sircus-standalone/Sircus-Standalone-*-macOS.zip.sha256
+          retention-days: 14
