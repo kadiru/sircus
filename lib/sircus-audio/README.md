@@ -10,6 +10,11 @@ download is needed. Dependencies: Foundation, CoreMIDI, AVFoundation, Accelerate
 - `Sources/MIDIInputs.swift`: input selection and connection tracking. All
   callbacks delivered on the main queue. Virtual inputs are excluded except in
   an explicitly compiled `TESTING` binary.
+- `Sources/LiveMIDI.swift`: session-only per-input channel-message display data.
+  Tracks CC values by channel/controller, actual value changes, the last note
+  and twelve recent messages. The app publishes snapshots at 10 Hz without
+  throttling audio input. No raw IMU access, sensor conversion, assignment or
+  motion inference is made from these numbers.
 - `Models.swift` also owns the color/number roster, versioned settings migration
   and silent identification session. Ten preset labels match five gray, two
   purple, two green and one pink ball. Input UID ownership is independent of

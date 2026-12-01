@@ -65,6 +65,7 @@ struct MainView: View {
             controls
             ScrollView {
                 VStack(alignment: .leading, spacing: 22) {
+                    LiveMIDIView(model: model)
                     inventory
                     HStack {
                         Text(focusedBall == nil ? "SOUND CARDS" : "SELECTED BALL").font(.system(size: 12, weight: .bold, design: .monospaced)).tracking(2).foregroundColor(.secondary)

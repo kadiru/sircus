@@ -8,7 +8,7 @@ ball physics or classify catches.
 
 ## Run on the MacBook
 
-1. Transfer `Sircus-Standalone-0.2.0-macOS.zip`, unzip, and drag **Sircus
+1. Transfer `Sircus-Standalone-0.3.0-macOS.zip`, unzip, and drag **Sircus
    Standalone.app** to Applications. Requires macOS 13+; Universal Apple Silicon
    and Intel build. The initial development build is ad-hoc signed and not
    notarized. If blocked after opening, use **System Settings → Privacy &
@@ -36,6 +36,30 @@ the matching inventory tile lights up. Click that tile or **Show [label]** to
 filter to its sound card; **Show all** restores the full list. Input menus also
 include the saved label. Test buttons never create a physical identity. An
 unassigned input is visible but cannot play a sound.
+
+### Find a connected ball by moving it
+
+**Live device data** at the top of the app shows incoming MIDI without requiring
+a tap, a label or FX. With one connected input it is selected automatically;
+with several, choose **Watch input**. Move or rotate one physical ball at a time
+and watch its CC numbers and bars. Each tile shows the actual controller number,
+channel and 0–127 value. Changes briefly highlight; repeated packets increase
+the message counter but do not count as value changes. MIDI traffic alone is
+not proof that a ball is moving, and a quiet device may send nothing.
+
+The latest MIDI message and last note remain visible; **Recent MIDI messages**
+expands the last twelve decoded channel messages, including reconstructed hex
+bytes. These are MIDI values, not raw IMU samples or calibrated acceleration/gyro
+units. No controller is assigned an unverified sensor meaning. Display snapshots
+refresh at up to 10 Hz while every decoded message reaches the existing audio
+path immediately. Values stay separate by input UID and by channel/controller.
+Disconnected input data is cleared; observations are session-only and never
+written to profiles or files. The existing event log remains separate.
+
+Once you know which ball is connected, select its color card and choose that
+same device in the card's **Input** menu, or use **Identify by tap**. Watching
+data does not assign a label or change the card's sound mapping. If a saved card
+was removed, **Complete 10-ball set** restores missing labels explicitly.
 
 The initial roster matches the user's ten balls: five gray, two purple, two
 green, one pink. Labels are saved independently of optional nicknames, sounds
@@ -102,7 +126,10 @@ No dependency manager or third-party native frameworks are required.
 CoreMIDI delivery, ten same-named inputs, unassigned-input observation, bursts,
 disconnect/reconnect and clearing stale parser state. App-model tests cover
 confirmation, ambiguous taps, ten independent mappings, moves, FX-off highlighting,
-cancellation, settings migration and persistence. Shipping builds exclude virtual input sources.
+cancellation, settings migration and persistence. Live-data checks exercise
+per-source/channel isolation, repeated versus changed CCs, burst accounting,
+bounded history, no assignment/audio side effects and clearing disconnected data.
+Shipping builds exclude virtual input sources.
 Tests need access to the macOS audio/MIDI services; a restrictive command sandbox
 can hide those system components. Use a normal Terminal session in that case.
 This is synthetic integration coverage, not ODD/BLE hardware validation.

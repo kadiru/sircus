@@ -23,6 +23,9 @@ final class AppModel: ObservableObject {
     @Published private(set) var hits: [UUID: Int] = [:]
     @Published private(set) var lastMIDI: [UUID: String] = [:]
     @Published private(set) var audioReady = false
+    @Published private(set) var liveMIDI: [Int32: LiveMIDISnapshot] = [:]
+    private var liveStore = LiveMIDIStore()
+    private var liveTimer: Timer?
     private let midi = MIDIInputs()
     private var audio: SoundEngine?
     private var router = ImpactRouter()
@@ -64,7 +67,12 @@ final class AppModel: ObservableObject {
         midi.onConnectionChange = { [weak self] in self?.disable("MIDI connections changed. Check your ball inputs, then enable FX.") }
         midi.onError = { [weak self] error in self?.error = error; self?.disable("MIDI connection error.") }
         midi.onMessage = { [weak self] source, message, time in self?.receive(source: source, midiMessage: message, time: time) }
-        do { if connectMIDI { try midi.start(); syncInputs() } }
+        do {
+            if connectMIDI {
+                try midi.start(); syncInputs()
+                liveTimer = Timer.scheduledTimer(withTimeInterval: 0.1, repeats: true) { [weak self] _ in self?.publishLiveMIDI() }
+            }
+        }
         catch { self.error = "\(error.localizedDescription). Test buttons still work." }
         NotificationCenter.default.addObserver(forName: NSApplication.willTerminateNotification, object: nil, queue: .main) { [weak self] _ in self?.close() }
         NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.willSleepNotification, object: nil, queue: .main) { [weak self] _ in self?.disable("Mac went to sleep. Enable FX after waking.") }
@@ -142,6 +150,7 @@ final class AppModel: ObservableObject {
     func updateInputs(_ inputs: [MIDIInput], connected: Set<Int32>) {
         if self.connected != connected { disable("MIDI connections changed. Check your inputs, then enable FX or identify a ball.") }
         self.inputs = inputs; self.connected = connected
+        liveStore.retain(connected); publishLiveMIDI()
         if let tap = lastTap, !connected.contains(tap.sourceID) { lastTap = nil }
     }
     func owner(of source: Int32) -> BallSettings? { balls.first { $0.sourceID == source } }
@@ -177,6 +186,7 @@ final class AppModel: ObservableObject {
     }
     func receive(source: Int32, midiMessage: MIDIMessage, time: Double) {
         guard connected.contains(source) else { return }
+        liveStore.observe(source: source, message: midiMessage, time: time)
         let ball = owner(of: source)
         var extraNotes = Set(ball.map { [$0.note] } ?? [])
         if let target = identification?.targetID, let targetBall = balls.first(where: { $0.id == target }) { extraNotes.insert(targetBall.note) }
@@ -219,6 +229,9 @@ final class AppModel: ObservableObject {
     }
     func openMIDISetup() { NSWorkspace.shared.open(URL(fileURLWithPath: "/System/Applications/Utilities/Audio MIDI Setup.app")) }
     func clearMonitor() { events.removeAll() }
+    func publishLiveMIDI() {
+        if let update = liveStore.takeUpdate() { liveMIDI = update }
+    }
     private func syncInputs() { midi.select(Set(balls.compactMap(\.sourceID))) }
     private func log(_ text: String) {
         events.insert(MonitorLine(text: text), at: 0)
@@ -234,5 +247,5 @@ final class AppModel: ObservableObject {
         do { try SavedSettings(version: SavedSettings.currentVersion, volume: volume, balls: balls).write(settingsURL) }
         catch { self.error = "Could not save settings: \(error.localizedDescription)" }
     }
-    func close() { saveWork?.cancel(); save(); audio?.close(); midi.close() }
+    func close() { liveTimer?.invalidate(); liveTimer = nil; saveWork?.cancel(); save(); audio?.close(); midi.close() }
 }

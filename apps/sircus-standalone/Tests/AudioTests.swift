@@ -14,10 +14,40 @@ struct AudioTests {
         let directory = URL(fileURLWithPath: CommandLine.arguments[1])
         parserAndRouter()
         identification()
+        liveMIDIMonitor()
         try settings(directory)
         try audio(directory)
         if CommandLine.arguments.contains("--midi") { try coreMIDI() }
         print("PASS: \(checks) assertions. Audio rendered offline; no test sent to speakers.")
+    }
+    static func liveMIDIMonitor() {
+        var store = LiveMIDIStore()
+        check(store.takeUpdate() == nil, "idle monitor does not publish")
+        store.observe(source: 10, message: MIDIMessage(status: 0xb0, data: [5, 0]), time: 1)
+        let first = store.takeUpdate()![10]!
+        check(first.messageCount == 1 && first.ccChanges == 0 && first.sortedControls[0].value == 0, "first CC is an observation, not a change")
+        check(first.latest?.hex == "B0 05 00", "display reconstructs MIDI message bytes")
+        check(store.takeUpdate() == nil, "unchanged display does not publish twice")
+        store.observe(source: 10, message: MIDIMessage(status: 0xb0, data: [5, 0]), time: 2)
+        store.observe(source: 10, message: MIDIMessage(status: 0xb0, data: [5, 127]), time: 3)
+        store.observe(source: 10, message: MIDIMessage(status: 0xb1, data: [5, 40]), time: 4)
+        store.observe(source: 11, message: MIDIMessage(status: 0xb0, data: [5, 70]), time: 4)
+        let distinct = store.takeUpdate()!
+        check(distinct[10]!.messageCount == 4 && distinct[10]!.ccChanges == 1, "repeated MIDI is distinct from changing values")
+        check(distinct[10]!.controls[5]?.value == 127 && distinct[10]!.controls[133]?.value == 40, "same CC on different channels stays separate")
+        check(distinct[11]!.controls[5]?.value == 70 && distinct[11]!.messageCount == 1, "source values never mix")
+        check(distinct[10]!.controls[5]?.changedAt == 3, "change highlight uses last differing value")
+        store.observe(source: 10, message: MIDIMessage(status: 0x92, data: [0, 95]), time: 5)
+        for i in 0..<1000 { store.observe(source: 10, message: MIDIMessage(status: 0xb0, data: [5, UInt8(i % 128)]), time: 6 + Double(i) * 0.001) }
+        let burst = store.takeUpdate()![10]!
+        check(burst.messageCount == 1005 && burst.controls[5]?.value == 103, "fast burst retains all counts and latest value before UI publish")
+        check(burst.recent.count == 12 && burst.recent.first?.id == 1005 && burst.recent.last?.id == 994, "raw message history is bounded")
+        check(burst.lastNote?.message == MIDIMessage(status: 0x92, data: [0, 95]), "note remains visible under CC traffic")
+        store.retain([11]); let remaining = store.takeUpdate()!
+        check(remaining[10] == nil && remaining[11]!.controls[5]?.value == 70, "disconnect clears only vanished input")
+        store.observe(source: 10, message: MIDIMessage(status: 0xd0, data: [64]), time: 10)
+        let reconnected = store.takeUpdate()![10]!
+        check(reconnected.messageCount == 1 && reconnected.controls.isEmpty && reconnected.latest?.hex == "D0 40", "reconnected input starts fresh and shows non-CC messages")
     }
     static func identification() {
         let saved = SavedSettings.defaults()

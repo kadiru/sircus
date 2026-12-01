@@ -1,4 +1,4 @@
-SIRCUS STANDALONE 0.2.0 — macOS 13 or later, Apple Silicon + Intel
+SIRCUS STANDALONE 0.3.0 — macOS 13 or later, Apple Silicon + Intel
 
 1. Unzip and drag Sircus Standalone.app to Applications. Open it.
    This development build is ad-hoc signed, not notarized. If macOS blocks it,
@@ -9,12 +9,17 @@ SIRCUS STANDALONE 0.2.0 — macOS 13 or later, Apple Silicon + Intel
 3. To connect real balls, press Connect balls. In Audio MIDI Setup choose
    Window > Show MIDI Studio, then MIDI Studio > Open Bluetooth Configuration.
    Wake and connect each ODD Ball.
+   Live device data shows incoming MIDI immediately, even with FX off. Move
+   one ball at a time and watch the CC numbers/bars to find the connected one.
+   Watch input chooses the device to inspect; no sound assignment is required.
 4. Choose Identify by tap, select Purple 1 (or another color/number), and tap
    that ball once. Confirm Assign. Repeat for Gray 1-5, Purple 1-2, Green 1-2,
    Pink 1. FX stays off. If two inputs send taps, Retry with only one ball.
    Moving an already assigned input requires explicit confirmation.
    Tap again to highlight its saved label, even with FX off. Click its label
    to see its sound card and choose a sound. Enable FX when ready to play.
+   Alternatively, after finding a ball by moving it, choose that device in
+   the correct color card's Input menu. CC values do not auto-assign a label.
 5. Escape or Mute all stops this app's audio. Command-E toggles FX.
    Keys 1-9 and 0 play the first ten cards when a text field is not focused.
 

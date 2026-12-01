@@ -1,9 +1,36 @@
-# Sircus Standalone 0.2.0 — ten-ball identification
+# Sircus Standalone 0.3.0 — live device data
 
 Updated November 30, 2026. Branch `codex/standalone-mac-app`, draft review
 https://github.com/kadiru/sircus/pull/173 . Contains fetched origin/main
 `136aa52cedec9d6ae6b48fc899a5d67275e11998`. Existing audio PRs #1/#4 remain
 separate; no robot, Viam, Ghost Booth or private Logic changes.
+
+## Live MIDI addition
+
+- Visible **Live device data** panel before the inventory, with a Watch input
+  selector. The first connected input is selected automatically; explicit
+  selection stays on that device even if it disconnects.
+- Shows unassigned inputs with FX off: numeric CC tiles/bars by channel and
+  controller, message count, actual CC-value-change count, latest message/hex,
+  last note and an expandable twelve-message history. No tap is required.
+- Every decoded channel message is ingested. UI snapshots publish at 10 Hz;
+  impact routing is unchanged and is not throttled. Repeated values are not
+  counted as changes. Disconnect removes stale data; profiles never save it.
+- Numbers are unconverted MIDI values, not raw/calibrated IMU measurements.
+  No guessed axis/controller mapping or automatic motion/label inference.
+  The user can watch one ball move, then select its input on the correct card.
+- This version preserves the user's current cards and sound choices. Explicit
+  Complete 10-ball set remains available for removed inventory labels.
+- Local tests: **160 shared audio/MIDI + 98 app-model assertions**, including
+  source/channel isolation, repeated versus changed values, 1,000-message burst
+  accounting, bounded history, no assignment/playback side effects, disconnect
+  cleanup and no persistence. All 258 passed on arm64 and again in the Intel
+  binaries under Rosetta. Full repository checks passed again: 119 Python,
+  13 Node and orientation contract.
+- Native 0.3 GUI opened with FX off and selected the user's one real ODD input.
+  Watch input, empty/waiting state and recent-message expansion were checked.
+  No new real messages arrived during that observation; physical motion-to-value
+  behavior remains pending. Existing user-edited eight-card profile was preserved.
 
 ## Implemented
 
@@ -35,7 +62,7 @@ separate; no robot, Viam, Ghost Booth or private Logic changes.
   A Swift loop was rewritten to avoid the tuple-pattern compiler failure observed
   in the prior macOS-15 GitHub build. See the PR for the hosted rerun result.
 
-## Verification for this change
+## Earlier 0.2 identification verification
 
 - **147 assertions** in shared audio/MIDI checks: original audio tests plus color
   roster uniqueness, silent identification, stale/expired/offline candidates,
