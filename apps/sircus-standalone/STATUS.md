@@ -1,9 +1,13 @@
-# Sircus Standalone 0.3.1 — device-menu onboarding and live data
+# Sircus Standalone 0.3.2 — device-menu onboarding and live data
 
 Updated November 30, 2026. Branch `codex/standalone-mac-app`, draft review
 https://github.com/kadiru/sircus/pull/173 . Contains fetched origin/main
 `136aa52cedec9d6ae6b48fc899a5d67275e11998`. Existing audio PRs #1/#4 remain
 separate; no robot, Viam, Ghost Booth or private Logic changes.
+
+0.3.2 removes the redundant lower “A circus in your hands” connection banner.
+The top onboarding panel owns connection setup; the collapsible MIDI/event log
+remains for diagnostics. Audio, mapping and saved profiles are unchanged.
 
 ## Live MIDI addition
 

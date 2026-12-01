@@ -1,4 +1,4 @@
-SIRCUS STANDALONE 0.3.1 — macOS 13 or later, Apple Silicon + Intel
+SIRCUS STANDALONE 0.3.2 — macOS 13 or later, Apple Silicon + Intel
 
 1. Unzip and drag Sircus Standalone.app to Applications. Open it.
    This development build is ad-hoc signed, not notarized. If macOS blocks it,

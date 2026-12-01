@@ -82,16 +82,6 @@ struct MainView: View {
                         Text("Add a ball to choose its sound. You can test it without a MIDI device.")
                             .foregroundColor(.secondary).padding(30)
                     }
-                    HStack(alignment: .top, spacing: 18) {
-                        Image(systemName: "hand.tap").font(.title2).foregroundColor(mint)
-                        VStack(alignment: .leading, spacing: 5) {
-                            Text("A circus in your hands.").font(.headline)
-                            Text("Bounce, tap, or drop your ODD Balls by hand. Each mapped tap plays the selected sound; MIDI velocity controls its loudness. Test buttons are synthetic.")
-                                .font(.callout).foregroundColor(.secondary).fixedSize(horizontal: false, vertical: true)
-                        }
-                        Spacer()
-                        Button("Connect balls…") { model.openMIDISetup() }
-                    }.padding(20).background(panel.opacity(0.5), in: RoundedRectangle(cornerRadius: 16))
                     DisclosureGroup(isExpanded: $showMonitor) {
                         VStack(alignment: .leading, spacing: 5) {
                             HStack {

@@ -8,7 +8,7 @@ ball physics or classify catches.
 
 ## Run on the MacBook
 
-1. Transfer `Sircus-Standalone-0.3.1-macOS.zip`, unzip, and drag **Sircus
+1. Transfer `Sircus-Standalone-0.3.2-macOS.zip`, unzip, and drag **Sircus
    Standalone.app** to Applications. Requires macOS 13+; Universal Apple Silicon
    and Intel build. The initial development build is ad-hoc signed and not
    notarized. If blocked after opening, use **System Settings → Privacy &
