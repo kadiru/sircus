@@ -99,6 +99,23 @@ remains for diagnostics. Audio, mapping and saved profiles are unchanged.
   checkpoint. Detailed run evidence is in ignored `.build/` and the review
   description, not a new physical validation claim.
 
+## MacBook installation — November 30, 2026
+
+- Installed the clean 0.3.2 package from source
+  `5f98e7f9b4c5a217c9ac73dfa0d16655d961d4dd` into
+  `/Applications/Sircus Standalone.app` on the user's Apple Silicon MacBook Pro,
+  running macOS 27.2.1. Verified the transferred checksum, extracted signature,
+  installed version and embedded source commit.
+- Preserved the existing 0.1.0 app and version-1 profile in a separate local
+  backup before upgrading. Copied six current color/sound choices from the Mac
+  mini, with all device IDs cleared for fresh MacBook assignment. Private
+  profiles, backups and transfer staging remain outside Git.
+- **221 assertions passed on the actual MacBook**: 108 offline audio/parser
+  checks plus 113 app-model checks. No sound was sent to speakers and no virtual
+  MIDI sources were created there. The user confirmed the MacBook app opens.
+  Built-in Audio MIDI Setup is present; real ball pairing and listening on the
+  destination are still pending.
+
 ## Remaining acceptance
 
 Connect the actual balls on this Mac mini and identify them one at a time. Check
@@ -107,9 +124,10 @@ choose distinct sounds and enable FX. Test overlapping/rapid real taps, BLE
 interruption, output changes and sleep. Ten real simultaneous BLE connections
 have not been verified; synthetic capacity is not proof of that hardware result.
 
-The MacBook transfer is deliberately deferred per the user's latest request.
+MacBook installation and user-confirmed GUI launch are complete; listening and
+BLE acceptance remain open.
 Re-identify balls on the destination Mac because CoreMIDI IDs are host-local.
 Intel hardware and the macOS 13 minimum remain untested; Rosetta is separate.
 This development build is ad-hoc signed, not notarized. Keep the PR draft pending
-listening, real ODD/BLE and destination acceptance. No service restart/deployment
-or robot-app source relocation accompanies this work.
+listening, real ODD/BLE and destination acceptance. No robot/Ghost Booth service
+restart, Viam change or robot-app source relocation accompanies this work.
