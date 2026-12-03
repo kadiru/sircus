@@ -1861,3 +1861,67 @@ function renderRemainingTwo(root,raw){
 }
 return {REMAINING_TWO_VERSION,remainingTwoReady,renderRemainingTwo};
 })();
+
+// Placement and aiming search: read-only evidence; no planner changes.
+export const {PLACEMENT_AIM_VERSION, placementAimReady, renderPlacementAim} = (() => {
+const PLACEMENT_AIM_VERSION='sircus-placement-aim-display-v1';
+const integer=x=>Number.isInteger(x)&&x>=0;
+function placementAimReady(x){
+  if(x?.version!==PLACEMENT_AIM_VERSION||x.status!=='completed'||x.audit_status!=='passed'||x.cohort!=='development'||x.physics_substeps!==64||x.repeats_per_capture!==3||x.live_default_changed!==false||x.training_performed!==false||!integer(x.checks_count)||x.checks_count<1||x.controls?.passed!==18||x.controls?.total!==18||x.preservation?.settings!==16||x.preservation?.completed!==48||!integer(x.preservation?.captures)||x.preservation.captures>48||!['report_sha256','audit_sha256','contract_sha256','manifest_sha256'].every(k=>/^[a-f0-9]{64}$/.test(x.provenance?.[k]||''))||!Array.isArray(x.results)||x.results.length!==1)return false;
+  const expected=['34'].map(i=>'postik-test-'+i), t={positions:1,settings_tested:0,initial_captures:0,search_invalid_physics:0,confirmed_settings:0,recovered_positions:0,diagnostic_releases:0};
+  for(const [i,r] of x.results.entries()){
+    if(r.id!==expected[i]||!Array.isArray(r.bucket_xy_m)||r.bucket_xy_m.length!==2||!r.bucket_xy_m.every(Number.isFinite)||!['proposed','checked','admitted','selected','confirmed_settings'].every(k=>integer(r[k]))||r.selected>64||r.checked>256||r.selected>r.admitted||!Array.isArray(r.settings))return false;
+    for(const key of ['original','search','repeat']){const g=r.results?.[key];if(!g||!['requested','completed','released','captures','invalid_physics'].every(k=>integer(g[k]))||g.requested!==g.completed||g.completed!==g.released||g.captures+g.invalid_physics>g.released)return false;t.diagnostic_releases+=g.released;}
+    if(r.results.original.completed!==3||r.results.search.completed!==r.selected||r.results.repeat.completed!==3*r.results.search.captures||r.settings.length!==r.results.search.captures)return false;
+    let confirmed=0,captures=0;const ids=new Set();
+    for(const s of r.settings){if(typeof s.candidate_id!=='string'||ids.has(s.candidate_id)||!Array.isArray(s.values)||s.values.length!==5||!s.values.every(Number.isFinite)||s.repeat_completed!==3||!integer(s.repeat_captures)||s.repeat_captures>3||!Number.isFinite(s.source_distance_m)||s.source_distance_m<0||!['lateral_aim','height_aim'].includes(s.search_family)||!Number.isFinite(s.board_heading_offset_deg)||!Number.isFinite(s.board_twist_deg))return false;ids.add(s.candidate_id);captures+=s.repeat_captures;confirmed+=s.repeat_captures===3?1:0;}
+    if(confirmed!==r.confirmed_settings||captures!==r.results.repeat.captures)return false;
+    const families=['lateral_aim','height_aim'];
+    if(!r.search_families||Object.keys(r.search_families).length!==2||!families.every(f=>['settings_tested','initial_captures','confirmed_settings'].every(k=>integer(r.search_families[f]?.[k]))&&r.search_families[f].initial_captures<=r.search_families[f].settings_tested&&r.search_families[f].initial_captures===r.settings.filter(s=>s.search_family===f).length&&r.search_families[f].confirmed_settings===r.settings.filter(s=>s.search_family===f&&s.repeat_captures===3).length))return false;
+    if(families.reduce((n,f)=>n+r.search_families[f].settings_tested,0)!==r.selected||families.reduce((n,f)=>n+r.search_families[f].initial_captures,0)!==r.results.search.captures)return false;
+    t.settings_tested+=r.selected;t.initial_captures+=r.results.search.captures;t.search_invalid_physics+=r.results.search.invalid_physics;t.confirmed_settings+=confirmed;t.recovered_positions+=confirmed>0?1:0;
+  }
+  return Object.entries(t).every(([k,v])=>x.totals?.[k]===v)&&x.native_releases===t.diagnostic_releases+66&&x.native_releases<=325;
+}
+const cache=new WeakMap();
+function renderPlacementAim(root,raw){
+  if(!root)return;root.hidden=raw?.version!==PLACEMENT_AIM_VERSION;if(root.hidden)return;
+  const signature=JSON.stringify(raw);if(cache.get(root)===signature)return;cache.set(root,signature);
+  const find=k=>root.querySelector(`[data-placement-aim="${k}"]`),doc=root.ownerDocument;
+  for(const k of ['positions','families','settings']){find(k).replaceChildren();find(k).textContent='';}
+  for(const k of ['status','summary','proof'])find(k).textContent='';
+  if(!placementAimReady(raw)){find('status').textContent='Search results await completed repeats and independent audit.';return;}
+  const add=(parent,tag,text)=>{const n=doc.createElement(tag);if(text!==undefined)n.textContent=String(text);parent.append(n);return n;};
+  const table=(parent,headers,rows)=>{const tab=add(parent,'table'),head=add(add(tab,'thead'),'tr'),body=add(tab,'tbody');headers.forEach(h=>{add(head,'th',h).scope='col';});rows.forEach(row=>{const tr=add(body,'tr');row.forEach((v,i)=>{const cell=add(tr,i?'td':'th',v);if(!i)cell.scope='row';});});};
+  const t=raw.totals,r=raw.results[0],search=r.results.search,repeat=r.results.repeat;
+  const mm=v=>(v*1000).toFixed(1),family=f=>f==='lateral_aim'?'Move sideways + aim':'Change height + aim';
+  find('status').textContent='Placement and aiming search complete · 64 substeps · independent audit passed';
+  find('summary').textContent=`At bucket (${r.bucket_xy_m.map(mm).join(', ')}) mm, ${t.settings_tested} new settings were dropped. ${t.initial_captures} captured initially; ${t.confirmed_settings} captured all three fresh repeats. Search invalid-physics drops: ${t.search_invalid_physics}. They stay in the attempted-drop count as noncaptures and do not establish a valid flight miss. This is targeted search at a known difficult position, not a new policy score.`;
+  table(find('positions'),['Measurement','Result'],[
+    ['Arm setups checked',r.checked],['Setups admitted by those checks',r.admitted],
+    ['New settings dropped',r.selected],['Initial captures',search.captures],
+    ['Valid search misses',search.completed-search.captures-search.invalid_physics],
+    ['Search invalid physics',search.invalid_physics],['Settings with 3/3 fresh captures',r.confirmed_settings],
+    ['Fresh-repeat captures',`${repeat.captures}/${repeat.completed}`],
+    ['Original miss replay captures',`${r.results.original.captures}/3`],
+    ['Previously successful settings',`${raw.preservation.settings} settings · ${raw.preservation.captures}/48 drops captured`]
+  ]);
+  table(find('families'),['Change','Drops','Captures','3/3 settings'],['lateral_aim','height_aim'].map(f=>[family(f),r.search_families[f].settings_tested,r.search_families[f].initial_captures,r.search_families[f].confirmed_settings]));
+  for(const [i,s] of r.settings.entries()){
+    const detail=add(find('settings'),'details');
+    add(detail,'summary',`Setting ${i+1} · ${family(s.search_family)} · fresh repeats ${s.repeat_captures}/3`);
+    const wrap=add(detail,'div');wrap.className='table-wrap';
+    table(wrap,['Parameter','Value'],[
+      ['Board center X, Y',`${s.values.slice(0,2).map(mm).join(', ')} mm`],
+      ['Board-center height',`${mm(s.values[2])} mm`],['Tilt from horizontal',`${s.values[3].toFixed(1)}°`],
+      ['Heading offset',`${s.board_heading_offset_deg.toFixed(1)}°`],['Board twist',`${s.board_twist_deg.toFixed(1)}°`],
+      ['Drop gap',`${mm(s.values[4])} mm`],['Source-bucket distance',`${mm(s.source_distance_m)} mm`],
+      ['Fresh-repeat captures',`${s.repeat_captures}/3`]
+    ]);
+    add(detail,'p',`Candidate: ${s.candidate_id}; source: ${s.source_bank_id}.`).className='fine';
+  }
+  if(t.initial_captures===0)find('settings').textContent='No new setting captured in this bounded search. This does not prove the position impossible.';
+  find('proof').textContent=`${raw.native_releases} native releases, including 18/18 passed controls and 48 preservation drops. ${raw.checks_count} independent checks passed. Audit ${raw.provenance.audit_sha256}; report ${raw.provenance.report_sha256}.`;
+}
+return {PLACEMENT_AIM_VERSION,placementAimReady,renderPlacementAim};
+})();
