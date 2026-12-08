@@ -1,5 +1,19 @@
 # Project state
 
+## Last development target recovered by coupled placement and aim — December 3, 2026
+
+Evidence reviewed December 8; the queued study had already completed. No duplicate experiment was started.
+
+The offline simulation dashboard and localhost tunnel were restored on December 8 with the same planner configuration. The completed `#placementAim` panel and exact-setting details were visually verified; no new plan or drop was triggered.
+
+- [Audited results and exact settings](../baselines/mjlab-placement-aim-20261203/README.md): at **(1098.201, −103.146) mm**, **six of 64 new settings captured**, and each passed **3/3 fresh unchanged repeats (18/18)**. All 24 discovery/confirmation captures followed **board → table → bucket**, with no robot contact. This recovers the last target from the preceding two-position development search; it is not a new unseen-position policy score.
+- Board placement and heading changed together. **2,786 proposals including retries → 256 full arm checks → 182 admitted configurations → 64 selected settings**. Horizontal-placement plus aim captured **5/32**; height plus aim captured **1/32**. Preparation took **381.61 s**. Exact source IDs and parameter changes are preserved in [derived diagnosis](../baselines/mjlab-placement-aim-20261203/diagnosis.json).
+- One confirmed setting moves the prior closest rim miss **40 mm in +Y** and changes heading **+4°**: board center **(572.821, 53.565, 477.338) mm**, tilt **22.230°**, gap **129.423 mm**, heading offset **−3.701°**. Measured ball release-center height **644.262 mm**; whole-ball entry **0.898 s**, one-second retention **1.898 s**. New joint solutions accompanied the pose change; heading alone was not isolated.
+- **151 native64 releases** = 64 search + 18 fresh confirmations + 48 preservation + three unchanged original misses + 18 controls. All **16 preserved settings captured 3/3 (48/48)**; original miss **0/3**; controls **18/18 passed** (12 positive, six intended negative). No invalid physics. Independent preflight/final audits passed **19,896 / 51,862 checks**.
+- The queued execution waited for the existing workload; only the **4090** was used. The **4070 and Isaac setup were untouched**. Independent review verified the frozen producer, evidence-manifest and publication hashes. The additive **`#placementAim`** panel is published, with all older reports and 17 video entries preserved. [Sanitized summary](../baselines/mjlab-placement-aim-20261203/summary.json).
+- Computational producer **`f535abadd716a23161075293a964d533a7332d59`**; publication source **`800c6e9fc80161ff741965f80217e246dddbe25a`**. [Protocol](../sircus/mjlab/PLACEMENT_AIM_STUDY.md); [draft PR #176](https://github.com/kadiru/sircus/pull/176), stacked on #175. No retraining or live-planner promotion; historical **43/50 current vs 44/50 learned** results remain unchanged.
+- These are synthetic development trials with arms held at checked endpoints. CPU approach proofs do not establish driven-arm dynamics, perception or hardware success. Retain the new settings for a separately evaluated planner/model update; fresh-position testing is still required to establish broader improvement.
+
 ## One of two remaining positions recovered — November 30, 2026
 
 - [Audited results and exact setting](../baselines/mjlab-remaining-two-20261130/README.md): each target received **160 full arm checks**, admitting **104 / 115** setups, and **32 new native64 drops**. Half adjusted heading/tilt/gap around closest misses; half changed board placement, using misses and nearby successes. Each change received fresh pose, clearance and approach proofs.

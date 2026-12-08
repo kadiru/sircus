@@ -1,0 +1,248 @@
+{
+  "version": "sircus-placement-aim-display-v1",
+  "status": "completed",
+  "phase": "completed",
+  "audit_status": "passed",
+  "cohort": "development",
+  "physics_substeps": 64,
+  "repeats_per_capture": 3,
+  "live_default_changed": false,
+  "training_performed": false,
+  "observed_at_unix": 1796773833.4038794,
+  "results": [
+    {
+      "id": "postik-test-34",
+      "bucket_xy_m": [
+        1.0982012648939763,
+        -0.10314602811097344
+      ],
+      "proposed": 2786,
+      "checked": 256,
+      "admitted": 182,
+      "selected": 64,
+      "results": {
+        "original": {
+          "requested": 3,
+          "completed": 3,
+          "released": 3,
+          "captures": 0,
+          "invalid_physics": 0
+        },
+        "search": {
+          "requested": 64,
+          "completed": 64,
+          "released": 64,
+          "captures": 6,
+          "invalid_physics": 0
+        },
+        "repeat": {
+          "requested": 18,
+          "completed": 18,
+          "released": 18,
+          "captures": 18,
+          "invalid_physics": 0
+        }
+      },
+      "confirmed_settings": 6,
+      "settings": [
+        {
+          "candidate_id": "postik-test-34-placement-aim-0160-b0",
+          "values": [
+            0.5728208455479491,
+            0.053565475600536046,
+            0.4773382956912271,
+            22.22951650178294,
+            0.12942348479286372
+          ],
+          "board_heading_offset_deg": -3.701125371154916,
+          "board_twist_deg": -0.2661861797032259,
+          "source_bank_id": "remaining-miss:postik-test-34-remaining-0065-b0",
+          "source_distance_m": 0.0,
+          "transfer_mode": "shift",
+          "parameter_delta": {
+            "x_m": 0.0,
+            "y_m": 0.04,
+            "height_m": 0.0,
+            "tilt_deg": 0.0,
+            "gap_m": 0.0,
+            "heading_deg": 4.0
+          },
+          "search_family": "lateral_aim",
+          "repeat_completed": 3,
+          "repeat_captures": 3
+        },
+        {
+          "candidate_id": "postik-test-34-placement-aim-0961-b0",
+          "values": [
+            0.5728208455479491,
+            0.09356547560053605,
+            0.4773382956912271,
+            22.22951650178294,
+            0.12942348479286372
+          ],
+          "board_heading_offset_deg": -3.701125371154916,
+          "board_twist_deg": -0.2661861797032259,
+          "source_bank_id": "miss:postik-test-34-transfer-0155-b0",
+          "source_distance_m": 0.0,
+          "transfer_mode": "shift",
+          "parameter_delta": {
+            "x_m": 0.0,
+            "y_m": 0.08,
+            "height_m": 0.0,
+            "tilt_deg": -2.0,
+            "gap_m": 0.0,
+            "heading_deg": 4.0
+          },
+          "search_family": "lateral_aim",
+          "repeat_completed": 3,
+          "repeat_captures": 3
+        },
+        {
+          "candidate_id": "postik-test-34-placement-aim-1433-b0",
+          "values": [
+            0.610441493886099,
+            0.09710971046853342,
+            0.5489292083577747,
+            16.420743350403466,
+            0.14854267962097087
+          ],
+          "board_heading_offset_deg": -4.078133260357561,
+          "board_twist_deg": -0.16340115207518124,
+          "source_bank_id": "remaining:postik-test-32-remaining-0171-b0",
+          "source_distance_m": 0.12254029456978184,
+          "transfer_mode": "shift",
+          "parameter_delta": {
+            "x_m": 0.04,
+            "y_m": -0.04,
+            "height_m": 0.0,
+            "tilt_deg": 0.0,
+            "gap_m": 0.04,
+            "heading_deg": -4.0
+          },
+          "search_family": "lateral_aim",
+          "repeat_completed": 3,
+          "repeat_captures": 3
+        },
+        {
+          "candidate_id": "postik-test-34-placement-aim-0586-b0",
+          "values": [
+            0.5728208455479491,
+            0.09356547560053605,
+            0.5373382956912272,
+            22.22951650178294,
+            0.12942348479286372
+          ],
+          "board_heading_offset_deg": -3.701125371154916,
+          "board_twist_deg": -0.2661861797032259,
+          "source_bank_id": "remaining-miss:postik-test-34-remaining-0189-b0",
+          "source_distance_m": 0.0,
+          "transfer_mode": "shift",
+          "parameter_delta": {
+            "x_m": 0.0,
+            "y_m": 0.08,
+            "height_m": 0.0,
+            "tilt_deg": -2.0,
+            "gap_m": 0.0,
+            "heading_deg": 4.0
+          },
+          "search_family": "lateral_aim",
+          "repeat_completed": 3,
+          "repeat_captures": 3
+        },
+        {
+          "candidate_id": "postik-test-34-placement-aim-1233-b0",
+          "values": [
+            0.610441493886099,
+            0.13710971046853343,
+            0.5489292083577747,
+            16.420743350403466,
+            0.14854267962097087
+          ],
+          "board_heading_offset_deg": -4.078133260357561,
+          "board_twist_deg": -0.16340115207518124,
+          "source_bank_id": "remaining:postik-test-32-remaining-0171-b0",
+          "source_distance_m": 0.12254029456978184,
+          "transfer_mode": "shift",
+          "parameter_delta": {
+            "x_m": 0.04,
+            "y_m": 0.0,
+            "height_m": 0.0,
+            "tilt_deg": 0.0,
+            "gap_m": 0.04,
+            "heading_deg": -4.0
+          },
+          "search_family": "lateral_aim",
+          "repeat_completed": 3,
+          "repeat_captures": 3
+        },
+        {
+          "candidate_id": "postik-test-34-placement-aim-1583-b0",
+          "values": [
+            0.570441493886099,
+            0.13710971046853343,
+            0.5889292083577747,
+            16.420743350403466,
+            0.14854267962097087
+          ],
+          "board_heading_offset_deg": -4.078133260357561,
+          "board_twist_deg": -0.16340115207518124,
+          "source_bank_id": "remaining:postik-test-32-remaining-0171-b0",
+          "source_distance_m": 0.12254029456978184,
+          "transfer_mode": "height",
+          "parameter_delta": {
+            "x_m": 0.0,
+            "y_m": 0.0,
+            "height_m": 0.04,
+            "tilt_deg": 0.0,
+            "gap_m": 0.04,
+            "heading_deg": -4.0
+          },
+          "search_family": "height_aim",
+          "repeat_completed": 3,
+          "repeat_captures": 3
+        }
+      ],
+      "search_families": {
+        "lateral_aim": {
+          "settings_tested": 32,
+          "initial_captures": 5,
+          "confirmed_settings": 5
+        },
+        "height_aim": {
+          "settings_tested": 32,
+          "initial_captures": 1,
+          "confirmed_settings": 1
+        }
+      }
+    }
+  ],
+  "totals": {
+    "positions": 1,
+    "settings_tested": 64,
+    "initial_captures": 6,
+    "search_invalid_physics": 0,
+    "confirmed_settings": 6,
+    "recovered_positions": 1,
+    "diagnostic_releases": 85
+  },
+  "preservation": {
+    "settings": 16,
+    "completed": 48,
+    "captures": 48
+  },
+  "controls": {
+    "passed": 18,
+    "total": 18
+  },
+  "native_releases": 151,
+  "checks_count": 51862,
+  "provenance": {
+    "report_sha256": "7b74d7fc7a5b4fe534f3bdd2892463f99cc6b9a0d1a123ef9ec2b1abce2891f1",
+    "audit_sha256": "55833b2cd777ca39586dacbbb8651832826bc666a6b12af2132cae39b1174eea",
+    "contract_sha256": "f65a25c0d55c96543c92b01a1377a0f6de3ca166eadb85636332ac0be9301f51",
+    "plan_sha256": "eb0825394f411b34b59b9b622a4c876ff18b66348be69bd90afe81f68c9fec01",
+    "source_bank_sha256": "ef90220589cc8f8ab865a44eceb4e65da75e92eec41e5dcd056e3f7a69470c0a",
+    "manifest_sha256": "d71fcc8e2b8a63490122d9cd0e60414e4e2b74df20c2863fda6d16cb0d1de189"
+  },
+  "progress_text": "All scheduled drops and fresh repeats completed; independent audit passed."
+}
