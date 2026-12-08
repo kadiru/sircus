@@ -99,3 +99,13 @@ freeze → independent preflight → native drops → final audit → UI publica
 Commit code and sanitized derived summaries; retain raw traces, calibration,
 runtime configuration and host paths outside Git. Do not silently rerun a
 partially executed native study.
+
+## Completed result
+
+The study completed December 3, 2026; evidence was reviewed December 8.
+**Six of 64 settings captured at (1098.201, −103.146) mm**, each passing
+**3/3 fresh repeats**. All were table-assisted. Previous successes remained
+**48/48**; all controls passed; **151 native64 releases** completed with no
+invalid physics. [Exact settings, audited totals and scope](../../baselines/mjlab-placement-aim-20261203/README.md).
+The UI panel is **`#placementAim`**. No model training or planner promotion
+was performed.

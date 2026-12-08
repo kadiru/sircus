@@ -1,0 +1,807 @@
+{
+  "version": "sircus-placement-aim-derived-results-v1",
+  "completed_on": "2026-12-03",
+  "reviewed_on": "2026-12-08",
+  "physics_substeps": 64,
+  "scope": "Derived native observations at one known development target; not model accuracy. Arms held at endpoints.",
+  "provenance": {
+    "report_sha256": "7b74d7fc7a5b4fe534f3bdd2892463f99cc6b9a0d1a123ef9ec2b1abce2891f1",
+    "audit_sha256": "55833b2cd777ca39586dacbbb8651832826bc666a6b12af2132cae39b1174eea",
+    "contract_sha256": "f65a25c0d55c96543c92b01a1377a0f6de3ca166eadb85636332ac0be9301f51",
+    "plan_sha256": "eb0825394f411b34b59b9b622a4c876ff18b66348be69bd90afe81f68c9fec01",
+    "source_bank_sha256": "ef90220589cc8f8ab865a44eceb4e65da75e92eec41e5dcd056e3f7a69470c0a",
+    "manifest_sha256": "d71fcc8e2b8a63490122d9cd0e60414e4e2b74df20c2863fda6d16cb0d1de189",
+    "ledger_sha256": "bef44fd5523076ead0acee6797e323d6104a0124e860ece3d1c3f04eb88d0c71",
+    "ledger_hash_is_final": true,
+    "computational_producer_commit": "f535abadd716a23161075293a964d533a7332d59",
+    "publication_source_commit": "800c6e9fc80161ff741965f80217e246dddbe25a"
+  },
+  "search": {
+    "completed": 64,
+    "captures": 6,
+    "invalid_physics": 0,
+    "whole_ball_entries": 6,
+    "capture_routes": {
+      "table_assisted": 6
+    },
+    "robot_contact_shots": 47,
+    "table_contact_shots": 64
+  },
+  "families": {
+    "lateral_aim": {
+      "completed": 32,
+      "captures": 5,
+      "invalid_physics": 0,
+      "whole_ball_entries": 5,
+      "capture_routes": {
+        "table_assisted": 5
+      },
+      "robot_contact_shots": 21,
+      "table_contact_shots": 32,
+      "confirmed_settings": 5
+    },
+    "height_aim": {
+      "completed": 32,
+      "captures": 1,
+      "invalid_physics": 0,
+      "whole_ball_entries": 1,
+      "capture_routes": {
+        "table_assisted": 1
+      },
+      "robot_contact_shots": 26,
+      "table_contact_shots": 32,
+      "confirmed_settings": 1
+    }
+  },
+  "confirmed_settings": [
+    {
+      "id": "postik-test-34-placement-aim-0160-b0",
+      "family": "lateral_aim",
+      "source_bank_id": "remaining-miss:postik-test-34-remaining-0065-b0",
+      "parameter_delta": {
+        "x_m": 0.0,
+        "y_m": 0.04,
+        "height_m": 0.0,
+        "tilt_deg": 0.0,
+        "gap_m": 0.0,
+        "heading_deg": 4.0
+      },
+      "bucket_xy_mm": [
+        1098.2012648939763,
+        -103.14602811097343
+      ],
+      "board_center_mm": [
+        572.8208455479491,
+        53.56547560053605,
+        477.3382956912271
+      ],
+      "tilt_deg": 22.22951650178294,
+      "drop_gap_mm": 129.42348479286372,
+      "heading_offset_deg": -3.701125371154916,
+      "board_twist_deg": -0.2661861797032259,
+      "measured_release_center_height_above_table_mm": 644.2617774009705,
+      "initial_capture": true,
+      "route_class": "table_assisted",
+      "invalid_physics": false,
+      "closest_opening_distance_mm": 42.75210780029572,
+      "whole_ball_entry_s": 0.8982421875,
+      "capture_s": 1.8982421875,
+      "first_board_rebound_s": 0.16067708333333333,
+      "board_contact_episodes": 1,
+      "entry_class": "clean_capture",
+      "repeat_completed": 3,
+      "repeat_captures": 3,
+      "confirmed_3_of_3": true,
+      "initial_trace": {
+        "path": "native-34/native-0000.npz",
+        "sha256": "7268a1d7983c5b53e3dc55d8ae7d825cb0c7973e1a8226dc7749dde8a3c29939",
+        "column": 9,
+        "record_id": "postik-test-34-placement-aim-0160-b0-search-0"
+      },
+      "repeat_records": [
+        {
+          "id": "postik-test-34-placement-aim-0160-b0-repeat-1",
+          "capture": true,
+          "route": "table_assisted",
+          "trace": {
+            "path": "native-34/native-0005.npz",
+            "sha256": "dc7a082deeaf773ab89818b60eaa7fb3388179168b710c339e6d6aafeef6f31a",
+            "column": 0,
+            "record_id": "postik-test-34-placement-aim-0160-b0-repeat-1"
+          }
+        },
+        {
+          "id": "postik-test-34-placement-aim-0160-b0-repeat-2",
+          "capture": true,
+          "route": "table_assisted",
+          "trace": {
+            "path": "native-34/native-0005.npz",
+            "sha256": "dc7a082deeaf773ab89818b60eaa7fb3388179168b710c339e6d6aafeef6f31a",
+            "column": 1,
+            "record_id": "postik-test-34-placement-aim-0160-b0-repeat-2"
+          }
+        },
+        {
+          "id": "postik-test-34-placement-aim-0160-b0-repeat-3",
+          "capture": true,
+          "route": "table_assisted",
+          "trace": {
+            "path": "native-34/native-0005.npz",
+            "sha256": "dc7a082deeaf773ab89818b60eaa7fb3388179168b710c339e6d6aafeef6f31a",
+            "column": 2,
+            "record_id": "postik-test-34-placement-aim-0160-b0-repeat-3"
+          }
+        }
+      ]
+    },
+    {
+      "id": "postik-test-34-placement-aim-0961-b0",
+      "family": "lateral_aim",
+      "source_bank_id": "miss:postik-test-34-transfer-0155-b0",
+      "parameter_delta": {
+        "x_m": 0.0,
+        "y_m": 0.08,
+        "height_m": 0.0,
+        "tilt_deg": -2.0,
+        "gap_m": 0.0,
+        "heading_deg": 4.0
+      },
+      "bucket_xy_mm": [
+        1098.2012648939763,
+        -103.14602811097343
+      ],
+      "board_center_mm": [
+        572.8208455479491,
+        93.56547560053605,
+        477.3382956912271
+      ],
+      "tilt_deg": 22.22951650178294,
+      "drop_gap_mm": 129.42348479286372,
+      "heading_offset_deg": -3.701125371154916,
+      "board_twist_deg": -0.2661861797032259,
+      "measured_release_center_height_above_table_mm": 644.2617774009705,
+      "initial_capture": true,
+      "route_class": "table_assisted",
+      "invalid_physics": false,
+      "closest_opening_distance_mm": 41.75811105303702,
+      "whole_ball_entry_s": 0.8974609375,
+      "capture_s": 1.8974609375,
+      "first_board_rebound_s": 0.16067708333333333,
+      "board_contact_episodes": 1,
+      "entry_class": "clean_capture",
+      "repeat_completed": 3,
+      "repeat_captures": 3,
+      "confirmed_3_of_3": true,
+      "initial_trace": {
+        "path": "native-34/native-0001.npz",
+        "sha256": "7d9dfe58e450fa979853c6acdcc252ac7b6c80091e300db272872f576b58221e",
+        "column": 3,
+        "record_id": "postik-test-34-placement-aim-0961-b0-search-0"
+      },
+      "repeat_records": [
+        {
+          "id": "postik-test-34-placement-aim-0961-b0-repeat-1",
+          "capture": true,
+          "route": "table_assisted",
+          "trace": {
+            "path": "native-34/native-0005.npz",
+            "sha256": "dc7a082deeaf773ab89818b60eaa7fb3388179168b710c339e6d6aafeef6f31a",
+            "column": 3,
+            "record_id": "postik-test-34-placement-aim-0961-b0-repeat-1"
+          }
+        },
+        {
+          "id": "postik-test-34-placement-aim-0961-b0-repeat-2",
+          "capture": true,
+          "route": "table_assisted",
+          "trace": {
+            "path": "native-34/native-0005.npz",
+            "sha256": "dc7a082deeaf773ab89818b60eaa7fb3388179168b710c339e6d6aafeef6f31a",
+            "column": 4,
+            "record_id": "postik-test-34-placement-aim-0961-b0-repeat-2"
+          }
+        },
+        {
+          "id": "postik-test-34-placement-aim-0961-b0-repeat-3",
+          "capture": true,
+          "route": "table_assisted",
+          "trace": {
+            "path": "native-34/native-0005.npz",
+            "sha256": "dc7a082deeaf773ab89818b60eaa7fb3388179168b710c339e6d6aafeef6f31a",
+            "column": 5,
+            "record_id": "postik-test-34-placement-aim-0961-b0-repeat-3"
+          }
+        }
+      ]
+    },
+    {
+      "id": "postik-test-34-placement-aim-1433-b0",
+      "family": "lateral_aim",
+      "source_bank_id": "remaining:postik-test-32-remaining-0171-b0",
+      "parameter_delta": {
+        "x_m": 0.04,
+        "y_m": -0.04,
+        "height_m": 0.0,
+        "tilt_deg": 0.0,
+        "gap_m": 0.04,
+        "heading_deg": -4.0
+      },
+      "bucket_xy_mm": [
+        1098.2012648939763,
+        -103.14602811097343
+      ],
+      "board_center_mm": [
+        610.441493886099,
+        97.10971046853342,
+        548.9292083577747
+      ],
+      "tilt_deg": 16.420743350403466,
+      "drop_gap_mm": 148.54267962097086,
+      "heading_offset_deg": -4.078133260357561,
+      "board_twist_deg": -0.16340115207518124,
+      "measured_release_center_height_above_table_mm": 734.9718809127808,
+      "initial_capture": true,
+      "route_class": "table_assisted",
+      "invalid_physics": false,
+      "closest_opening_distance_mm": 45.067670066500625,
+      "whole_ball_entry_s": 1.0079427083333332,
+      "capture_s": 2.007942708333333,
+      "first_board_rebound_s": 0.17337239583333333,
+      "board_contact_episodes": 1,
+      "entry_class": "clean_capture",
+      "repeat_completed": 3,
+      "repeat_captures": 3,
+      "confirmed_3_of_3": true,
+      "initial_trace": {
+        "path": "native-34/native-0001.npz",
+        "sha256": "7d9dfe58e450fa979853c6acdcc252ac7b6c80091e300db272872f576b58221e",
+        "column": 5,
+        "record_id": "postik-test-34-placement-aim-1433-b0-search-0"
+      },
+      "repeat_records": [
+        {
+          "id": "postik-test-34-placement-aim-1433-b0-repeat-1",
+          "capture": true,
+          "route": "table_assisted",
+          "trace": {
+            "path": "native-34/native-0005.npz",
+            "sha256": "dc7a082deeaf773ab89818b60eaa7fb3388179168b710c339e6d6aafeef6f31a",
+            "column": 6,
+            "record_id": "postik-test-34-placement-aim-1433-b0-repeat-1"
+          }
+        },
+        {
+          "id": "postik-test-34-placement-aim-1433-b0-repeat-2",
+          "capture": true,
+          "route": "table_assisted",
+          "trace": {
+            "path": "native-34/native-0005.npz",
+            "sha256": "dc7a082deeaf773ab89818b60eaa7fb3388179168b710c339e6d6aafeef6f31a",
+            "column": 7,
+            "record_id": "postik-test-34-placement-aim-1433-b0-repeat-2"
+          }
+        },
+        {
+          "id": "postik-test-34-placement-aim-1433-b0-repeat-3",
+          "capture": true,
+          "route": "table_assisted",
+          "trace": {
+            "path": "native-34/native-0005.npz",
+            "sha256": "dc7a082deeaf773ab89818b60eaa7fb3388179168b710c339e6d6aafeef6f31a",
+            "column": 8,
+            "record_id": "postik-test-34-placement-aim-1433-b0-repeat-3"
+          }
+        }
+      ]
+    },
+    {
+      "id": "postik-test-34-placement-aim-0586-b0",
+      "family": "lateral_aim",
+      "source_bank_id": "remaining-miss:postik-test-34-remaining-0189-b0",
+      "parameter_delta": {
+        "x_m": 0.0,
+        "y_m": 0.08,
+        "height_m": 0.0,
+        "tilt_deg": -2.0,
+        "gap_m": 0.0,
+        "heading_deg": 4.0
+      },
+      "bucket_xy_mm": [
+        1098.2012648939763,
+        -103.14602811097343
+      ],
+      "board_center_mm": [
+        572.8208455479491,
+        93.56547560053605,
+        537.3382956912271
+      ],
+      "tilt_deg": 22.22951650178294,
+      "drop_gap_mm": 129.42348479286372,
+      "heading_offset_deg": -3.701125371154916,
+      "board_twist_deg": -0.2661861797032259,
+      "measured_release_center_height_above_table_mm": 704.2617797851562,
+      "initial_capture": true,
+      "route_class": "table_assisted",
+      "invalid_physics": false,
+      "closest_opening_distance_mm": 42.53555124596239,
+      "whole_ball_entry_s": 0.9594401041666667,
+      "capture_s": 1.9594401041666667,
+      "first_board_rebound_s": 0.16067708333333333,
+      "board_contact_episodes": 1,
+      "entry_class": "assisted_or_marginal_capture",
+      "repeat_completed": 3,
+      "repeat_captures": 3,
+      "confirmed_3_of_3": true,
+      "initial_trace": {
+        "path": "native-34/native-0001.npz",
+        "sha256": "7d9dfe58e450fa979853c6acdcc252ac7b6c80091e300db272872f576b58221e",
+        "column": 11,
+        "record_id": "postik-test-34-placement-aim-0586-b0-search-0"
+      },
+      "repeat_records": [
+        {
+          "id": "postik-test-34-placement-aim-0586-b0-repeat-1",
+          "capture": true,
+          "route": "table_assisted",
+          "trace": {
+            "path": "native-34/native-0005.npz",
+            "sha256": "dc7a082deeaf773ab89818b60eaa7fb3388179168b710c339e6d6aafeef6f31a",
+            "column": 9,
+            "record_id": "postik-test-34-placement-aim-0586-b0-repeat-1"
+          }
+        },
+        {
+          "id": "postik-test-34-placement-aim-0586-b0-repeat-2",
+          "capture": true,
+          "route": "table_assisted",
+          "trace": {
+            "path": "native-34/native-0005.npz",
+            "sha256": "dc7a082deeaf773ab89818b60eaa7fb3388179168b710c339e6d6aafeef6f31a",
+            "column": 10,
+            "record_id": "postik-test-34-placement-aim-0586-b0-repeat-2"
+          }
+        },
+        {
+          "id": "postik-test-34-placement-aim-0586-b0-repeat-3",
+          "capture": true,
+          "route": "table_assisted",
+          "trace": {
+            "path": "native-34/native-0005.npz",
+            "sha256": "dc7a082deeaf773ab89818b60eaa7fb3388179168b710c339e6d6aafeef6f31a",
+            "column": 11,
+            "record_id": "postik-test-34-placement-aim-0586-b0-repeat-3"
+          }
+        }
+      ]
+    },
+    {
+      "id": "postik-test-34-placement-aim-1233-b0",
+      "family": "lateral_aim",
+      "source_bank_id": "remaining:postik-test-32-remaining-0171-b0",
+      "parameter_delta": {
+        "x_m": 0.04,
+        "y_m": 0.0,
+        "height_m": 0.0,
+        "tilt_deg": 0.0,
+        "gap_m": 0.04,
+        "heading_deg": -4.0
+      },
+      "bucket_xy_mm": [
+        1098.2012648939763,
+        -103.14602811097343
+      ],
+      "board_center_mm": [
+        610.441493886099,
+        137.10971046853342,
+        548.9292083577747
+      ],
+      "tilt_deg": 16.420743350403466,
+      "drop_gap_mm": 148.54267962097086,
+      "heading_offset_deg": -4.078133260357561,
+      "board_twist_deg": -0.16340115207518124,
+      "measured_release_center_height_above_table_mm": 734.9718809127808,
+      "initial_capture": true,
+      "route_class": "table_assisted",
+      "invalid_physics": false,
+      "closest_opening_distance_mm": 45.5174238930289,
+      "whole_ball_entry_s": 1.0095052083333333,
+      "capture_s": 2.009505208333333,
+      "first_board_rebound_s": 0.17337239583333333,
+      "board_contact_episodes": 1,
+      "entry_class": "assisted_or_marginal_capture",
+      "repeat_completed": 3,
+      "repeat_captures": 3,
+      "confirmed_3_of_3": true,
+      "initial_trace": {
+        "path": "native-34/native-0001.npz",
+        "sha256": "7d9dfe58e450fa979853c6acdcc252ac7b6c80091e300db272872f576b58221e",
+        "column": 13,
+        "record_id": "postik-test-34-placement-aim-1233-b0-search-0"
+      },
+      "repeat_records": [
+        {
+          "id": "postik-test-34-placement-aim-1233-b0-repeat-1",
+          "capture": true,
+          "route": "table_assisted",
+          "trace": {
+            "path": "native-34/native-0005.npz",
+            "sha256": "dc7a082deeaf773ab89818b60eaa7fb3388179168b710c339e6d6aafeef6f31a",
+            "column": 12,
+            "record_id": "postik-test-34-placement-aim-1233-b0-repeat-1"
+          }
+        },
+        {
+          "id": "postik-test-34-placement-aim-1233-b0-repeat-2",
+          "capture": true,
+          "route": "table_assisted",
+          "trace": {
+            "path": "native-34/native-0005.npz",
+            "sha256": "dc7a082deeaf773ab89818b60eaa7fb3388179168b710c339e6d6aafeef6f31a",
+            "column": 13,
+            "record_id": "postik-test-34-placement-aim-1233-b0-repeat-2"
+          }
+        },
+        {
+          "id": "postik-test-34-placement-aim-1233-b0-repeat-3",
+          "capture": true,
+          "route": "table_assisted",
+          "trace": {
+            "path": "native-34/native-0005.npz",
+            "sha256": "dc7a082deeaf773ab89818b60eaa7fb3388179168b710c339e6d6aafeef6f31a",
+            "column": 14,
+            "record_id": "postik-test-34-placement-aim-1233-b0-repeat-3"
+          }
+        }
+      ]
+    },
+    {
+      "id": "postik-test-34-placement-aim-1583-b0",
+      "family": "height_aim",
+      "source_bank_id": "remaining:postik-test-32-remaining-0171-b0",
+      "parameter_delta": {
+        "x_m": 0.0,
+        "y_m": 0.0,
+        "height_m": 0.04,
+        "tilt_deg": 0.0,
+        "gap_m": 0.04,
+        "heading_deg": -4.0
+      },
+      "bucket_xy_mm": [
+        1098.2012648939763,
+        -103.14602811097343
+      ],
+      "board_center_mm": [
+        570.441493886099,
+        137.10971046853342,
+        588.9292083577748
+      ],
+      "tilt_deg": 16.420743350403466,
+      "drop_gap_mm": 148.54267962097086,
+      "heading_offset_deg": -4.078133260357561,
+      "board_twist_deg": -0.16340115207518124,
+      "measured_release_center_height_above_table_mm": 774.9719023704529,
+      "initial_capture": true,
+      "route_class": "table_assisted",
+      "invalid_physics": false,
+      "closest_opening_distance_mm": 26.07700751607749,
+      "whole_ball_entry_s": 1.1211588541666666,
+      "capture_s": 2.1211588541666666,
+      "first_board_rebound_s": 0.17337239583333333,
+      "board_contact_episodes": 1,
+      "entry_class": "assisted_or_marginal_capture",
+      "repeat_completed": 3,
+      "repeat_captures": 3,
+      "confirmed_3_of_3": true,
+      "initial_trace": {
+        "path": "native-34/native-0002.npz",
+        "sha256": "1848f5dfb937ea0589a9ed6e992c6087095af04961068906d3d9665de39f8b24",
+        "column": 10,
+        "record_id": "postik-test-34-placement-aim-1583-b0-search-0"
+      },
+      "repeat_records": [
+        {
+          "id": "postik-test-34-placement-aim-1583-b0-repeat-1",
+          "capture": true,
+          "route": "table_assisted",
+          "trace": {
+            "path": "native-34/native-0005.npz",
+            "sha256": "dc7a082deeaf773ab89818b60eaa7fb3388179168b710c339e6d6aafeef6f31a",
+            "column": 15,
+            "record_id": "postik-test-34-placement-aim-1583-b0-repeat-1"
+          }
+        },
+        {
+          "id": "postik-test-34-placement-aim-1583-b0-repeat-2",
+          "capture": true,
+          "route": "table_assisted",
+          "trace": {
+            "path": "native-34/native-0006.npz",
+            "sha256": "dd7d9c6d4a09f34d694848c900470d5ed966df5dfe21b818b99ae56fe3d2d98a",
+            "column": 0,
+            "record_id": "postik-test-34-placement-aim-1583-b0-repeat-2"
+          }
+        },
+        {
+          "id": "postik-test-34-placement-aim-1583-b0-repeat-3",
+          "capture": true,
+          "route": "table_assisted",
+          "trace": {
+            "path": "native-34/native-0006.npz",
+            "sha256": "dd7d9c6d4a09f34d694848c900470d5ed966df5dfe21b818b99ae56fe3d2d98a",
+            "column": 1,
+            "record_id": "postik-test-34-placement-aim-1583-b0-repeat-3"
+          }
+        }
+      ]
+    }
+  ],
+  "preservation": {
+    "settings": 16,
+    "completed": 48,
+    "captures": 48,
+    "invalid_physics": 0,
+    "whole_ball_entries": 48,
+    "capture_routes": {
+      "direct": 36,
+      "robot_assisted": 9,
+      "table_assisted": 3
+    },
+    "robot_contact_shots": 9,
+    "table_contact_shots": 3,
+    "by_setting": [
+      {
+        "id": "preserve-00",
+        "source_bank_id": "nearby:postik-test-17-transfer-0000-multistart-b2",
+        "completed": 3,
+        "captures": 3,
+        "invalid_physics": 0,
+        "whole_ball_entries": 3,
+        "capture_routes": {
+          "direct": 3
+        },
+        "robot_contact_shots": 0,
+        "table_contact_shots": 0
+      },
+      {
+        "id": "preserve-01",
+        "source_bank_id": "nearby:postik-test-17-transfer-0002-multistart-b3",
+        "completed": 3,
+        "captures": 3,
+        "invalid_physics": 0,
+        "whole_ball_entries": 3,
+        "capture_routes": {
+          "direct": 3
+        },
+        "robot_contact_shots": 0,
+        "table_contact_shots": 0
+      },
+      {
+        "id": "preserve-02",
+        "source_bank_id": "nearby:postik-test-17-transfer-0014-b0",
+        "completed": 3,
+        "captures": 3,
+        "invalid_physics": 0,
+        "whole_ball_entries": 3,
+        "capture_routes": {
+          "direct": 3
+        },
+        "robot_contact_shots": 0,
+        "table_contact_shots": 0
+      },
+      {
+        "id": "preserve-03",
+        "source_bank_id": "nearby:postik-test-17-transfer-0018-b0",
+        "completed": 3,
+        "captures": 3,
+        "invalid_physics": 0,
+        "whole_ball_entries": 3,
+        "capture_routes": {
+          "direct": 3
+        },
+        "robot_contact_shots": 0,
+        "table_contact_shots": 0
+      },
+      {
+        "id": "preserve-04",
+        "source_bank_id": "nearby:postik-test-17-transfer-0032-b0",
+        "completed": 3,
+        "captures": 3,
+        "invalid_physics": 0,
+        "whole_ball_entries": 3,
+        "capture_routes": {
+          "direct": 3
+        },
+        "robot_contact_shots": 0,
+        "table_contact_shots": 0
+      },
+      {
+        "id": "preserve-05",
+        "source_bank_id": "nearby:postik-test-17-transfer-0043-b0",
+        "completed": 3,
+        "captures": 3,
+        "invalid_physics": 0,
+        "whole_ball_entries": 3,
+        "capture_routes": {
+          "direct": 3
+        },
+        "robot_contact_shots": 0,
+        "table_contact_shots": 0
+      },
+      {
+        "id": "preserve-06",
+        "source_bank_id": "nearby:postik-test-17-transfer-0061-b0",
+        "completed": 3,
+        "captures": 3,
+        "invalid_physics": 0,
+        "whole_ball_entries": 3,
+        "capture_routes": {
+          "direct": 3
+        },
+        "robot_contact_shots": 0,
+        "table_contact_shots": 0
+      },
+      {
+        "id": "preserve-07",
+        "source_bank_id": "nearby:postik-test-17-transfer-0062-b0",
+        "completed": 3,
+        "captures": 3,
+        "invalid_physics": 0,
+        "whole_ball_entries": 3,
+        "capture_routes": {
+          "direct": 3
+        },
+        "robot_contact_shots": 0,
+        "table_contact_shots": 0
+      },
+      {
+        "id": "preserve-08",
+        "source_bank_id": "nearby:postik-test-17-transfer-0075-b0",
+        "completed": 3,
+        "captures": 3,
+        "invalid_physics": 0,
+        "whole_ball_entries": 3,
+        "capture_routes": {
+          "robot_assisted": 3
+        },
+        "robot_contact_shots": 3,
+        "table_contact_shots": 0
+      },
+      {
+        "id": "preserve-09",
+        "source_bank_id": "nearby:postik-test-17-transfer-0076-b0",
+        "completed": 3,
+        "captures": 3,
+        "invalid_physics": 0,
+        "whole_ball_entries": 3,
+        "capture_routes": {
+          "robot_assisted": 3
+        },
+        "robot_contact_shots": 3,
+        "table_contact_shots": 0
+      },
+      {
+        "id": "preserve-10",
+        "source_bank_id": "nearby:postik-test-17-transfer-0077-b0",
+        "completed": 3,
+        "captures": 3,
+        "invalid_physics": 0,
+        "whole_ball_entries": 3,
+        "capture_routes": {
+          "direct": 3
+        },
+        "robot_contact_shots": 0,
+        "table_contact_shots": 0
+      },
+      {
+        "id": "preserve-11",
+        "source_bank_id": "nearby:postik-test-49-transfer-0094-multistart-b0",
+        "completed": 3,
+        "captures": 3,
+        "invalid_physics": 0,
+        "whole_ball_entries": 3,
+        "capture_routes": {
+          "robot_assisted": 3
+        },
+        "robot_contact_shots": 3,
+        "table_contact_shots": 0
+      },
+      {
+        "id": "preserve-12",
+        "source_bank_id": "target:postik-test-46-neural-menu-027-b0",
+        "completed": 3,
+        "captures": 3,
+        "invalid_physics": 0,
+        "whole_ball_entries": 3,
+        "capture_routes": {
+          "table_assisted": 3
+        },
+        "robot_contact_shots": 0,
+        "table_contact_shots": 3
+      },
+      {
+        "id": "preserve-13",
+        "source_bank_id": "target:postik-test-47-neural-menu-032-b0",
+        "completed": 3,
+        "captures": 3,
+        "invalid_physics": 0,
+        "whole_ball_entries": 3,
+        "capture_routes": {
+          "direct": 3
+        },
+        "robot_contact_shots": 0,
+        "table_contact_shots": 0
+      },
+      {
+        "id": "preserve-14",
+        "source_bank_id": "target:postik-test-47-neural-menu-036-b0",
+        "completed": 3,
+        "captures": 3,
+        "invalid_physics": 0,
+        "whole_ball_entries": 3,
+        "capture_routes": {
+          "direct": 3
+        },
+        "robot_contact_shots": 0,
+        "table_contact_shots": 0
+      },
+      {
+        "id": "preserve-15",
+        "source_bank_id": "remaining:postik-test-32-remaining-0171-b0",
+        "completed": 3,
+        "captures": 3,
+        "invalid_physics": 0,
+        "whole_ball_entries": 3,
+        "capture_routes": {
+          "direct": 3
+        },
+        "robot_contact_shots": 0,
+        "table_contact_shots": 0
+      }
+    ]
+  },
+  "originals": {
+    "completed": 3,
+    "captures": 0,
+    "invalid_physics": 0,
+    "whole_ball_entries": 0,
+    "capture_routes": {},
+    "robot_contact_shots": 3,
+    "table_contact_shots": 3
+  },
+  "controls": {
+    "passed": 18,
+    "total": 18,
+    "positive_cases": 12,
+    "intended_negative_cases": 6
+  },
+  "native_releases": 151,
+  "invalid_simulations": [],
+  "publication": {
+    "original_video_entries": 17,
+    "new_video_entries": 17,
+    "prior_fields_preserved": true,
+    "services_restarted": false,
+    "live_planner_changed": false,
+    "section_sha256": "effc7a2af69050b39d0d0e5ba6fd1d65674bbc95f3bb3da3d5dbbaf1c1782285"
+  },
+  "conventions": {
+    "contact": "Force intervals >0.01N start at t[k]; ball positions are pre-integration. Contact episodes do not prove causal rebounds.",
+    "terminal": "Contact summaries stop at scoring terminal, not the full saved trajectory.",
+    "release": "Initial ball-center height above tabletop; distinct from gripper height and board height+gap, which omits ball radius.",
+    "cpu": "IK/clearance/path checks and approximate flight ranking are CPU inferences, not native capture observations.",
+    "audit": "This helper checks identities and selected archive hashes; it does not replace the independent experiment audit."
+  },
+  "execution": {
+    "gpu_lease_s": 1019.0703723690021,
+    "waiting_separate": true
+  },
+  "completion_review": {
+    "reviewed_on": "2026-12-08",
+    "visual_browser_verification": "passed",
+    "simulation_dashboard_restored_with_existing_configuration": true,
+    "localhost_tunnel_restored": true,
+    "new_plans_or_drops_run": false,
+    "physical_services_changed": false,
+    "isaac_or_4070_changed": false
+  }
+}
