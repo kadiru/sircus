@@ -122,6 +122,9 @@ def validate_scope(contract, parent, preserved):
 
 def verify_preparation(output, contract):
     """Bind every candidate and decline to its frozen menu and original proof."""
+    if contract.get("menu_name") == "elbow":
+        from .driven_last_miss_multistart import verify_preparation as verify_multistart
+        return verify_multistart(output, contract)
     output = Path(output)
     for key, name in (("proposal_sha256", "proposals.json"), ("preparation_sha256", "preparation.json")):
         if contract[key] != sha(output / name):
@@ -271,7 +274,7 @@ def verify_confirmation_association(search, search_contract, search_report, conf
                 "parent_bindings", "recovery_bindings", "preserved_successes", "cases"):
         if confirmation[key] != search_contract[key]:
             raise ValueError("Confirmation changed frozen experiment context: " + key)
-    for key in ("menu_name", "prior_search"):
+    for key in ("menu_name", "prior_search", "cpu_evidence_sha256", "selection_sha256", "cpu_probe_counts"):
         if confirmation.get(key) != search_contract.get(key):
             raise ValueError("Confirmation changed search-pass provenance: " + key)
     if confirmation["confirmation_rule"] != CONFIRMATION_RULE:
@@ -321,22 +324,70 @@ def verify_earlier_association(earlier, prior, report, current):
     return True
 
 
-def publish(output, destination, confirmation=None, earlier_search=None):
-    contract, _, _ = audited_report(output)
-    if (earlier_search is None) != ("prior_search" not in contract):
-        raise ValueError("Supply the bound earlier search when publishing a follow-up")
-    if earlier_search is not None:
-        prior, report, _ = audited_report(earlier_search)
-        verify_earlier_association(earlier_search, prior, report, contract)
+def earlier_search_paths(value):
+    """Preserve the single-Path Python API and accept ordered repeated CLI flags."""
+    if value is None:
+        return []
+    if isinstance(value, (str, Path)):
+        return [Path(value)]
+    return [Path(path) for path in value]
+
+
+def verify_search_chain(studies, confirmation=None):
+    """Authenticate oldest→newest adjacency and reject missing or reused trials.
+
+    `studies` holds (directory, contract, report) for every search to display.
+    The final search is the only source of a confirmation winner.
+    """
+    if not studies:
+        raise ValueError("At least one audited search is required")
+    if len({Path(item[0]).resolve() for item in studies}) != len(studies):
+        raise ValueError("Ordered search directories must be distinct")
+    if "prior_search" in studies[0][1]:
+        raise ValueError("Supply every bound earlier search, oldest first")
+    ids = set()
+    for index, (directory, contract, report) in enumerate(studies):
+        if contract["stage"] != "search":
+            raise ValueError("Only searches belong in the ordered history")
+        if index:
+            verify_earlier_association(*studies[index-1], contract)
+        trial_ids = [row["id"] for row in shared.slots(contract)]
+        if len(set(trial_ids)) != len(trial_ids) or ids & set(trial_ids):
+            raise ValueError("All published passes require globally distinct trial IDs")
+        ids.update(trial_ids)
     if confirmation is not None:
-        audited_report(confirmation)
+        _, repeated, _ = confirmation
+        latest, contract, report = studies[-1]
+        verify_confirmation_association(latest, contract, report, repeated)
+        trial_ids = [row["id"] for row in shared.slots(repeated)]
+        if len(set(trial_ids)) != len(trial_ids) or ids & set(trial_ids):
+            raise ValueError("Confirmation IDs must be distinct from all search passes")
+    return True
+
+
+def publish(output, destination, confirmation=None, earlier_search=None):
+    contract, report, _ = audited_report(output)
+    earlier = earlier_search_paths(earlier_search)
+    if (not earlier) != ("prior_search" not in contract):
+        raise ValueError("Supply the bound earlier search when publishing a follow-up")
+    studies = []
+    for directory in earlier:
+        prior, prior_report, _ = audited_report(directory)
+        studies.append((directory, prior, prior_report))
+    studies.append((Path(output), contract, report))
+    repeated = None
+    if confirmation is not None:
+        frozen, confirmation_report, _ = audited_report(confirmation)
+        repeated = (Path(confirmation), frozen, confirmation_report)
+    verify_search_chain(studies, repeated)
     return shared.publish(output, destination, confirmation, cases=CASES,
         display_version=DISPLAY_VERSION, replay_subdir="last-miss-replays",
         replay_endpoint="/api/driven-last-miss-replays/",
         replay_manifest_version="sircus-driven-last-miss-replay-manifest-v1",
         association_verifier=verify_confirmation_association,
-        earlier_searches=() if earlier_search is None else (earlier_search,),
+        earlier_searches=earlier,
         earlier_association_verifier=verify_earlier_association,
+        earlier_chain=True,
         metadata=dict(target_cases=list(CASES), preservation_cases=list(PRESERVED)))
 
 
@@ -347,7 +398,8 @@ def main():
     parser.add_argument("--wait-s", type=int, default=300)
     parser.add_argument("--batch-size", type=int, default=32)
     parser.add_argument("--confirmation", type=Path)
-    parser.add_argument("--earlier-search", type=Path)
+    parser.add_argument("--earlier-search", type=Path, action="append",
+        help="Repeat in oldest-to-newest order; include every hash-bound earlier search")
     parser.add_argument("--display", type=Path)
     args = parser.parse_args()
     if args.phase == "run":

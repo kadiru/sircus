@@ -404,7 +404,7 @@ def publish(output, destination, confirmation=None, *, cases=("04", "06"),
             replay_endpoint="/api/driven-recovery-replays/",
             replay_manifest_version="sircus-driven-recovery-replay-manifest-v1",
             association_verifier=None, metadata=None, earlier_searches=(),
-            earlier_association_verifier=None):
+            earlier_association_verifier=None, earlier_chain=False):
     output, destination = Path(output), Path(destination)
     earlier_searches = tuple(Path(path) for path in earlier_searches)
     sources = list(earlier_searches) + [output] + ([Path(confirmation)] if confirmation is not None else [])
@@ -427,8 +427,9 @@ def publish(output, destination, confirmation=None, *, cases=("04", "06"),
             if contract["stage"] != "search":
                 raise ValueError("The primary publication must be a search study")
             search_contract, search_report = contract, report
-            for prior in previous:
-                earlier_association_verifier(*prior, contract)
+            for index, prior in enumerate(previous):
+                successor = previous[index+1][1] if earlier_chain and index+1 < len(previous) else contract
+                earlier_association_verifier(*prior, successor)
         else:
             (association_verifier or verify_confirmation_association)(output, search_contract, search_report, contract)
         total_checks += receipt["checks_count"]

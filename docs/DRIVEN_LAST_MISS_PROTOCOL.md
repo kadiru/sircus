@@ -116,6 +116,30 @@ then uses `--output "$SIRCUS_OUTPUT/search-clearance"`
 `--earlier-search "$SIRCUS_OUTPUT/search"` and the new confirmation directory.
 The exporter retains both searches, every original control and all replay hashes.
 
+## Diagnosing the remaining obstruction
+
+The clearance follow-up admitted **11/22 attempts**, but none of the eleven
+released balls captured. All hit board-arm link 3; all nine preservation shots
+captured again. Its independent audit passed **30,109 checks**. Together the two
+native searches contain 29 new drops, two unchanged misses, and 18 successful
+preservation drops. The eleven CPU declines remain separate from released misses.
+
+Additional CPU-only diagnostics examine larger board-placement changes and
+multiple IK starting configurations. They do not add capture observations.
+The eight-placement `geometry` menu records 64 attempts at two tilts (25/32°),
+two placement-specific gaps and two starting bouncer configurations. An existing
+multi-start mode then searches additional joint solutions without weakening any
+endpoint or path checks. Every requested setting, decline, admitted branch and
+approximate flight prediction is retained outside Git.
+
+The CPU-only `driven_last_miss_multistart` importer can freeze a bounded selection
+of these fully checked branches into a new native pass. It preserves the complete
+CPU accounting separately from the selected native attempts, authenticates every
+request and path, and includes the same ten unchanged controls. Predictions order
+which settings to test; only measured native flights and independent audits can
+establish capture. See [multi-pass publication](../sircus/mjlab/DRIVEN_LAST_MISS_PUBLICATION.md)
+for retaining every preceding failed search rather than replacing its results.
+
 Only native `run` phases acquire the existing exclusive GPU lease and use the
 4090. Other phases explicitly hide CUDA. Do not stop another workload to acquire
 the lease. The 4070 and Isaac sources, services and configuration remain unchanged.

@@ -18,6 +18,30 @@ def original():
 
 
 class LastMissProposalTests(unittest.TestCase):
+    def test_geometry_menu_keeps_original_inputs_and_has_exact_bounded_cross_product(self):
+        source = original()
+        before = copy.deepcopy(source)
+        menu = prepare.menu_for(source, "geometry")
+        self.assertEqual(len(menu), 64)
+        self.assertEqual(len({p["id"] for p in menu}), 64)
+        self.assertEqual(len({p["geometry_id"] for p in menu}), 8)
+        for proposal in menu:
+            self.assertEqual(proposal["bucket_xy_m"], source["request"]["bucket_xy_m"])
+            self.assertEqual(proposal["board_twist_deg"], source["request"]["board_twist_deg"])
+            self.assertEqual(proposal["board_heading_offset_deg"], 0.)
+            self.assertIn(proposal["values"][3], (25., 32.))
+            self.assertGreaterEqual(proposal["values"][2], .26)
+            self.assertLessEqual(proposal["values"][2], .36)
+            self.assertLessEqual(proposal["values"][4], .35)
+            expected = source["request"]["selected_q14"] if proposal["seed_family"] == "original" else source["request"]["effective_source_hint"]["q14"]
+            self.assertEqual(proposal["seed_q14"], expected)
+            self.assertEqual(proposal["seed_q10"], source["request"]["selected_q10"])
+        for geometry in {p["geometry_id"] for p in menu}:
+            group = [p for p in menu if p["geometry_id"] == geometry]
+            self.assertEqual(len(group), 8)
+            self.assertEqual(len({tuple(p["values"]) for p in group}), 4)
+        self.assertEqual(source, before)
+
     def test_clearance_menu_changes_geometry_and_authentic_seed_without_moving_bucket(self):
         source = original()
         before = copy.deepcopy(source)

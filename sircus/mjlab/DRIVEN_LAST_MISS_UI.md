@@ -4,7 +4,7 @@ The additive `#drivenLastMiss` panel reads audited search and repeat evidence fo
 
 The panel separates four groups:
 
-- New requested settings, including setup declines and withheld releases.
+- Requested candidate attempts, including setup declines and withheld releases. Different joint seeds can share a Cartesian geometry or converge to the same joint configuration; attempt counts are not counts of distinct settings.
 - Fresh three-repeat confirmation of a selected capturing setting, if one exists.
 - Unchanged original case-10 controls, shown alongside the correction.
 - Nine preservation positions: seven original successful settings and the previously confirmed corrections at cases 04 and 06. Initial and fresh checks are counted separately.
@@ -15,7 +15,7 @@ Capture requires board-first rebound and one continuous second of whole-ball ret
 
 ## Publication contract
 
-Use `report.driven_last_miss`, version `sircus-driven-last-miss-display-v1`, `target_cases: ["10"]` and `preservation_cases: ["01","02","03","04","05","06","07","08","09"]`. Other audited fields and row meanings follow [the recovery UI contract](DRIVEN_RECOVERY_UI.md). Original, search and preservation rows appear in stage `search`; confirmation publication preserves them and adds stage `confirmation` rows. Without a selected capture, do not invent confirmation rows or claim repeatability.
+Use `report.driven_last_miss`, version `sircus-driven-last-miss-display-v1`, `target_cases: ["10"]` and `preservation_cases: ["01","02","03","04","05","06","07","08","09"]`. Other audited fields and row meanings follow [the recovery UI contract](DRIVEN_RECOVERY_UI.md). Original, search and preservation rows appear in stage `search`; any number of audited search passes can be combined with unique pass-prefixed trial IDs. All search attempts and their control drops remain visible, with search-stage counts aggregated. Confirmation publication preserves them and adds stage `confirmation` rows. Without a selected capture, do not invent confirmation rows or claim repeatability.
 
 The renderer shares implementation with the previous panel but uses fixed independent metadata, element attributes and replay namespace. Results are counted from observed rows; strict checks retain exact settings, bucket positions and distinct repeat indices. A successful three-repeat group references its original search row by `parent_id`.
 

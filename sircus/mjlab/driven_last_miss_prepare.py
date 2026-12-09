@@ -41,6 +41,14 @@ CLEARANCE_RULE = dict(RULE, settings_per_case=22,
     changed="Board in-plane twist, sideways placement or height with explicit IK seeds; closest first-pass tilt/gap held fixed",
     unchanged="Bucket, native physics, controls, scorer and admission gates; original nine successes unchanged",
     note="22 preparation attempts at 12 Cartesian geometries; independently prepared seeds may converge to identical joint solutions")
+GEOMETRY_RULE = dict({k: v for k, v in RULE.items() if k not in ("tilt_delta_deg", "drop_gap_delta_m")},
+    menu_name="geometry", settings_per_case=64, heading_modes=["bucket_facing"],
+    placements=8, tilt_deg=[25., 32.], heading_deg=0.,
+    seed_families=["original", "teacher"],
+    joint_seed="Original dropper joints; original or historical teacher bouncer joints",
+    changed="Eight lower/closer/sideways board placements, two reachable drop gaps each, two tilts and two bouncer seeds",
+    unchanged="Bucket, original board twist, native physics, controls, scorer and admission gates",
+    note="64 CPU preparation attempts; every admitted setting receives a driven drop, predictions are not outcomes")
 
 
 def rule_for(menu_name="initial"):
@@ -48,6 +56,8 @@ def rule_for(menu_name="initial"):
         return copy.deepcopy(RULE)
     if menu_name == "clearance":
         return copy.deepcopy(CLEARANCE_RULE)
+    if menu_name == "geometry":
+        return copy.deepcopy(GEOMETRY_RULE)
     raise ValueError("Unknown frozen search menu")
 
 
@@ -73,6 +83,8 @@ def proposal_menu(manifest):
 def menu_for(manifest, menu_name="initial"):
     if menu_name == "initial":
         return proposal_menu(manifest)
+    if menu_name == "geometry":
+        return geometry_menu(manifest)
     rule_for(menu_name)
     validate_manifest(manifest)
     source = manifest["request"]
@@ -106,6 +118,41 @@ def menu_for(manifest, menu_name="initial"):
                 source_parent_id=source["id"], seed_family=seed, geometry_id=tag,
                 board_shift_m=displacement, twist_delta_deg=twist,
                 tilt_delta_deg=2., drop_gap_delta_m=.060))
+    return proposals
+
+
+def geometry_menu(manifest):
+    """Frozen larger changes, with no native outcome used to select candidates."""
+    validate_manifest(manifest)
+    source = manifest["request"]
+    x, y = source["values"][:2]
+    dx, dy = [b - a for a, b in zip((x, y), source["bucket_xy_m"])]
+    distance = math.hypot(dx, dy)
+    if distance <= 0:
+        raise ValueError("Board and bucket must have distinct horizontal positions")
+    ux, uy = dx / distance, dy / distance
+    teacher = source["effective_source_hint"]["q14"]
+    if len(teacher) != 6 or not all(math.isfinite(v) for v in teacher):
+        raise ValueError("A finite six-joint historical bouncer seed is required")
+    placements = [
+        ("toward60-h260", [x + .06*ux, y + .06*uy], .26, [.30, .35]),
+        ("toward60-h340", [x + .06*ux, y + .06*uy], .34, [.22, .30]),
+        ("toward100-h260", [x + .10*ux, y + .10*uy], .26, [.25, .30]),
+        ("toward100-h300", [x + .10*ux, y + .10*uy], .30, [.22, .30]),
+        ("side-m120-h300", [x + .12*uy, y - .12*ux], .30, [.22, .30]),
+        ("side-m120-h340", [x + .12*uy, y - .12*ux], .34, [.20, .25]),
+        ("upper640-h360", [.64, .06], .36, [.22, .30]),
+        ("upper660-h300", [.66, .16], .30, [.22, .30]),
+    ]
+    proposals = []
+    for tag, xy, height, gaps in placements:
+        for gap, tilt, family in itertools.product(gaps, (25., 32.), ("original", "teacher")):
+            proposals.append(dict(id=f"probe10-{tag}-g{round(gap*1000)}-t{round(tilt)}-{family}",
+                values=[*xy, height, tilt, gap], bucket_xy_m=copy.deepcopy(source["bucket_xy_m"]),
+                board_heading_offset_deg=0., board_twist_deg=source["board_twist_deg"],
+                seed_q10=copy.deepcopy(source["selected_q10"]),
+                seed_q14=copy.deepcopy(source["selected_q14"] if family == "original" else teacher),
+                source_parent_id=source["id"], seed_family=family, geometry_id=tag))
     return proposals
 
 
@@ -161,12 +208,13 @@ def prepare(parent_path, recovery_search, recovery_confirmation, evidence_root, 
     if menu_name != "initial":
         from .driven_last_miss_study import audited_report
         if prior_search is None:
-            raise ValueError("Follow-up preparation requires the audited initial search")
+            raise ValueError("Follow-up preparation requires the audited preceding search")
         previous, report, _ = audited_report(prior_search)
-        if (previous.get("menu_name", "initial") != "initial" or previous["stage"] != "search"
+        expected_previous = {"clearance": "initial", "geometry": "clearance"}[menu_name]
+        if (previous.get("menu_name", "initial") != expected_previous or previous["stage"] != "search"
                 or previous["parent_bindings"] != bindings
                 or any(r["kind"] == "search" and r["audit"]["capture"] for r in report["records"])):
-            raise ValueError("Clearance follow-up requires the unchanged initial search with no captures")
+            raise ValueError("Follow-up requires the unchanged preceding search with no captures")
         prior_binding = recovery_binding(prior_search)
     elif prior_search is not None:
         raise ValueError("Initial search cannot carry a follow-up binding")
@@ -249,7 +297,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("parent", "recovery-search", "recovery-confirmation", "evidence-root", "output"):
         parser.add_argument("--" + name, type=Path, required=True)
-    parser.add_argument("--menu", choices=("initial", "clearance"), default="initial")
+    parser.add_argument("--menu", choices=("initial", "clearance", "geometry"), default="initial")
     parser.add_argument("--prior-search", type=Path)
     args = parser.parse_args()
     contract = prepare(args.parent, args.recovery_search, args.recovery_confirmation, args.evidence_root, args.output,

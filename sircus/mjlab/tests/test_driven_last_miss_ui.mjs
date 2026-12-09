@@ -31,7 +31,7 @@ test('last target requires its own immutable study identity, native64 audit and 
 });
 test('one-target counts keep search, fresh repeats and all nine preservation checks separate',()=>{
  const d=data(),root=panel();renderDrivenLastMiss(root,d,()=>{});
- assert.match(root.slots.summary.textContent,/3 new settings.*last unresolved position.*1 captured.*1 were declined.*1 were not released.*1 setting passed.*1\/1 target positions/);
+ assert.match(root.slots.summary.textContent,/3 candidate attempts.*last unresolved position.*1 captured.*1 were declined.*1 were not released.*1 setting passed.*1\/1 target positions/);
  assert.match(root.slots['controls-summary'].textContent,/nine.*9\/9 positions tested, 18 \/ 18 captures.*Initial checks: 9 \/ 9; fresh checks: 9 \/ 9.*recovery of case 10/);
  assert.equal(root.slots['known-miss'].textContent,'');assert.match(root.slots.scope.textContent,/seven original settings.*corrections at cases 04 and 06/);
  assert.match(root.slots.scope.textContent,/idealized, not a simulated grasp/);
@@ -65,4 +65,25 @@ test('last-miss wiring is additive with separate status and no plan/drop behavio
  const app=readFileSync(new URL('../web/app.js',import.meta.url),'utf8'),html=readFileSync(new URL('../web/index.html',import.meta.url),'utf8');
  assert.ok(html.indexOf('id="drivenLastMiss"')<html.indexOf('id="drivenRecovery"'));assert.equal((app.match(/renderDrivenLastMiss\(\$\('drivenLastMiss'\)/g)||[]).length,2);
  const fn=app.slice(app.indexOf('function replayDrivenLastMiss('),app.indexOf('function replayDrivenRecovery('));assert.match(fn,/drivenLastMissReplayStatus/);assert.match(fn,/replayDrivenComparison/);assert.doesNotMatch(fn,/\.plan\(|\.drop\(|fetch\(/);
+});
+
+
+test('three search passes preserve every attempt and control without implying unique geometries',()=>{
+ const d=data(),initial=d.results.filter(r=>r.stage==='search');
+ for(const pass of ['clearance','followup'])for(const source of initial){
+  const item=structuredClone(source);item.id=`${pass}-${source.id}`;
+  if(item.replay_url)item.replay_url=`/api/driven-last-miss-replays/${item.id}`;
+  d.results.push(item);
+ }
+ for(const item of d.results.filter(r=>r.kind==='confirmation'))item.parent_id='followup-search-10-a';
+ assert.equal(drivenLastMissReady(d),true);
+ const root=panel(),loaded=[];renderDrivenLastMiss(root,d,r=>loaded.push(r));
+ assert.match(root.slots.summary.textContent,/9 candidate attempts.*3 captured.*1 setting passed.*1\/1/);
+ assert.doesNotMatch(root.slots.summary.textContent,/9 new settings|distinct/);
+ assert.match(root.slots['controls-summary'].textContent,/Initial checks: 27 \/ 27; fresh checks: 9 \/ 9/);
+ assert.equal(walk(root.slots.attempts).find(n=>n.tagName==='tbody').children.length,d.results.length);
+ assert.ok(walk(root.slots.targets).some(n=>n.textContent==='Candidates: captures / requested'));
+ const buttons=walk(root.slots.repeats).filter(n=>n.tagName==='button');buttons.forEach(b=>b.onclick());
+ assert.deepEqual(loaded.map(r=>r.id),['control-10-r1','confirm-10-r1']);
+ const duplicate=structuredClone(d);duplicate.results.push(structuredClone(d.results[0]));assert.equal(drivenLastMissReady(duplicate),false);
 });

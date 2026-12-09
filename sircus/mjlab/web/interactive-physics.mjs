@@ -2887,8 +2887,8 @@ function createDrivenRecoveryPanel(config){
     const passed=groups.filter(group=>group.rows.length===3&&group.rows.every(r=>r.capture));
     const recovered=new Set(passed.map(group=>group.rows[0].case));
     find('status').textContent=`${raw.phase==='search'?'Search audited · fresh confirmation pending':'Search and fresh confirmation audited'} · 64 substeps · no model training`;
-    find('summary').textContent=`${search.length} new settings were requested at ${config.targetDescription}. ${count(search,r=>r.capture)} captured during search; ${count(search,r=>!r.admitted)} were declined at setup and ${count(search,r=>r.admitted&&!r.released)} were not released. ${passed.length} ${passed.length===1?'setting passed':'settings passed'} all three fresh repeats, covering ${recovered.size}/${TARGETS.length} target positions. Search successes and fresh confirmation are shown separately.`;
-    table('targets',['Case · bucket X, Y (mm)','Original · initial','New settings: captures / requested','Corrected settings · fresh repeats','Original · fresh controls'],TARGETS.map(id=>{
+    find('summary').textContent=`${search.length} ${config.searchCountNoun} were requested at ${config.targetDescription}. ${count(search,r=>r.capture)} captured during search; ${count(search,r=>!r.admitted)} were declined at setup and ${count(search,r=>r.admitted&&!r.released)} were not released. ${passed.length} ${passed.length===1?'setting passed':'settings passed'} all three fresh repeats, covering ${recovered.size}/${TARGETS.length} target positions. Search successes and fresh confirmation are shown separately.`;
+    table('targets',['Case · bucket X, Y (mm)','Original · initial',config.searchColumn,'Corrected settings · fresh repeats','Original · fresh controls'],TARGETS.map(id=>{
       const target=rows.find(r=>r.case===id),at=rows.filter(r=>r.case===id);
       return [`${id} · ${target.bucket_xy_m.map(v=>(v*1000).toFixed(1)).join(', ')}`,fraction(at.filter(r=>r.kind==='original'&&r.stage==='search')),fraction(at.filter(r=>r.kind==='search')),fraction(at.filter(r=>r.kind==='confirmation')),fraction(at.filter(r=>r.kind==='original'&&r.stage==='confirmation'))];
     }));
@@ -2933,13 +2933,13 @@ function createDrivenRecoveryPanel(config){
 }
 const priorDrivenRecovery=createDrivenRecoveryPanel({
   version:'sircus-driven-recovery-display-v1',targets:['04','06'],controls:['01','02','03','05','07','08','09'],knownMissCases:['10'],
-  attribute:'data-driven-recovery',replayPrefix:'/api/driven-recovery-replays/',targetDescription:'the two known misses',controlWord:'seven',recoveryDescription:'recovery of cases 04 and 06',
+  attribute:'data-driven-recovery',replayPrefix:'/api/driven-recovery-replays/',targetDescription:'the two known misses',searchCountNoun:'new settings',searchColumn:'New settings: captures / requested',controlWord:'seven',recoveryDescription:'recovery of cases 04 and 06',
   scope:'This is targeted development search at two already inspected positions, followed by fresh repeats of selected settings and unchanged original controls. The seven previous successes are preserved and checked separately. All requested settings remain visible, including setup declines, withheld releases and invalid physics. Full-motion replay uses measured actuator/link, board and ball samples; the pre-release carry is idealized, not a simulated grasp. Historical 9/10 held versus 7/10 driven results are unchanged. No policy training, automatic promotion, camera perception or hardware validation.'
 });
 export const drivenRecoveryReady=priorDrivenRecovery.ready,renderDrivenRecovery=priorDrivenRecovery.render;
 const lastDrivenMiss=createDrivenRecoveryPanel({
   version:'sircus-driven-last-miss-display-v1',targets:['10'],controls:['01','02','03','04','05','06','07','08','09'],knownMissCases:[],requireMetadata:true,
-  attribute:'data-driven-last-miss',replayPrefix:'/api/driven-last-miss-replays/',targetDescription:'the last unresolved position',controlWord:'nine',recoveryDescription:'recovery of case 10',
+  attribute:'data-driven-last-miss',replayPrefix:'/api/driven-last-miss-replays/',targetDescription:'the last unresolved position',searchCountNoun:'candidate attempts',searchColumn:'Candidates: captures / requested',controlWord:'nine',recoveryDescription:'recovery of case 10',
   scope:'This is targeted development search at case 10, a known missed position, followed by fresh repeats of a selected setting and unchanged original controls. The nine preserved successes use the seven original settings and the separately confirmed corrections at cases 04 and 06. All requested settings remain visible, including setup declines, withheld releases and invalid physics. Full-motion replay uses measured actuator/link, board and ball samples; the pre-release carry is idealized, not a simulated grasp. Earlier recovery and ten-position comparisons are unchanged. No policy training, automatic promotion, camera perception or hardware validation.'
 });
 export const drivenLastMissReady=lastDrivenMiss.ready,renderDrivenLastMiss=lastDrivenMiss.render;

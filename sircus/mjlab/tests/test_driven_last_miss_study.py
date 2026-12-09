@@ -130,6 +130,32 @@ class LastMissConfirmationTests(unittest.TestCase):
             proposals.append(dict(row,id=identifier,case=case,row=dict(route_quality=quality,closest_opening_distance_m=distance)))
         self.assertEqual(study.select_winners(proposals)["10"]["id"],"c")
 
+    def test_ordered_history_rejects_nonadjacent_reused_ids_and_old_confirmation(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory); studies=[]
+            for index in range(3):
+                folder=root/str(index); _,_,contract=fixture()
+                for row in contract["shots"]:row["id"]=f"pass{index}-"+row["id"]
+                if studies:
+                    previous=studies[-1][0]
+                    contract["prior_search"]=dict(directory=str(previous),
+                        contract_sha256=sha(previous/"contract.json"),report_sha256=sha(previous/"report.json"),audit_sha256=sha(previous/"audit.json"))
+                report=dict(version=study.VERSION,records=records(contract))
+                for name,value in (("contract.json",contract),("report.json",report),("audit.json",{})):write(folder/name,value)
+                studies.append((folder,contract,report))
+            self.assertTrue(study.verify_search_chain(studies))
+            with patch.object(study,"audited_report",return_value=(studies[-1][1],studies[-1][2],{})):
+                confirmed=study.freeze_confirmation(studies[-1][0],root/"confirmation")
+            self.assertTrue(study.verify_search_chain(studies,(root/"confirmation",confirmed,{})))
+            changed=copy.deepcopy(confirmed)
+            changed["confirmation_from"]["report_sha256"]=sha(studies[0][0]/"report.json")
+            with self.assertRaisesRegex(ValueError,"different audited case10"):
+                study.verify_search_chain(studies,(root/"confirmation",changed,{}))
+            changed=copy.deepcopy(studies)
+            changed[-1][1]["shots"][0]["id"]=changed[0][1]["shots"][0]["id"]
+            with self.assertRaisesRegex(ValueError,"globally distinct"):
+                study.verify_search_chain(changed)
+
 
 class LastMissEvidenceTests(unittest.TestCase):
     def test_resigned_menu_cannot_add_unplanned_settings_or_lose_declines(self):
@@ -192,9 +218,10 @@ class LastMissEvidenceTests(unittest.TestCase):
 class LastMissPublicationTests(unittest.TestCase):
     def test_followup_keeps_earlier_rows_replays_and_binds_prior_search(self):
         with tempfile.TemporaryDirectory() as directory:
-            root=Path(directory); earlier=root/"initial"; current=root/"clearance"
+            root=Path(directory); earlier=root/"initial"; current=root/"clearance"; latest=root/"third"
             data={}
-            for folder,prefix in ((earlier,"initial-"),(current,"clearance-")):
+            previous=None
+            for folder,prefix in ((earlier,"initial-"),(current,"clearance-"),(latest,"third-")):
                 _,_,contract=fixture()
                 for item in contract["shots"]: item["id"]=prefix+item["id"]
                 contract["menu_name"]="initial" if folder==earlier else "clearance"
@@ -206,13 +233,14 @@ class LastMissPublicationTests(unittest.TestCase):
                 report=dict(version=study.VERSION,records=[dict(slot,row=row,world_index=0,batch="batches/000",
                     audit=dict(released=True,capture=False,route="not_captured",invalid_physics=False,max_retention_s=0.))])
                 receipt=dict(checks_count=10)
-                if folder==current:
-                    contract["prior_search"]=dict(directory=str(earlier),contract_sha256=sha(earlier/"contract.json"),
-                        report_sha256=sha(earlier/"report.json"),audit_sha256=sha(earlier/"audit.json"))
+                if previous is not None:
+                    contract["prior_search"]=dict(directory=str(previous),contract_sha256=sha(previous/"contract.json"),
+                        report_sha256=sha(previous/"report.json"),audit_sha256=sha(previous/"audit.json"))
                 for name,value in (("contract.json",contract),("report.json",report),("audit.json",receipt)):write(folder/name,value)
                 (folder/"batches/000").mkdir(parents=True)
                 np.savez(folder/"batches/000/driven-flight.npz",time_s=np.arange(257)/15360,position_m=np.zeros((257,1,3)))
                 data[folder]=(contract,report,receipt)
+                previous=folder
             def load(path):return data[Path(path)]
             with patch.object(study,"audited_report",side_effect=load),patch.object(shared,"audited_report",side_effect=load):
                 first=study.publish(earlier,root/"public/result.json")
@@ -226,6 +254,15 @@ class LastMissPublicationTests(unittest.TestCase):
                 self.assertEqual(combined["results"][0]["replay_sha256"],first["results"][0]["replay_sha256"])
                 index=json.loads((root/"public/last-miss-replays/manifest.json").read_text())
                 self.assertEqual(len(index["replays"]),2)
+                all_passes=study.publish(latest,root/"public/result.json",earlier_search=[earlier,current])
+                self.assertEqual([r["id"] for r in all_passes["results"]],
+                    ["initial-last-search-a","clearance-last-search-a","third-last-search-a"])
+                self.assertEqual(all_passes["checks_count"],30)
+                self.assertEqual(len(all_passes["provenance"]["studies"]),3)
+                self.assertEqual(saved.read_bytes(),previous)
+                for missing_or_unordered in ([current],[current,earlier],[earlier]):
+                    with self.subTest(paths=missing_or_unordered),self.assertRaises(ValueError):
+                        study.publish(latest,root/"public/result.json",earlier_search=missing_or_unordered)
                 with self.assertRaisesRegex(ValueError,"Supply the bound earlier"):
                     study.publish(current,root/"public/result.json")
                 data[current][0]["prior_search"]["report_sha256"]="0"*64
