@@ -334,6 +334,55 @@ def freeze_confirmation(search, destination):
     return frozen
 
 
+def verify_confirmation_association(search, search_contract, search_report, confirmation):
+    """Bind a published repeat study to this exact audited screening result."""
+    search = Path(search)
+    if search_contract["stage"] != "search" or confirmation["stage"] != "confirmation":
+        raise ValueError("Publication requires search followed by confirmation")
+    bound = confirmation["confirmation_from"]
+    for key, name in (("contract_sha256", "contract.json"), ("report_sha256", "report.json"), ("audit_sha256", "audit.json")):
+        if bound.get(key) != sha(search / name):
+            raise ValueError("Confirmation belongs to a different audited search: " + key)
+    for key in ("scene", "physics_substeps", "motion_protocol", "parent_bindings"):
+        if confirmation[key] != search_contract[key]:
+            raise ValueError("Confirmation changed the screening context: " + key)
+    if confirmation["confirmation_rule"] != CONFIRMATION_RULE:
+        raise ValueError("Confirmation selection or repeat rule changed")
+    winners = select_winners(search_report["records"])
+    if confirmation["selected_winners"] != {case: record["id"] for case, record in winners.items()}:
+        raise ValueError("Confirmation did not use the frozen screening winner rule")
+    repeats = [slot for slot in slots(confirmation) if slot["kind"] == "confirmation"]
+    if len(repeats) != 3*len(winners):
+        raise ValueError("Every selected recipe requires exactly three fresh repeats")
+    for case, winner in winners.items():
+        group = [slot for slot in repeats if slot["case"] == case]
+        if sorted(slot["repeat"] for slot in group) != [1, 2, 3]:
+            raise ValueError("Missing or duplicate confirmation repeat index")
+        for slot in group:
+            if (slot["parent_id"] != winner["id"] or slot["manifest"] != winner["manifest"]
+                    or slot["bucket_xy_m"] != winner["bucket_xy_m"]
+                    or parameters(slot) != parameters(winner)):
+                raise ValueError("Confirmation changed the exact selected screening recipe")
+    # Repeat controls must also retain their original checked commands. Case10
+    # is the additional known miss and comes from the hash-bound ten-shot parent.
+    parent_path = Path(search_contract["parent_bindings"]["directory"]) / "contract.json"
+    if sha(parent_path) != search_contract["parent_bindings"]["contract_sha256"]:
+        raise ValueError("Original parent changed before publication")
+    known_miss = next(shot for shot in read(parent_path)["shots"] if shot["case"] == "10")
+    control_sources = {(slot["case"], slot["kind"]): slot["manifest"] for slot in slots(search_contract)
+                       if slot["kind"] in ("original", "preservation")}
+    control_sources["10", "original"] = known_miss["manifest"]
+    controls = [slot for slot in slots(confirmation) if slot["kind"] != "confirmation"]
+    if len(controls) != 14:
+        raise ValueError("Confirmation requires six target controls, seven preserved shots and one known miss")
+    for key, source in control_sources.items():
+        group = [slot for slot in controls if (slot["case"], slot["kind"]) == key]
+        expected = [1, 2, 3] if key[0] in ("04", "06") else [0]
+        if sorted(slot["repeat"] for slot in group) != expected or any(slot["manifest"] != source for slot in group):
+            raise ValueError("Confirmation changed an unchanged control")
+    return True
+
+
 def parameters(slot):
     result = copy.deepcopy(slot.get("parameters", {}))
     manifest = slot.get("manifest")
@@ -356,8 +405,15 @@ def publish(output, destination, confirmation=None):
     replay_dir = destination.parent / "recovery-replays"
     replay_dir.mkdir(parents=True, exist_ok=True)
     replay_manifest, results, combined, provenance, total_checks = {}, [], [], [], 0
+    search_contract = search_report = None
     for directory in sources:
         contract, report, receipt = audited_report(directory)
+        if search_contract is None:
+            if contract["stage"] != "search":
+                raise ValueError("The primary publication must be a search study")
+            search_contract, search_report = contract, report
+        else:
+            verify_confirmation_association(output, search_contract, search_report, contract)
         total_checks += receipt["checks_count"]
         provenance.append(dict(stage=contract["stage"], contract_sha256=sha(directory / "contract.json"),
                                report_sha256=sha(directory / "report.json"), audit_sha256=sha(directory / "audit.json")))

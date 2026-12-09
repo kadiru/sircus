@@ -143,6 +143,18 @@ class RecoveryAccountingTests(unittest.TestCase):
             self.assertEqual(sum(row["kind"]=="original" for row in normalized),7)
             self.assertEqual({row["manifest"]["request"]["id"] for row in normalized},{"unchanged-request"})
             self.assertEqual(len({row["id"] for row in normalized}),20)
+            self.assertTrue(study.verify_confirmation_association(search,frozen,report,result))
+            wrong=copy.deepcopy(result);wrong["confirmation_from"]["report_sha256"]="0"*64
+            with self.assertRaisesRegex(ValueError,"different audited search"):
+                study.verify_confirmation_association(search,frozen,report,wrong)
+            wrong=copy.deepcopy(result);wrong["selected_winners"]["04"]="different-winner"
+            with self.assertRaisesRegex(ValueError,"winner rule"):
+                study.verify_confirmation_association(search,frozen,report,wrong)
+            wrong=copy.deepcopy(result)
+            changed=next(slot for slot in wrong["shots"] if slot["kind"]=="confirmation")
+            changed["manifest"]["request"]["id"]="substituted-request"
+            with self.assertRaisesRegex(ValueError,"exact selected screening recipe"):
+                study.verify_confirmation_association(search,frozen,report,wrong)
 
 
 class RecoveryPublicationTests(unittest.TestCase):
