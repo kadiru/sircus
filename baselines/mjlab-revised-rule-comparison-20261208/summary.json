@@ -1,0 +1,1917 @@
+{
+  "version": "sircus-revised-rule-comparison-display-v1",
+  "status": "completed",
+  "phase": "completed",
+  "audit_status": "passed",
+  "positions": 50,
+  "physics_substeps": 64,
+  "attempts_per_position": 1,
+  "frozen_before_test": true,
+  "planning_budget_s": 30.0,
+  "confirmed_settings_count": 22,
+  "confirmed_sources_sha256": "d434fe0ea9d25411064a4576b365bdd22efe2a1442c0e06e5515a1e8dff53071",
+  "methods": [
+    {
+      "id": "current",
+      "attempts": 50,
+      "releases": 49,
+      "captures": 40,
+      "setup_rejections": 1,
+      "released_misses": 8,
+      "invalid_physics": 1,
+      "routes": {
+        "direct": 31,
+        "table_assisted": 9,
+        "robot_assisted": 0,
+        "mixed_assisted": 0,
+        "other_assisted": 0
+      },
+      "decision_s": {
+        "mean": 10.87506697114004,
+        "median": 5.908210938001503,
+        "p90": 30.0
+      },
+      "request_s": {
+        "mean": 11.202495544440172,
+        "median": 6.081969821500024,
+        "p90": 30.051831066997693
+      },
+      "checkpoint_sha256": "3ea83197149204bb92782f9efd9a7ee985d6c7bbbfb0823bd068642eebdd1a1e"
+    },
+    {
+      "id": "revised",
+      "attempts": 50,
+      "releases": 49,
+      "captures": 43,
+      "setup_rejections": 1,
+      "released_misses": 5,
+      "invalid_physics": 1,
+      "routes": {
+        "direct": 33,
+        "table_assisted": 10,
+        "robot_assisted": 0,
+        "mixed_assisted": 0,
+        "other_assisted": 0
+      },
+      "decision_s": {
+        "mean": 12.312990661920267,
+        "median": 7.078187690500272,
+        "p90": 30.08871748599995
+      },
+      "request_s": {
+        "mean": 12.638831637559925,
+        "median": 8.28844354299872,
+        "p90": 30.144619040998805
+      },
+      "checkpoint_sha256": "3ea83197149204bb92782f9efd9a7ee985d6c7bbbfb0823bd068642eebdd1a1e"
+    }
+  ],
+  "results": [
+    {
+      "id": "revised-rule-test-00",
+      "bucket_xy_m": [
+        0.2204752520539858,
+        -0.548816662083305
+      ],
+      "timing": {
+        "selection_s": 0.03207081499931519,
+        "current_decision_s": 2.564063759000419,
+        "expanded_decision_s": 3.7335767220029084,
+        "current_request_s": 2.565336504001607,
+        "expanded_request_s": 3.736024627000006,
+        "revised_decision_s": 3.7656475370022235,
+        "revised_request_s": 3.7723694349988364,
+        "pair_wall_s": 3.7723694349988364,
+        "pair_planning_wall_s": 3.740298619999521,
+        "revised_composite_request_s": 3.7680954419993213,
+        "lane_request_sum_s": 6.301361131001613
+      },
+      "current": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 2.564063759000419,
+        "request_s": 2.565336504001607,
+        "source_method": "current"
+      },
+      "revised": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 3.7656475370022235,
+        "request_s": 3.7723694349988364,
+        "source_method": "current",
+        "selection_reason": "preserved_baseline_tie_or_insufficient_improvement"
+      }
+    },
+    {
+      "id": "revised-rule-test-01",
+      "bucket_xy_m": [
+        0.18729314392279808,
+        -0.6052584416902197
+      ],
+      "timing": {
+        "selection_s": 0.028884338000352727,
+        "current_decision_s": 6.973364246998244,
+        "expanded_decision_s": 15.438876278996759,
+        "current_request_s": 6.9778003440005705,
+        "expanded_request_s": 15.452255587999389,
+        "revised_decision_s": 15.467760616997111,
+        "revised_request_s": 15.487364610999066,
+        "pair_wall_s": 15.487364610999066,
+        "pair_planning_wall_s": 15.458480272998713,
+        "revised_composite_request_s": 15.481139925999742,
+        "lane_request_sum_s": 22.43005593199996
+      },
+      "current": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 6.973364246998244,
+        "request_s": 6.9778003440005705,
+        "source_method": "current"
+      },
+      "revised": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 15.467760616997111,
+        "request_s": 15.487364610999066,
+        "source_method": "current",
+        "selection_reason": "preserved_baseline_tie_or_insufficient_improvement"
+      }
+    },
+    {
+      "id": "revised-rule-test-02",
+      "bucket_xy_m": [
+        0.426184943427816,
+        -0.5196140898159005
+      ],
+      "timing": {
+        "selection_s": 0.05436608200034243,
+        "current_decision_s": 6.784783630002494,
+        "expanded_decision_s": 6.519324834000145,
+        "current_request_s": 6.788494274002005,
+        "expanded_request_s": 6.524804393000522,
+        "revised_decision_s": 6.839149712002836,
+        "revised_request_s": 6.846590877998096,
+        "pair_wall_s": 6.846590877998096,
+        "pair_planning_wall_s": 6.792224795997754,
+        "revised_composite_request_s": 6.8428603560023475,
+        "lane_request_sum_s": 13.313298667002528
+      },
+      "current": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 6.784783630002494,
+        "request_s": 6.788494274002005,
+        "source_method": "current"
+      },
+      "revised": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 6.839149712002836,
+        "request_s": 6.846590877998096,
+        "source_method": "current",
+        "selection_reason": "preserved_baseline_unknown_prediction"
+      }
+    },
+    {
+      "id": "revised-rule-test-03",
+      "bucket_xy_m": [
+        0.32079722736242294,
+        -0.5926117497941301
+      ],
+      "timing": {
+        "selection_s": 0.028083722998417215,
+        "current_decision_s": 4.930779779002478,
+        "expanded_decision_s": 9.713123277000705,
+        "current_request_s": 4.93421201000092,
+        "expanded_request_s": 9.7227762170005,
+        "revised_decision_s": 9.741206999999122,
+        "revised_request_s": 9.756735153998306,
+        "pair_wall_s": 9.756735153998306,
+        "pair_planning_wall_s": 9.72865143099989,
+        "revised_composite_request_s": 9.750859939998918,
+        "lane_request_sum_s": 14.65698822700142
+      },
+      "current": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 4.930779779002478,
+        "request_s": 4.93421201000092,
+        "source_method": "current"
+      },
+      "revised": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 9.741206999999122,
+        "request_s": 9.756735153998306,
+        "source_method": "current",
+        "selection_reason": "preserved_baseline_tie_or_insufficient_improvement"
+      }
+    },
+    {
+      "id": "revised-rule-test-04",
+      "bucket_xy_m": [
+        0.6111177221460897,
+        -0.5339945299514124
+      ],
+      "timing": {
+        "selection_s": 0.029874162002670346,
+        "current_decision_s": 3.228878388003068,
+        "expanded_decision_s": 3.8923035180014267,
+        "current_request_s": 3.230746081997495,
+        "expanded_request_s": 3.8959541600015655,
+        "revised_decision_s": 3.922177680004097,
+        "revised_request_s": 3.930539584001963,
+        "pair_wall_s": 3.930539584001963,
+        "pair_planning_wall_s": 3.9006654219992924,
+        "revised_composite_request_s": 3.925828322004236,
+        "lane_request_sum_s": 7.12670024199906
+      },
+      "current": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 3.228878388003068,
+        "request_s": 3.230746081997495,
+        "source_method": "current"
+      },
+      "revised": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 3.922177680004097,
+        "request_s": 3.930539584001963,
+        "source_method": "current",
+        "selection_reason": "preserved_baseline_tie_or_insufficient_improvement"
+      }
+    },
+    {
+      "id": "revised-rule-test-05",
+      "bucket_xy_m": [
+        0.5008840678522166,
+        -0.6221791099716963
+      ],
+      "timing": {
+        "selection_s": 0.024354703000426525,
+        "current_decision_s": 3.2390570799980196,
+        "expanded_decision_s": 8.445510307999939,
+        "current_request_s": 3.241076174999762,
+        "expanded_request_s": 8.452810488000978,
+        "revised_decision_s": 8.469865011000365,
+        "revised_request_s": 8.482469803999265,
+        "pair_wall_s": 8.482469803999265,
+        "pair_planning_wall_s": 8.458115100998839,
+        "revised_composite_request_s": 8.477165191001404,
+        "lane_request_sum_s": 11.69388666300074
+      },
+      "current": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 3.2390570799980196,
+        "request_s": 3.241076174999762,
+        "source_method": "current"
+      },
+      "revised": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 8.469865011000365,
+        "request_s": 8.482469803999265,
+        "source_method": "current",
+        "selection_reason": "preserved_baseline_tie_or_insufficient_improvement"
+      }
+    },
+    {
+      "id": "revised-rule-test-06",
+      "bucket_xy_m": [
+        0.754848292889142,
+        -0.49941740064091233
+      ],
+      "timing": {
+        "selection_s": 0.04994952799825114,
+        "current_decision_s": 5.776171520999924,
+        "expanded_decision_s": 4.407707193000533,
+        "current_request_s": 5.780333757000335,
+        "expanded_request_s": 4.413957484001003,
+        "revised_decision_s": 5.826121048998175,
+        "revised_request_s": 5.834360528999241,
+        "pair_wall_s": 5.834360528999241,
+        "pair_planning_wall_s": 5.78441100100099,
+        "revised_composite_request_s": 5.830283284998586,
+        "lane_request_sum_s": 10.194291241001338
+      },
+      "current": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 5.776171520999924,
+        "request_s": 5.780333757000335,
+        "source_method": "current"
+      },
+      "revised": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 5.826121048998175,
+        "request_s": 5.834360528999241,
+        "source_method": "current",
+        "selection_reason": "preserved_baseline_unknown_prediction"
+      }
+    },
+    {
+      "id": "revised-rule-test-07",
+      "bucket_xy_m": [
+        0.7307926984413134,
+        -0.5934724064707265
+      ],
+      "timing": {
+        "selection_s": 0.08061030300086713,
+        "current_decision_s": 6.422471899000811,
+        "expanded_decision_s": 10.205624205002096,
+        "current_request_s": 7.682398729000852,
+        "expanded_request_s": 11.621566055997391,
+        "revised_decision_s": 10.286234508002963,
+        "revised_request_s": 11.708156997003243,
+        "pair_wall_s": 11.708156997003243,
+        "pair_planning_wall_s": 11.627546694002376,
+        "revised_composite_request_s": 11.702176358998258,
+        "lane_request_sum_s": 19.303964784998243
+      },
+      "current": {
+        "outcome": "capture",
+        "route": "table_assisted",
+        "decision_s": 6.422471899000811,
+        "request_s": 7.682398729000852,
+        "source_method": "current"
+      },
+      "revised": {
+        "outcome": "capture",
+        "route": "table_assisted",
+        "decision_s": 10.286234508002963,
+        "request_s": 11.708156997003243,
+        "source_method": "current",
+        "selection_reason": "preserved_baseline_tie_or_insufficient_improvement"
+      }
+    },
+    {
+      "id": "revised-rule-test-08",
+      "bucket_xy_m": [
+        0.9080602033261581,
+        -0.5619876717242325
+      ],
+      "timing": {
+        "selection_s": 0.08351779100121348,
+        "current_decision_s": 4.613808258000063,
+        "expanded_decision_s": 8.377215177002654,
+        "current_request_s": 4.61708742799965,
+        "expanded_request_s": 8.387879272999271,
+        "revised_decision_s": 8.460732968003867,
+        "revised_request_s": 8.477607213000738,
+        "pair_wall_s": 8.477607213000738,
+        "pair_planning_wall_s": 8.394089421999524,
+        "revised_composite_request_s": 8.471397064000485,
+        "lane_request_sum_s": 13.00496670099892
+      },
+      "current": {
+        "outcome": "capture",
+        "route": "table_assisted",
+        "decision_s": 4.613808258000063,
+        "request_s": 4.61708742799965,
+        "source_method": "current"
+      },
+      "revised": {
+        "outcome": "capture",
+        "route": "table_assisted",
+        "decision_s": 8.460732968003867,
+        "request_s": 8.477607213000738,
+        "source_method": "current",
+        "selection_reason": "preserved_baseline_tie_or_insufficient_improvement"
+      }
+    },
+    {
+      "id": "revised-rule-test-09",
+      "bucket_xy_m": [
+        1.0010430354918494,
+        -0.6423232039711219
+      ],
+      "timing": {
+        "selection_s": 0.07088353700237349,
+        "current_decision_s": 30.0,
+        "expanded_decision_s": 30.0,
+        "current_request_s": 30.031002015999547,
+        "expanded_request_s": 30.039607746999536,
+        "revised_decision_s": 30.070883537002373,
+        "revised_request_s": 30.115876191001007,
+        "pair_wall_s": 30.115876191001007,
+        "pair_planning_wall_s": 30.044992653998634,
+        "revised_composite_request_s": 30.11049128400191,
+        "lane_request_sum_s": 60.070609762999084
+      },
+      "current": {
+        "outcome": "capture",
+        "route": "table_assisted",
+        "decision_s": 30.0,
+        "request_s": 30.031002015999547,
+        "source_method": "current"
+      },
+      "revised": {
+        "outcome": "capture",
+        "route": "table_assisted",
+        "decision_s": 30.070883537002373,
+        "request_s": 30.115876191001007,
+        "source_method": "current",
+        "selection_reason": "preserved_baseline_unknown_prediction"
+      }
+    },
+    {
+      "id": "revised-rule-test-10",
+      "bucket_xy_m": [
+        1.170604552068884,
+        -0.5036235060230033
+      ],
+      "timing": {
+        "selection_s": 0.06888116500340402,
+        "current_decision_s": 30.0,
+        "expanded_decision_s": 30.0,
+        "current_request_s": 31.282382667999627,
+        "expanded_request_s": 31.2714527729986,
+        "revised_decision_s": 30.068881165003404,
+        "revised_request_s": 31.356474465002975,
+        "pair_wall_s": 31.356474465002975,
+        "pair_planning_wall_s": 31.28759329999957,
+        "revised_composite_request_s": 31.35126383300303,
+        "lane_request_sum_s": 62.55383544099823
+      },
+      "current": {
+        "outcome": "capture",
+        "route": "table_assisted",
+        "decision_s": 30.0,
+        "request_s": 31.282382667999627,
+        "source_method": "current"
+      },
+      "revised": {
+        "outcome": "capture",
+        "route": "table_assisted",
+        "decision_s": 30.068881165003404,
+        "request_s": 31.356474465002975,
+        "source_method": "current",
+        "selection_reason": "preserved_baseline_unknown_prediction"
+      }
+    },
+    {
+      "id": "revised-rule-test-11",
+      "bucket_xy_m": [
+        1.1968625584255186,
+        -0.43353445936969565
+      ],
+      "timing": {
+        "selection_s": 0.07567411199852359,
+        "current_decision_s": 2.5716827870019188,
+        "expanded_decision_s": 3.136147285000334,
+        "current_request_s": 3.8299780679990363,
+        "expanded_request_s": 4.4008425300016825,
+        "revised_decision_s": 3.2118213969988574,
+        "revised_request_s": 4.481024402997718,
+        "pair_wall_s": 4.481024402997718,
+        "pair_planning_wall_s": 4.405350290999195,
+        "revised_composite_request_s": 4.476516642000206,
+        "lane_request_sum_s": 8.230820598000719
+      },
+      "current": {
+        "outcome": "capture",
+        "route": "table_assisted",
+        "decision_s": 2.5716827870019188,
+        "request_s": 3.8299780679990363,
+        "source_method": "current"
+      },
+      "revised": {
+        "outcome": "capture",
+        "route": "table_assisted",
+        "decision_s": 3.2118213969988574,
+        "request_s": 4.481024402997718,
+        "source_method": "current",
+        "selection_reason": "preserved_baseline_tie_or_insufficient_improvement"
+      }
+    },
+    {
+      "id": "revised-rule-test-12",
+      "bucket_xy_m": [
+        0.17171585073901283,
+        -0.3153485554930982
+      ],
+      "timing": {
+        "selection_s": 0.028468519001762616,
+        "current_decision_s": 6.76550246899933,
+        "expanded_decision_s": 20.620895011001267,
+        "current_request_s": 6.769423114998062,
+        "expanded_request_s": 20.639365224000358,
+        "revised_decision_s": 20.64936353000303,
+        "revised_request_s": 20.674466066000605,
+        "pair_wall_s": 20.674466066000605,
+        "pair_planning_wall_s": 20.645997546998842,
+        "revised_composite_request_s": 20.66783374300212,
+        "lane_request_sum_s": 27.40878833899842
+      },
+      "current": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 6.76550246899933,
+        "request_s": 6.769423114998062,
+        "source_method": "current"
+      },
+      "revised": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 20.64936353000303,
+        "request_s": 20.674466066000605,
+        "source_method": "current",
+        "selection_reason": "preserved_baseline_tie_or_insufficient_improvement"
+      }
+    },
+    {
+      "id": "revised-rule-test-13",
+      "bucket_xy_m": [
+        0.1372634596798774,
+        -0.30274728456338645
+      ],
+      "timing": {
+        "selection_s": 0.030000303999258904,
+        "current_decision_s": 2.846155341998383,
+        "expanded_decision_s": 2.7924056940028095,
+        "current_request_s": 2.847330269996746,
+        "expanded_request_s": 2.793940958999883,
+        "revised_decision_s": 2.876155645997642,
+        "revised_request_s": 2.880242907001957,
+        "pair_wall_s": 2.880242907001957,
+        "pair_planning_wall_s": 2.850242603002698,
+        "revised_composite_request_s": 2.877330573996005,
+        "lane_request_sum_s": 5.641271228996629
+      },
+      "current": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 2.846155341998383,
+        "request_s": 2.847330269996746,
+        "source_method": "current"
+      },
+      "revised": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 2.876155645997642,
+        "request_s": 2.880242907001957,
+        "source_method": "current",
+        "selection_reason": "preserved_baseline_tie_or_insufficient_improvement"
+      }
+    },
+    {
+      "id": "revised-rule-test-14",
+      "bucket_xy_m": [
+        0.406844284845596,
+        -0.33242610011947726
+      ],
+      "timing": {
+        "selection_s": 0.03282600699822069,
+        "current_decision_s": 6.0402503550030815,
+        "expanded_decision_s": 3.2692790510009218,
+        "current_request_s": 6.043013498998334,
+        "expanded_request_s": 3.270826454001508,
+        "revised_decision_s": 6.073076362001302,
+        "revised_request_s": 6.079439832999924,
+        "pair_wall_s": 6.079439832999924,
+        "pair_planning_wall_s": 6.046613826001703,
+        "revised_composite_request_s": 6.075839505996555,
+        "lane_request_sum_s": 9.313839952999842
+      },
+      "current": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 6.0402503550030815,
+        "request_s": 6.043013498998334,
+        "source_method": "current"
+      },
+      "revised": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 6.073076362001302,
+        "request_s": 6.079439832999924,
+        "source_method": "current",
+        "selection_reason": "preserved_baseline_tie_or_insufficient_improvement"
+      }
+    },
+    {
+      "id": "revised-rule-test-15",
+      "bucket_xy_m": [
+        0.45572210464075,
+        -0.33291181401407743
+      ],
+      "timing": {
+        "selection_s": 0.032193674000154715,
+        "current_decision_s": 3.93612701299935,
+        "expanded_decision_s": 3.95291361999989,
+        "current_request_s": 3.938662340002338,
+        "expanded_request_s": 3.9552293889973953,
+        "revised_decision_s": 3.985107294000045,
+        "revised_request_s": 3.9916190469994035,
+        "pair_wall_s": 3.9916190469994035,
+        "pair_planning_wall_s": 3.959425372999249,
+        "revised_composite_request_s": 3.98742306299755,
+        "lane_request_sum_s": 7.8938917289997335
+      },
+      "current": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 3.93612701299935,
+        "request_s": 3.938662340002338,
+        "source_method": "current"
+      },
+      "revised": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 3.985107294000045,
+        "request_s": 3.9916190469994035,
+        "source_method": "current",
+        "selection_reason": "preserved_baseline_tie_or_insufficient_improvement"
+      }
+    },
+    {
+      "id": "revised-rule-test-16",
+      "bucket_xy_m": [
+        0.5810241209359426,
+        -0.2918072659959593
+      ],
+      "timing": {
+        "selection_s": 0.042593952999595786,
+        "current_decision_s": 2.357712074997835,
+        "expanded_decision_s": 3.005290799999784,
+        "current_request_s": 2.3592477919992234,
+        "expanded_request_s": 3.0069872149979346,
+        "revised_decision_s": 3.04788475299938,
+        "revised_request_s": 3.0538811040023575,
+        "pair_wall_s": 3.0538811040023575,
+        "pair_planning_wall_s": 3.0112871510027617,
+        "revised_composite_request_s": 3.0495811679975304,
+        "lane_request_sum_s": 5.366235006997158
+      },
+      "current": {
+        "outcome": "invalid physics",
+        "route": null,
+        "decision_s": 2.357712074997835,
+        "request_s": 2.3592477919992234,
+        "source_method": "current"
+      },
+      "revised": {
+        "outcome": "invalid physics",
+        "route": null,
+        "decision_s": 3.04788475299938,
+        "request_s": 3.0538811040023575,
+        "source_method": "current",
+        "selection_reason": "preserved_baseline_unknown_prediction"
+      }
+    },
+    {
+      "id": "revised-rule-test-17",
+      "bucket_xy_m": [
+        0.6444316497490005,
+        -0.2895860872404492
+      ],
+      "timing": {
+        "selection_s": 0.0412899879993347,
+        "current_decision_s": 2.424127148002299,
+        "expanded_decision_s": 2.6122803530015517,
+        "current_request_s": 3.686071902000549,
+        "expanded_request_s": 3.8895906819998345,
+        "revised_decision_s": 2.6535703410008864,
+        "revised_request_s": 3.9350760400011495,
+        "pair_wall_s": 3.9350760400011495,
+        "pair_planning_wall_s": 3.893786052001815,
+        "revised_composite_request_s": 3.930880669999169,
+        "lane_request_sum_s": 7.5756625840003835
+      },
+      "current": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 2.424127148002299,
+        "request_s": 3.686071902000549,
+        "source_method": "current"
+      },
+      "revised": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 2.6535703410008864,
+        "request_s": 3.9350760400011495,
+        "source_method": "current",
+        "selection_reason": "preserved_baseline_unknown_prediction"
+      }
+    },
+    {
+      "id": "revised-rule-test-18",
+      "bucket_xy_m": [
+        0.7648595253273348,
+        -0.25935207728218496
+      ],
+      "timing": {
+        "selection_s": 0.05616175999966799,
+        "current_decision_s": 3.2207093559991335,
+        "expanded_decision_s": 2.485441205997631,
+        "current_request_s": 3.2231519520028087,
+        "expanded_request_s": 2.487047935999726,
+        "revised_decision_s": 3.2768711159988015,
+        "revised_request_s": 3.282533448000322,
+        "pair_wall_s": 3.282533448000322,
+        "pair_planning_wall_s": 3.226371688000654,
+        "revised_composite_request_s": 3.2793137120024767,
+        "lane_request_sum_s": 5.710199888002535
+      },
+      "current": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 3.2207093559991335,
+        "request_s": 3.2231519520028087,
+        "source_method": "current"
+      },
+      "revised": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 3.2768711159988015,
+        "request_s": 3.282533448000322,
+        "source_method": "current",
+        "selection_reason": "preserved_baseline_unknown_prediction"
+      }
+    },
+    {
+      "id": "revised-rule-test-19",
+      "bucket_xy_m": [
+        0.7813577269717437,
+        -0.23863900911308386
+      ],
+      "timing": {
+        "selection_s": 0.05468009999822243,
+        "current_decision_s": 2.193081301997154,
+        "expanded_decision_s": 2.467278478998196,
+        "current_request_s": 2.194734379001602,
+        "expanded_request_s": 2.468783008000173,
+        "revised_decision_s": 2.5219585789964185,
+        "revised_request_s": 2.5278112339983636,
+        "pair_wall_s": 2.5278112339983636,
+        "pair_planning_wall_s": 2.473131134000141,
+        "revised_composite_request_s": 2.5234631079983956,
+        "lane_request_sum_s": 4.663517387001775
+      },
+      "current": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 2.193081301997154,
+        "request_s": 2.194734379001602,
+        "source_method": "current"
+      },
+      "revised": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 2.5219585789964185,
+        "request_s": 2.5278112339983636,
+        "source_method": "current",
+        "selection_reason": "preserved_baseline_unknown_prediction"
+      }
+    },
+    {
+      "id": "revised-rule-test-20",
+      "bucket_xy_m": [
+        0.9431659158458108,
+        -0.26399491960397653
+      ],
+      "timing": {
+        "selection_s": 0.03436001999943983,
+        "current_decision_s": 4.3684773669992865,
+        "expanded_decision_s": 4.9356721859985555,
+        "current_request_s": 4.372373722999328,
+        "expanded_request_s": 4.941884159001347,
+        "revised_decision_s": 4.970032205997995,
+        "revised_request_s": 4.981599406997702,
+        "pair_wall_s": 4.981599406997702,
+        "pair_planning_wall_s": 4.9472393869982625,
+        "revised_composite_request_s": 4.976244179000787,
+        "lane_request_sum_s": 9.314257882000675
+      },
+      "current": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 4.3684773669992865,
+        "request_s": 4.372373722999328,
+        "source_method": "current"
+      },
+      "revised": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 4.970032205997995,
+        "request_s": 4.981599406997702,
+        "source_method": "current",
+        "selection_reason": "preserved_baseline_tie_or_insufficient_improvement"
+      }
+    },
+    {
+      "id": "revised-rule-test-21",
+      "bucket_xy_m": [
+        0.997877266795264,
+        -0.22491224543087876
+      ],
+      "timing": {
+        "selection_s": 0.07270401999994647,
+        "current_decision_s": 30.0,
+        "expanded_decision_s": 30.0,
+        "current_request_s": 30.03958853700169,
+        "expanded_request_s": 30.045311304998904,
+        "revised_decision_s": 30.072704019999946,
+        "revised_request_s": 30.12464201900002,
+        "pair_wall_s": 30.12464201900002,
+        "pair_planning_wall_s": 30.051937999000074,
+        "revised_composite_request_s": 30.11801532499885,
+        "lane_request_sum_s": 60.084899842000596
+      },
+      "current": {
+        "outcome": "capture",
+        "route": "table_assisted",
+        "decision_s": 30.0,
+        "request_s": 30.03958853700169,
+        "source_method": "current"
+      },
+      "revised": {
+        "outcome": "capture",
+        "route": "table_assisted",
+        "decision_s": 30.072704019999946,
+        "request_s": 30.12464201900002,
+        "source_method": "current",
+        "selection_reason": "preserved_baseline_unknown_prediction"
+      }
+    },
+    {
+      "id": "revised-rule-test-22",
+      "bucket_xy_m": [
+        1.141577211221441,
+        -0.3364826615336681
+      ],
+      "timing": {
+        "selection_s": 0.08097348999945098,
+        "current_decision_s": 2.7869089750020066,
+        "expanded_decision_s": 3.4672073389992875,
+        "current_request_s": 3.922499940999842,
+        "expanded_request_s": 3.4729521129993373,
+        "revised_decision_s": 3.5481808289987384,
+        "revised_request_s": 4.006580180997844,
+        "pair_wall_s": 4.006580180997844,
+        "pair_planning_wall_s": 3.925606690998393,
+        "revised_composite_request_s": 4.003473430999293,
+        "lane_request_sum_s": 7.395452053999179
+      },
+      "current": {
+        "outcome": "capture",
+        "route": "table_assisted",
+        "decision_s": 2.7869089750020066,
+        "request_s": 3.922499940999842,
+        "source_method": "current"
+      },
+      "revised": {
+        "outcome": "capture",
+        "route": "table_assisted",
+        "decision_s": 3.5481808289987384,
+        "request_s": 4.006580180997844,
+        "source_method": "current",
+        "selection_reason": "preserved_baseline_tie_or_insufficient_improvement"
+      }
+    },
+    {
+      "id": "revised-rule-test-23",
+      "bucket_xy_m": [
+        1.2138595912803154,
+        -0.35987028951934585
+      ],
+      "timing": {
+        "selection_s": 0.07460710500163259,
+        "current_decision_s": 2.473204344001715,
+        "expanded_decision_s": 2.8746368259999144,
+        "current_request_s": 2.4745159820013214,
+        "expanded_request_s": 2.8777819920032925,
+        "revised_decision_s": 2.949243931001547,
+        "revised_request_s": 2.9589241220019176,
+        "pair_wall_s": 2.9589241220019176,
+        "pair_planning_wall_s": 2.884317017000285,
+        "revised_composite_request_s": 2.952389097004925,
+        "lane_request_sum_s": 5.352297974004614
+      },
+      "current": {
+        "outcome": "capture",
+        "route": "table_assisted",
+        "decision_s": 2.473204344001715,
+        "request_s": 2.4745159820013214,
+        "source_method": "current"
+      },
+      "revised": {
+        "outcome": "capture",
+        "route": "table_assisted",
+        "decision_s": 2.949243931001547,
+        "request_s": 2.9589241220019176,
+        "source_method": "current",
+        "selection_reason": "preserved_baseline_tie_or_insufficient_improvement"
+      }
+    },
+    {
+      "id": "revised-rule-test-24",
+      "bucket_xy_m": [
+        0.1783311463754695,
+        -0.11014860564981035
+      ],
+      "timing": {
+        "selection_s": 0.048656809001840884,
+        "current_decision_s": 7.39122685500115,
+        "expanded_decision_s": 3.359592952998355,
+        "current_request_s": 8.620939890002774,
+        "expanded_request_s": 4.5860292079996725,
+        "revised_decision_s": 7.439883664002991,
+        "revised_request_s": 8.673199405002379,
+        "pair_wall_s": 8.673199405002379,
+        "pair_planning_wall_s": 8.624542596000538,
+        "revised_composite_request_s": 8.669596699004614,
+        "lane_request_sum_s": 13.206969098002446
+      },
+      "current": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 7.39122685500115,
+        "request_s": 8.620939890002774,
+        "source_method": "current"
+      },
+      "revised": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 7.439883664002991,
+        "request_s": 8.673199405002379,
+        "source_method": "current",
+        "selection_reason": "preserved_baseline_tie_or_insufficient_improvement"
+      }
+    },
+    {
+      "id": "revised-rule-test-25",
+      "bucket_xy_m": [
+        0.15982239702152498,
+        -0.15580851364096954
+      ],
+      "timing": {
+        "selection_s": 0.046757357002206845,
+        "current_decision_s": 6.995385544003511,
+        "expanded_decision_s": 4.178351088001364,
+        "current_request_s": 6.998982092998631,
+        "expanded_request_s": 4.181705672002863,
+        "revised_decision_s": 7.042142901005718,
+        "revised_request_s": 7.049418626000261,
+        "pair_wall_s": 7.049418626000261,
+        "pair_planning_wall_s": 7.002661268998054,
+        "revised_composite_request_s": 7.045739450000838,
+        "lane_request_sum_s": 11.180687765001494
+      },
+      "current": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 6.995385544003511,
+        "request_s": 6.998982092998631,
+        "source_method": "current"
+      },
+      "revised": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 7.042142901005718,
+        "request_s": 7.049418626000261,
+        "source_method": "current",
+        "selection_reason": "preserved_baseline_tie_or_insufficient_improvement"
+      }
+    },
+    {
+      "id": "revised-rule-test-26",
+      "bucket_xy_m": [
+        0.3428029953137284,
+        -0.0728399238854854
+      ],
+      "timing": {
+        "selection_s": 0.037292990997229936,
+        "current_decision_s": 4.039855754999735,
+        "expanded_decision_s": 3.326126035000925,
+        "current_request_s": 4.0414194889999635,
+        "expanded_request_s": 3.328479543000867,
+        "revised_decision_s": 4.077148745996965,
+        "revised_request_s": 4.081563936997554,
+        "pair_wall_s": 4.081563936997554,
+        "pair_planning_wall_s": 4.044270946000324,
+        "revised_composite_request_s": 4.078712479997193,
+        "lane_request_sum_s": 7.369899032000831
+      },
+      "current": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 4.039855754999735,
+        "request_s": 4.0414194889999635,
+        "source_method": "current"
+      },
+      "revised": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 4.077148745996965,
+        "request_s": 4.081563936997554,
+        "source_method": "current",
+        "selection_reason": "preserved_baseline_unknown_prediction"
+      }
+    },
+    {
+      "id": "revised-rule-test-27",
+      "bucket_xy_m": [
+        0.4464882924467386,
+        -0.00758047886257443
+      ],
+      "timing": {
+        "selection_s": 0.0535235039969848,
+        "current_decision_s": 4.965696686998854,
+        "expanded_decision_s": 3.2623741710012837,
+        "current_request_s": 4.967936678000115,
+        "expanded_request_s": 3.2638261299980513,
+        "revised_decision_s": 5.0192201909958385,
+        "revised_request_s": 5.024638843999128,
+        "pair_wall_s": 5.024638843999128,
+        "pair_planning_wall_s": 4.971115340002143,
+        "revised_composite_request_s": 5.021460181997099,
+        "lane_request_sum_s": 8.231762807998166
+      },
+      "current": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 4.965696686998854,
+        "request_s": 4.967936678000115,
+        "source_method": "current"
+      },
+      "revised": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 5.0192201909958385,
+        "request_s": 5.024638843999128,
+        "source_method": "current",
+        "selection_reason": "preserved_baseline_unknown_prediction"
+      }
+    },
+    {
+      "id": "revised-rule-test-28",
+      "bucket_xy_m": [
+        0.5973136472264289,
+        -0.13361265431066477
+      ],
+      "timing": {
+        "selection_s": 0.055697169998893514,
+        "current_decision_s": 8.106212720998883,
+        "expanded_decision_s": 12.78165602000081,
+        "current_request_s": 9.317530050000641,
+        "expanded_request_s": 14.016509701003088,
+        "revised_decision_s": 12.837353189999703,
+        "revised_request_s": 14.076310600001307,
+        "pair_wall_s": 14.076310600001307,
+        "pair_planning_wall_s": 14.020613430002413,
+        "revised_composite_request_s": 14.072206871001981,
+        "lane_request_sum_s": 23.33403975100373
+      },
+      "current": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 8.106212720998883,
+        "request_s": 9.317530050000641,
+        "source_method": "current"
+      },
+      "revised": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 12.837353189999703,
+        "request_s": 14.076310600001307,
+        "source_method": "current",
+        "selection_reason": "preserved_baseline_unknown_prediction"
+      }
+    },
+    {
+      "id": "revised-rule-test-29",
+      "bucket_xy_m": [
+        0.533510968469309,
+        0.001695448564317803
+      ],
+      "timing": {
+        "selection_s": 3.7935002183075994e-05,
+        "current_decision_s": 30.0,
+        "expanded_decision_s": 30.0,
+        "current_request_s": 30.040520241000195,
+        "expanded_request_s": 30.040403176000837,
+        "revised_decision_s": 30.000037935002183,
+        "revised_request_s": 30.044420070000342,
+        "pair_wall_s": 30.044420070000342,
+        "pair_planning_wall_s": 30.04438213499816,
+        "revised_composite_request_s": 30.040558176002378,
+        "lane_request_sum_s": 60.08092341700103
+      },
+      "current": {
+        "outcome": "setup refused",
+        "route": null,
+        "decision_s": 30.0,
+        "request_s": 30.040520241000195,
+        "source_method": null
+      },
+      "revised": {
+        "outcome": "setup refused",
+        "route": null,
+        "decision_s": 30.000037935002183,
+        "request_s": 30.044420070000342,
+        "source_method": null,
+        "selection_reason": "neither_checked"
+      }
+    },
+    {
+      "id": "revised-rule-test-30",
+      "bucket_xy_m": [
+        0.724701810295551,
+        -0.14184102627508624
+      ],
+      "timing": {
+        "selection_s": 0.04460027200184413,
+        "current_decision_s": 8.136946631999308,
+        "expanded_decision_s": 9.472118903999217,
+        "current_request_s": 8.142948413998965,
+        "expanded_request_s": 9.483322454998415,
+        "revised_decision_s": 9.516719176001061,
+        "revised_request_s": 9.533474447998742,
+        "pair_wall_s": 9.533474447998742,
+        "pair_planning_wall_s": 9.488874175996898,
+        "revised_composite_request_s": 9.52792272700026,
+        "lane_request_sum_s": 17.62627086899738
+      },
+      "current": {
+        "outcome": "flight miss",
+        "route": null,
+        "decision_s": 8.136946631999308,
+        "request_s": 8.142948413998965,
+        "source_method": "current"
+      },
+      "revised": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 9.516719176001061,
+        "request_s": 9.533474447998742,
+        "source_method": "expanded",
+        "selection_reason": "supported_challenger_margin_exceeds_threshold_with_unknown_baseline"
+      }
+    },
+    {
+      "id": "revised-rule-test-31",
+      "bucket_xy_m": [
+        0.7025677359295143,
+        -0.08062314252327599
+      ],
+      "timing": {
+        "selection_s": 0.03702737999992678,
+        "current_decision_s": 30.0,
+        "expanded_decision_s": 18.215960451001592,
+        "current_request_s": 30.018772433002596,
+        "expanded_request_s": 18.22006288600096,
+        "revised_decision_s": 30.037027379999927,
+        "revised_request_s": 30.05960960700031,
+        "pair_wall_s": 30.05960960700031,
+        "pair_planning_wall_s": 30.022582227000385,
+        "revised_composite_request_s": 30.055799813002523,
+        "lane_request_sum_s": 48.238835319003556
+      },
+      "current": {
+        "outcome": "flight miss",
+        "route": null,
+        "decision_s": 30.0,
+        "request_s": 30.018772433002596,
+        "source_method": "current"
+      },
+      "revised": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 30.037027379999927,
+        "request_s": 30.05960960700031,
+        "source_method": "expanded",
+        "selection_reason": "supported_challenger_margin_exceeds_threshold_with_unknown_baseline"
+      }
+    },
+    {
+      "id": "revised-rule-test-32",
+      "bucket_xy_m": [
+        0.9820310275933923,
+        -0.03450296507583166
+      ],
+      "timing": {
+        "selection_s": 0.0680778290006856,
+        "current_decision_s": 30.0,
+        "expanded_decision_s": 30.0,
+        "current_request_s": 30.057491232000757,
+        "expanded_request_s": 30.050632498001505,
+        "revised_decision_s": 30.068077829000686,
+        "revised_request_s": 30.131390524999006,
+        "pair_wall_s": 30.131390524999006,
+        "pair_planning_wall_s": 30.06331269599832,
+        "revised_composite_request_s": 30.125569061001443,
+        "lane_request_sum_s": 60.10812373000226
+      },
+      "current": {
+        "outcome": "flight miss",
+        "route": null,
+        "decision_s": 30.0,
+        "request_s": 30.057491232000757,
+        "source_method": "current"
+      },
+      "revised": {
+        "outcome": "flight miss",
+        "route": null,
+        "decision_s": 30.068077829000686,
+        "request_s": 30.131390524999006,
+        "source_method": "current",
+        "selection_reason": "preserved_baseline_unknown_prediction"
+      }
+    },
+    {
+      "id": "revised-rule-test-33",
+      "bucket_xy_m": [
+        0.9882688861086547,
+        -0.0008714337019758989
+      ],
+      "timing": {
+        "selection_s": 0.09025591500176233,
+        "current_decision_s": 30.0,
+        "expanded_decision_s": 30.0,
+        "current_request_s": 30.05834134899851,
+        "expanded_request_s": 30.049502822999784,
+        "revised_decision_s": 30.090255915001762,
+        "revised_request_s": 30.15400344199952,
+        "pair_wall_s": 30.15400344199952,
+        "pair_planning_wall_s": 30.06374752699776,
+        "revised_composite_request_s": 30.148597264000273,
+        "lane_request_sum_s": 60.107844171998295
+      },
+      "current": {
+        "outcome": "flight miss",
+        "route": null,
+        "decision_s": 30.0,
+        "request_s": 30.05834134899851,
+        "source_method": "current"
+      },
+      "revised": {
+        "outcome": "flight miss",
+        "route": null,
+        "decision_s": 30.090255915001762,
+        "request_s": 30.15400344199952,
+        "source_method": "current",
+        "selection_reason": "preserved_baseline_unknown_prediction"
+      }
+    },
+    {
+      "id": "revised-rule-test-34",
+      "bucket_xy_m": [
+        1.138657931827284,
+        -0.13412419485733468
+      ],
+      "timing": {
+        "selection_s": 0.08871748599995044,
+        "current_decision_s": 30.0,
+        "expanded_decision_s": 9.307146746003127,
+        "current_request_s": 30.02726895899832,
+        "expanded_request_s": 9.311794616001862,
+        "revised_decision_s": 30.08871748599995,
+        "revised_request_s": 30.12196634299835,
+        "pair_wall_s": 30.12196634299835,
+        "pair_planning_wall_s": 30.033248856998398,
+        "revised_composite_request_s": 30.11598644499827,
+        "lane_request_sum_s": 39.33906357500018
+      },
+      "current": {
+        "outcome": "flight miss",
+        "route": null,
+        "decision_s": 30.0,
+        "request_s": 30.02726895899832,
+        "source_method": "current"
+      },
+      "revised": {
+        "outcome": "capture",
+        "route": "table_assisted",
+        "decision_s": 30.08871748599995,
+        "request_s": 30.12196634299835,
+        "source_method": "expanded",
+        "selection_reason": "supported_challenger_margin_exceeds_threshold_with_unknown_baseline"
+      }
+    },
+    {
+      "id": "revised-rule-test-35",
+      "bucket_xy_m": [
+        1.2027579150314944,
+        -0.15909543268921203
+      ],
+      "timing": {
+        "selection_s": 0.0900349309995363,
+        "current_decision_s": 30.0,
+        "expanded_decision_s": 30.0,
+        "current_request_s": 30.051831066997693,
+        "expanded_request_s": 30.05160077400069,
+        "revised_decision_s": 30.090034930999536,
+        "revised_request_s": 30.155449624999164,
+        "pair_wall_s": 30.155449624999164,
+        "pair_planning_wall_s": 30.065414693999628,
+        "revised_composite_request_s": 30.14186599799723,
+        "lane_request_sum_s": 60.10343184099838
+      },
+      "current": {
+        "outcome": "flight miss",
+        "route": null,
+        "decision_s": 30.0,
+        "request_s": 30.051831066997693,
+        "source_method": "current"
+      },
+      "revised": {
+        "outcome": "flight miss",
+        "route": null,
+        "decision_s": 30.090034930999536,
+        "request_s": 30.155449624999164,
+        "source_method": "current",
+        "selection_reason": "preserved_baseline_unknown_prediction"
+      }
+    },
+    {
+      "id": "revised-rule-test-36",
+      "bucket_xy_m": [
+        0.22568442549980824,
+        0.13181832498652785
+      ],
+      "timing": {
+        "selection_s": 0.046507455001119524,
+        "current_decision_s": 2.967451804997836,
+        "expanded_decision_s": 3.2143692350000492,
+        "current_request_s": 2.968753517998266,
+        "expanded_request_s": 3.218705872997816,
+        "revised_decision_s": 3.2608766900011688,
+        "revised_request_s": 3.2696326510013023,
+        "pair_wall_s": 3.2696326510013023,
+        "pair_planning_wall_s": 3.2231251960001828,
+        "revised_composite_request_s": 3.2652133279989357,
+        "lane_request_sum_s": 6.187459390996082
+      },
+      "current": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 2.967451804997836,
+        "request_s": 2.968753517998266,
+        "source_method": "current"
+      },
+      "revised": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 3.2608766900011688,
+        "request_s": 3.2696326510013023,
+        "source_method": "expanded",
+        "selection_reason": "positive_corrected_margin_exceeds_checked_baseline"
+      }
+    },
+    {
+      "id": "revised-rule-test-37",
+      "bucket_xy_m": [
+        0.14423663796795305,
+        0.18593927591445078
+      ],
+      "timing": {
+        "selection_s": 0.028459500001190463,
+        "current_decision_s": 6.117052708999836,
+        "expanded_decision_s": 6.356656105002912,
+        "current_request_s": 6.120926144001714,
+        "expanded_request_s": 6.362666307999461,
+        "revised_decision_s": 6.385115605004103,
+        "revised_request_s": 6.395823871000175,
+        "pair_wall_s": 6.395823871000175,
+        "pair_planning_wall_s": 6.367364370998985,
+        "revised_composite_request_s": 6.391125808000652,
+        "lane_request_sum_s": 12.483592452001176
+      },
+      "current": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 6.117052708999836,
+        "request_s": 6.120926144001714,
+        "source_method": "current"
+      },
+      "revised": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 6.385115605004103,
+        "request_s": 6.395823871000175,
+        "source_method": "current",
+        "selection_reason": "preserved_baseline_tie_or_insufficient_improvement"
+      }
+    },
+    {
+      "id": "revised-rule-test-38",
+      "bucket_xy_m": [
+        0.4227714703556544,
+        0.15039514840188828
+      ],
+      "timing": {
+        "selection_s": 0.03935725600240403,
+        "current_decision_s": 5.569753280997247,
+        "expanded_decision_s": 8.498825545997533,
+        "current_request_s": 6.8357355010011815,
+        "expanded_request_s": 9.768899235998106,
+        "revised_decision_s": 8.538182801999938,
+        "revised_request_s": 9.812552934999985,
+        "pair_wall_s": 9.812552934999985,
+        "pair_planning_wall_s": 9.773195678997581,
+        "revised_composite_request_s": 9.80825649200051,
+        "lane_request_sum_s": 16.604634736999287
+      },
+      "current": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 5.569753280997247,
+        "request_s": 6.8357355010011815,
+        "source_method": "current"
+      },
+      "revised": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 8.538182801999938,
+        "request_s": 9.812552934999985,
+        "source_method": "current",
+        "selection_reason": "preserved_baseline_unknown_prediction"
+      }
+    },
+    {
+      "id": "revised-rule-test-39",
+      "bucket_xy_m": [
+        0.35146584915070744,
+        0.24071741691398127
+      ],
+      "timing": {
+        "selection_s": 0.03815086099712062,
+        "current_decision_s": 3.306413121001242,
+        "expanded_decision_s": 3.307684169998538,
+        "current_request_s": 3.3077762270004314,
+        "expanded_request_s": 3.3134850150017883,
+        "revised_decision_s": 3.3458350309956586,
+        "revised_request_s": 3.35551015099918,
+        "pair_wall_s": 3.35551015099918,
+        "pair_planning_wall_s": 3.3173592900020594,
+        "revised_composite_request_s": 3.351635875998909,
+        "lane_request_sum_s": 6.62126124200222
+      },
+      "current": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 3.306413121001242,
+        "request_s": 3.3077762270004314,
+        "source_method": "current"
+      },
+      "revised": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 3.3458350309956586,
+        "request_s": 3.35551015099918,
+        "source_method": "current",
+        "selection_reason": "preserved_baseline_nonpositive_challenger"
+      }
+    },
+    {
+      "id": "revised-rule-test-40",
+      "bucket_xy_m": [
+        0.5339367014835734,
+        0.17632626800125883
+      ],
+      "timing": {
+        "selection_s": 0.0379391710011987,
+        "current_decision_s": 2.758502854001563,
+        "expanded_decision_s": 7.073791849998088,
+        "current_request_s": 3.969488998001907,
+        "expanded_request_s": 8.288396481002565,
+        "revised_decision_s": 7.111731020999287,
+        "revised_request_s": 8.330467335999856,
+        "pair_wall_s": 8.330467335999856,
+        "pair_planning_wall_s": 8.292528164998657,
+        "revised_composite_request_s": 8.326335652003763,
+        "lane_request_sum_s": 12.257885479004472
+      },
+      "current": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 2.758502854001563,
+        "request_s": 3.969488998001907,
+        "source_method": "current"
+      },
+      "revised": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 7.111731020999287,
+        "request_s": 8.330467335999856,
+        "source_method": "current",
+        "selection_reason": "preserved_baseline_unknown_prediction"
+      }
+    },
+    {
+      "id": "revised-rule-test-41",
+      "bucket_xy_m": [
+        0.5056904252707817,
+        0.21395642628127867
+      ],
+      "timing": {
+        "selection_s": 0.03320940000048722,
+        "current_decision_s": 3.692282369000168,
+        "expanded_decision_s": 10.896057228997961,
+        "current_request_s": 3.6949586609989638,
+        "expanded_request_s": 10.90328669399969,
+        "revised_decision_s": 10.929266628998448,
+        "revised_request_s": 10.941411031002644,
+        "pair_wall_s": 10.941411031002644,
+        "pair_planning_wall_s": 10.908201631002157,
+        "revised_composite_request_s": 10.936496094000177,
+        "lane_request_sum_s": 14.598245354998653
+      },
+      "current": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 3.692282369000168,
+        "request_s": 3.6949586609989638,
+        "source_method": "current"
+      },
+      "revised": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 10.929266628998448,
+        "request_s": 10.941411031002644,
+        "source_method": "current",
+        "selection_reason": "preserved_baseline_tie_or_insufficient_improvement"
+      }
+    },
+    {
+      "id": "revised-rule-test-42",
+      "bucket_xy_m": [
+        0.8028949739075211,
+        0.08570183146244807
+      ],
+      "timing": {
+        "selection_s": 0.034822322999389144,
+        "current_decision_s": 6.987807912999415,
+        "expanded_decision_s": 7.009822037001868,
+        "current_request_s": 8.137235676000273,
+        "expanded_request_s": 8.207428267000068,
+        "revised_decision_s": 7.044644360001257,
+        "revised_request_s": 8.246419749997585,
+        "pair_wall_s": 8.246419749997585,
+        "pair_planning_wall_s": 8.211597426998196,
+        "revised_composite_request_s": 8.242250589999458,
+        "lane_request_sum_s": 16.34466394300034
+      },
+      "current": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 6.987807912999415,
+        "request_s": 8.137235676000273,
+        "source_method": "current"
+      },
+      "revised": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 7.044644360001257,
+        "request_s": 8.246419749997585,
+        "source_method": "current",
+        "selection_reason": "preserved_baseline_tie_or_insufficient_improvement"
+      }
+    },
+    {
+      "id": "revised-rule-test-43",
+      "bucket_xy_m": [
+        0.7444840063830326,
+        0.1959462056948833
+      ],
+      "timing": {
+        "selection_s": 0.04823654999927385,
+        "current_decision_s": 5.5114157239986525,
+        "expanded_decision_s": 5.292088722999324,
+        "current_request_s": 5.512603773000592,
+        "expanded_request_s": 5.297250357001758,
+        "revised_decision_s": 5.559652273997926,
+        "revised_request_s": 5.563668097998743,
+        "pair_wall_s": 5.563668097998743,
+        "pair_planning_wall_s": 5.515431547999469,
+        "revised_composite_request_s": 5.560840322999866,
+        "lane_request_sum_s": 10.80985413000235
+      },
+      "current": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 5.5114157239986525,
+        "request_s": 5.512603773000592,
+        "source_method": "current"
+      },
+      "revised": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 5.559652273997926,
+        "request_s": 5.563668097998743,
+        "source_method": "expanded",
+        "selection_reason": "positive_corrected_margin_exceeds_checked_baseline"
+      }
+    },
+    {
+      "id": "revised-rule-test-44",
+      "bucket_xy_m": [
+        0.9188343238648662,
+        0.19053969148867417
+      ],
+      "timing": {
+        "selection_s": 0.028209079999214737,
+        "current_decision_s": 2.7897887859980983,
+        "expanded_decision_s": 3.22467400199821,
+        "current_request_s": 4.004875558999629,
+        "expanded_request_s": 4.440567421999731,
+        "revised_decision_s": 3.2528830819974246,
+        "revised_request_s": 4.473249227001361,
+        "pair_wall_s": 4.473249227001361,
+        "pair_planning_wall_s": 4.445040147002146,
+        "revised_composite_request_s": 4.468776501998946,
+        "lane_request_sum_s": 8.44544298099936
+      },
+      "current": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 2.7897887859980983,
+        "request_s": 4.004875558999629,
+        "source_method": "current"
+      },
+      "revised": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 3.2528830819974246,
+        "request_s": 4.473249227001361,
+        "source_method": "current",
+        "selection_reason": "preserved_baseline_tie_or_insufficient_improvement"
+      }
+    },
+    {
+      "id": "revised-rule-test-45",
+      "bucket_xy_m": [
+        0.9243636406052526,
+        0.24334901225202024
+      ],
+      "timing": {
+        "selection_s": 0.034493567000026815,
+        "current_decision_s": 6.678096073999768,
+        "expanded_decision_s": 6.734409636002965,
+        "current_request_s": 6.680710901997372,
+        "expanded_request_s": 6.737993368002208,
+        "revised_decision_s": 6.768903203002992,
+        "revised_request_s": 6.777205533999222,
+        "pair_wall_s": 6.777205533999222,
+        "pair_planning_wall_s": 6.742711966999195,
+        "revised_composite_request_s": 6.7724869350022345,
+        "lane_request_sum_s": 13.41870426999958
+      },
+      "current": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 6.678096073999768,
+        "request_s": 6.680710901997372,
+        "source_method": "current"
+      },
+      "revised": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 6.768903203002992,
+        "request_s": 6.777205533999222,
+        "source_method": "current",
+        "selection_reason": "preserved_baseline_tie_or_insufficient_improvement"
+      }
+    },
+    {
+      "id": "revised-rule-test-46",
+      "bucket_xy_m": [
+        1.1230366793581466,
+        0.17735011451657134
+      ],
+      "timing": {
+        "selection_s": 0.09289143500063801,
+        "current_decision_s": 30.0,
+        "expanded_decision_s": 30.0,
+        "current_request_s": 30.047045928000443,
+        "expanded_request_s": 30.039396865002345,
+        "revised_decision_s": 30.092891435000638,
+        "revised_request_s": 30.144619040998805,
+        "pair_wall_s": 30.144619040998805,
+        "pair_planning_wall_s": 30.051727605998167,
+        "revised_composite_request_s": 30.13993736300108,
+        "lane_request_sum_s": 60.08644279300279
+      },
+      "current": {
+        "outcome": "capture",
+        "route": "table_assisted",
+        "decision_s": 30.0,
+        "request_s": 30.047045928000443,
+        "source_method": "current"
+      },
+      "revised": {
+        "outcome": "capture",
+        "route": "table_assisted",
+        "decision_s": 30.092891435000638,
+        "request_s": 30.144619040998805,
+        "source_method": "current",
+        "selection_reason": "preserved_baseline_unknown_prediction"
+      }
+    },
+    {
+      "id": "revised-rule-test-47",
+      "bucket_xy_m": [
+        1.2358950513063103,
+        0.2127158282792241
+      ],
+      "timing": {
+        "selection_s": 0.09295185400333139,
+        "current_decision_s": 30.0,
+        "expanded_decision_s": 30.0,
+        "current_request_s": 31.29434486000173,
+        "expanded_request_s": 31.30925803900027,
+        "revised_decision_s": 30.09295185400333,
+        "revised_request_s": 31.4089133760026,
+        "pair_wall_s": 31.4089133760026,
+        "pair_planning_wall_s": 31.31596152199927,
+        "revised_composite_request_s": 31.4022098930036,
+        "lane_request_sum_s": 62.603602899002
+      },
+      "current": {
+        "outcome": "flight miss",
+        "route": null,
+        "decision_s": 30.0,
+        "request_s": 31.29434486000173,
+        "source_method": "current"
+      },
+      "revised": {
+        "outcome": "flight miss",
+        "route": null,
+        "decision_s": 30.09295185400333,
+        "request_s": 31.4089133760026,
+        "source_method": "current",
+        "selection_reason": "preserved_baseline_unknown_prediction"
+      }
+    },
+    {
+      "id": "revised-rule-test-48",
+      "bucket_xy_m": [
+        0.12782262607197456,
+        0.16580958453722894
+      ],
+      "timing": {
+        "selection_s": 0.029307279997738078,
+        "current_decision_s": 11.222142632999748,
+        "expanded_decision_s": 14.079764801997953,
+        "current_request_s": 11.225833806001901,
+        "expanded_request_s": 14.087298856000416,
+        "revised_decision_s": 14.109072081995691,
+        "revised_request_s": 14.121467787997972,
+        "pair_wall_s": 14.121467787997972,
+        "pair_planning_wall_s": 14.092160508000234,
+        "revised_composite_request_s": 14.116606135998154,
+        "lane_request_sum_s": 25.313132662002317
+      },
+      "current": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 11.222142632999748,
+        "request_s": 11.225833806001901,
+        "source_method": "current"
+      },
+      "revised": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 14.109072081995691,
+        "request_s": 14.121467787997972,
+        "source_method": "expanded",
+        "selection_reason": "positive_corrected_margin_exceeds_checked_baseline"
+      }
+    },
+    {
+      "id": "revised-rule-test-49",
+      "bucket_xy_m": [
+        1.1509866222620646,
+        0.09336814431828311
+      ],
+      "timing": {
+        "selection_s": 0.0962768959980167,
+        "current_decision_s": 30.0,
+        "expanded_decision_s": 30.0,
+        "current_request_s": 31.149044287001743,
+        "expanded_request_s": 30.021565261999058,
+        "revised_decision_s": 30.096276895998017,
+        "revised_request_s": 31.248810944998695,
+        "pair_wall_s": 31.248810944998695,
+        "pair_planning_wall_s": 31.15253404900068,
+        "revised_composite_request_s": 31.24532118299976,
+        "lane_request_sum_s": 61.1706095490008
+      },
+      "current": {
+        "outcome": "flight miss",
+        "route": null,
+        "decision_s": 30.0,
+        "request_s": 31.149044287001743,
+        "source_method": "current"
+      },
+      "revised": {
+        "outcome": "flight miss",
+        "route": null,
+        "decision_s": 30.096276895998017,
+        "request_s": 31.248810944998695,
+        "source_method": "current",
+        "selection_reason": "preserved_baseline_unknown_prediction"
+      }
+    }
+  ],
+  "paired": {
+    "both": 40,
+    "current_only": 0,
+    "revised_only": 3,
+    "neither": 7
+  },
+  "controls_passed": 18,
+  "native_releases": 116,
+  "training_performed": false,
+  "live_default_changed": false,
+  "timing_cost": {
+    "shared_current_lane": true,
+    "equal_cpu_cost": false,
+    "parallel_lanes": 2,
+    "decision_budget_per_lane_s": 30.0,
+    "selection_s": {
+      "mean": 0.05099002812014078,
+      "median": 0.04555386350148183,
+      "p90": 0.08871748599995044
+    },
+    "pair_wall_s": {
+      "mean": 12.638831637559925,
+      "median": 8.28844354299872,
+      "p90": 30.144619040998805
+    },
+    "revised_composite_request_s": {
+      "mean": 12.634027451220245,
+      "median": 8.28429312100161,
+      "p90": 30.13993736300108
+    },
+    "lane_request_sum_s": {
+      "mean": 22.80948953038045,
+      "median": 13.105967899500683,
+      "p90": 60.10343184099838
+    }
+  },
+  "gpu_wait_s": 0.025382423998962622,
+  "gpu_lease_s": 393.36833522099914,
+  "checks_count": 177186,
+  "protocol": "The frozen revised selection rule is compared with the current live planner at fifty new bucket positions. The revised method keeps the current planner\u2019s checked shot available and also searches the expanded library. Both use the same frozen neural checkpoint and native64 scoring, with at most one drop per method and position. The two CPU searches run concurrently, each with a thirty-second decision budget. The current comparison reuses that shared current-planner lane. Revised full-request time is the actual paired start-to-selection-finish elapsed time; composite decision time is the slower lane decision plus selection overhead. Slower-lane request plus selection and the sum of lane request durations are reported separately. This is not an equal-CPU-cost comparison or two independent timing trials. Timings exclude one-time worker initialization, native drops, browser/HTTP and GPU queue wait. No fitting or test-drop feedback changes choices. Capture requires board-first rebound and one continuous second of whole-ball retention; later board, table, rim and robot contacts remain allowed. Native arms stay at checked endpoints. This does not validate driven-arm motion, perception or real hardware. The live planner remains unchanged.",
+  "conclusion": "Current planner 40/50; revised rule 43/50 (+3). These are first drops at fifty fresh positions. The neural model and live planner remain unchanged.",
+  "provenance": {
+    "report_sha256": "0295cbfa34a04574371061a743ee512d7347164f9e3a8d6ccf6fb69d7a829d8c",
+    "audit_sha256": "3a3963a0d39549c000aa4e233dd113d957d4af5d0669b3cd465179a2856b622c",
+    "contract_sha256": "9b81f19f7b1305bedb7059814dacf1e5bb66fae67eb7f872b82f8eb0f808eff0",
+    "manifest_sha256": "d008e897249a93a77ca65c385816de7edc831e46a1b7722140eb6510b370cc94",
+    "selection_sha256": "f71c009b5ad81e1d45527c877b6f5df39a981e1fc122f17af4e049ebf30decd0",
+    "producer_commit": "a4b438766287d2ca85a25926de35fdf395dc1b76",
+    "producer_archive_sha256": "fc6c239878229858c09960541cb2772805aa810bcc061545d63362d06a6814a8",
+    "publication_source_commit": "a4b438766287d2ca85a25926de35fdf395dc1b76",
+    "publication_receipt_sha256": "702f7c86ea50d7699a69060de7ec5773358f61bd9c21a69d1c6630f526aafb2d"
+  },
+  "source_commit": "a4b438766287d2ca85a25926de35fdf395dc1b76",
+  "preflight_checks_count": 156682,
+  "scoring_version": "sircus-board-first-native-capture-v4",
+  "selection_accounting": {
+    "retained_current_commands": 43,
+    "retained_commands_with_matching_outcomes": 43,
+    "expanded_commands_selected": 6,
+    "neither_checked": 1,
+    "expanded_gains": 3,
+    "expanded_preserved_captures": 3
+  },
+  "invalid_physics_detail": {
+    "position_id": "revised-rule-test-16",
+    "bucket_xy_m": [
+      0.5810241209359426,
+      -0.2918072659959593
+    ],
+    "methods": [
+      "current",
+      "revised"
+    ],
+    "reason": "through_wall_after_entry",
+    "counted_as_capture": false,
+    "reason_source": "Unchanged physics guard",
+    "maximum_inside_duration_s": 0.0860677
+  },
+  "publication": {
+    "ui_anchor": "revisedRuleComparison",
+    "status": "published",
+    "api_verified": true,
+    "visual_verification": "passed",
+    "prior_fields_preserved": true,
+    "video_entries_preserved": 17,
+    "services_restarted": false,
+    "live_planner_changed": false,
+    "visually_verified": true
+  },
+  "verification": {
+    "pinned_ubuntu_python_tests": 96,
+    "javascript_tests": 16,
+    "producer_github_ci": "passed",
+    "producer_github_ci_run_id": 48225503680
+  },
+  "scope": "Fifty fresh-position first-drop tests in simulation with checked arm endpoints held fixed. The unchanged frozen neural model and revised selection rule receive no test-outcome feedback. This is not training, driven-arm motion, perception or hardware validation. No live-planner promotion or subsequent experiment was started."
+}
