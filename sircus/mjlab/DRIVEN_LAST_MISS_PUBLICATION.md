@@ -96,3 +96,11 @@ Publish `search-elbow` with both earlier-search arguments shown above. Add a
 separately frozen and audited confirmation only after a new capture is observed.
 No successful original recipe, historical result, 4070 workload or Isaac setup is
 changed by these commands.
+
+If an imported native pass has no new capture, a later CPU probe may use that
+audited `elbow` pass as `--prior-search`. Its unchanged-control trial IDs include
+the new CPU inventory hash prefix, while the first elbow pass keeps its original
+IDs. Candidate request IDs remain unchanged and must be distinct across passes.
+The complete ordered search chain is still required for publication; confirmation
+can select a winner only from the latest search. A pass that already captured is
+not accepted as an unresolved predecessor by this importer.

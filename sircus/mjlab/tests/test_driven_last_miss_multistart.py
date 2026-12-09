@@ -121,11 +121,11 @@ class EvidenceTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError,"source bytes changed"):
                     imported.authenticate_seed(changed,proposal,context,{})
 
-    def imported_fixture(self, root):
+    def imported_fixture(self, root, prior_menu="clearance", prior_capture=False):
         probe, prior, output = root/"probe", root/"prior", root/"search-elbow"
         probe.mkdir()
         context, _, extractor=probe_fixture(probe)
-        context.update(menu_name="clearance", stage="search")
+        context.update(menu_name=prior_menu, stage="search")
         context["shots"][0].update(id="old-original-10", repeat=0, admitted=True, reason=None,
             bucket_xy_m=context["shots"][0]["manifest"]["request"]["bucket_xy_m"])
         for index in range(1,10):
@@ -135,13 +135,33 @@ class EvidenceTests(unittest.TestCase):
         for name,value in (("contract.json",context),("report.json",dict(records=[])),("audit.json",{})):
             write(prior/name,value)
         with patch.dict(os.environ,CUDA_VISIBLE_DEVICES=""), \
-                patch.object(study,"audited_report",return_value=(context,dict(records=[]),{})), \
+                patch.object(study,"audited_report",return_value=(context,
+                    dict(records=[dict(kind="search",audit=dict(capture=True))] if prior_capture else []),{})), \
                 patch("sircus.mjlab.corrected_grid.source_manifest",return_value={}), \
                 patch("sircus.mjlab.driven_motion_study.audit_assets",return_value=dict(asset_sha256={})), \
                 patch("sircus.mjlab.driven_recovery_study.verify_sources"), \
                 patch.object(imported,"extract_checked_path",side_effect=extractor):
             contract=imported.freeze(probe,prior,output)
         return output,contract,extractor
+
+    def test_failed_elbow_followup_gets_inventory_bound_controls_and_keeps_original_bytes(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output,contract,extractor=self.imported_fixture(Path(directory), prior_menu="elbow")
+            source=read(Path(directory)/"prior/contract.json")
+            prefix="elbow-"+read(output/"cpu-evidence.json")["inventory_sha256"][:12]
+            controls=[s for s in contract["shots"] if s["kind"] != "candidate"]
+            self.assertEqual(len(controls),10)
+            for control, original in zip(controls,source["shots"],strict=True):
+                self.assertEqual(control["manifest"],original["manifest"])
+                self.assertEqual(control["id"],prefix+"-"+control["kind"]+"-"+control["case"])
+            with patch.object(imported,"extract_checked_path",side_effect=extractor):
+                self.assertTrue(imported.verify_preparation(output,contract))
+                changed=copy.deepcopy(contract)
+                changed["shots"][-1]["id"]="elbow-preservation-09"
+                with self.assertRaisesRegex(ValueError,"Control trial IDs"):
+                    imported.verify_preparation(output,changed)
+        with tempfile.TemporaryDirectory() as directory, self.assertRaisesRegex(ValueError,"audited unresolved"):
+            self.imported_fixture(Path(directory), prior_menu="elbow", prior_capture=True)
 
     def test_freeze_preserves_exact_requests_and_ten_controls_without_ik(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -152,6 +172,7 @@ class EvidenceTests(unittest.TestCase):
             controls=[s for s in contract["shots"] if s["kind"] != "candidate"]
             self.assertEqual(len(controls),10)
             self.assertTrue(all(s["id"].startswith("elbow-") for s in controls))
+            self.assertEqual(controls[0]["id"],"elbow-original-10")
             self.assertEqual(contract["shots"][0]["id"],contract["shots"][0]["manifest"]["request"]["id"])
             with patch.object(imported,"extract_checked_path",side_effect=extractor):
                 self.assertTrue(imported.verify_preparation(output,contract))

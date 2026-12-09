@@ -222,6 +222,14 @@ def _candidate(identifier, data, original):
         request_file="requests/"+identifier+".json", proof_root="proofs")
 
 
+def control_prefix(previous_menu, files):
+    if previous_menu == "clearance":
+        return "elbow"  # Preserve the already-frozen first imported pass.
+    if previous_menu == "elbow":
+        return "elbow-" + digest(files)[:12]
+    raise ValueError("Import requires an unresolved clearance or elbow pass")
+
+
 def freeze(probe, prior_search, output):
     if os.environ.get("CUDA_VISIBLE_DEVICES") != "":
         raise ValueError("CPU import requires CUDA_VISIBLE_DEVICES='' explicitly")
@@ -235,13 +243,14 @@ def freeze(probe, prior_search, output):
     if output.exists():
         raise ValueError("Refusing to overwrite native-pass evidence")
     previous, report, _ = study.audited_report(prior_search)
-    if (previous.get("menu_name") != "clearance" or previous["stage"] != "search"
+    if (previous.get("menu_name") not in ("clearance", "elbow") or previous["stage"] != "search"
             or any(r["kind"] == "search" and r["audit"]["capture"] for r in report["records"])):
-        raise ValueError("Import requires the audited unresolved clearance pass")
+        raise ValueError("Import requires an audited unresolved clearance or elbow pass")
     sources = source_manifest(Path(__file__).resolve().parents[2])
     verify_sources(previous, sources)
     asset_verification = audit_assets(previous)
     data = load_probe(probe, previous)
+    prefix = control_prefix(previous["menu_name"], data["files"])
     selection = _selection(data)
     if not selection["selected_request_ids"]:
         raise ValueError("No authenticated branches to simulate")
@@ -260,7 +269,7 @@ def freeze(probe, prior_search, output):
     for source in slots(previous):
         if source["kind"] in ("original", "preservation"):
             row = copy.deepcopy(source)
-            row["id"] = "elbow-" + row["kind"] + "-" + row["case"]
+            row["id"] = prefix + "-" + row["kind"] + "-" + row["case"]
             controls.append(row)
     binding = dict(version=VERSION, directory=str(probe), files_sha256=data["files"], seed_evidence=data["seed_evidence"],
         inventory_sha256=digest(data["files"]), **data["counts"])
@@ -307,6 +316,14 @@ def verify_preparation(output, contract):
     if read(output / "selection.json") != selection or contract["cpu_probe_counts"] != selection:
         raise ValueError("Frozen ranking, diversity or CPU/native counts changed")
     from .driven_recovery_study import slots
+    prior_path = Path(contract["prior_search"]["directory"]) / "contract.json"
+    if sha(prior_path) != contract["prior_search"]["contract_sha256"]:
+        raise ValueError("Preceding search contract changed")
+    previous_menu = read(prior_path).get("menu_name")
+    prefix = control_prefix(previous_menu, data["files"])
+    controls = [s for s in slots(contract) if s["kind"] in ("original", "preservation")]
+    if any(s["id"] != prefix+"-"+s["kind"]+"-"+s["case"] for s in controls):
+        raise ValueError("Control trial IDs differ from their frozen probe inventory")
     candidates = [s for s in slots(contract) if s["kind"] == "search"]
     if [s["id"] for s in candidates] != selection["selected_request_ids"]:
         raise ValueError("Native menu differs from deterministic branch selection")
