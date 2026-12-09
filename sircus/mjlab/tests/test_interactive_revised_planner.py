@@ -15,6 +15,9 @@ from sircus.mjlab import interactive_revised_planner as live
 from sircus.mjlab.benchmark_verify import digest,sha
 from sircus.mjlab.interactive_physics import _PreparedShot
 try:
+    # Some proof helpers import Torch lazily, even though this study module
+    # itself is importable without it. Detect the actual optional dependency.
+    import torch
     from sircus.mjlab import revised_rule_study as study
 except ModuleNotFoundError as error:
     if error.name!='torch':raise
