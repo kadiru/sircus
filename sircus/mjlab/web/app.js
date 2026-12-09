@@ -68,6 +68,8 @@ bucket.castShadow = bucket.receiveShadow = true; bucketGroup.add(bucket);
 const bucketBase = new THREE.Mesh(new THREE.CylinderGeometry(.079, .079, .008, 64), material(0xd39a3e));
 bucketBase.rotation.x = Math.PI / 2; bucketBase.position.z = .004; bucketGroup.add(bucketBase);
 let sceneSpec = {}, report = {}, pending = false, activeRequest = null, currentTrajectory = [], playTime = 0, playing = false, pathLine;
+let drivenReplayEpoch = 0, drivenReplayAbort = null, loadDrivenReplay;
+let renderDrivenMotionComparison, measuredMotionTrace, measuredMotionFrame, measuredMotionMarkers, motionMeasurementRows, currentMotion = null, lastMotionFrame = null;
 let renderRevisedRuleInteractive, renderRevisedRuleComparison, renderUncertainFlight, renderBoardRecontact, renderConfirmedSeedDiagnosis, renderConfirmedSeedComparison, renderPlacementAim, renderRemainingTwo, renderNearbyFour, renderCheckedAlternatives, renderPostikRanker, renderPreservedShot, renderApproachComparison, renderBucketApproach, renderExpandedSelectorReplays, expandedSelectorReplayAssets, renderExpandedSelector, renderBoardFirst, physics = null, physicsViewerResult, physicsProgress, physicsPlannerHelp, physicsPreviewExplanation, savedPhysicsRecordings, clearanceExpansionSummary, neuralShotSummary, planningBudgetSummary, fastPlanningSummary, interactiveFastAcceptanceSummary, armCheckSpeedSummary, directPathFirstSummary, stalledReferenceSummary, hybridMissCorrectionSummary, boardPoseRecoverySummary, boardFallbackSummary, guardedBoardFallbackSummary, parallelBoardSummary, nearbyShotTransferSummary, remainingLinkClearanceSummary, clearShotRangeSummary, physicsSceneActive = false, physicsViewKey = '';
 let savedReplayRows = [], savedReplaySignature = '';
 const physicsSelected = () => $('mode').value === 'physics' && physics?.available === true;
@@ -108,6 +110,7 @@ function setBucket(xy, updateInputs = true) {
 }
 setBucket(bucketXY); drawArms();
 function clearResult(message, preservePhysics = false) {
+  ++drivenReplayEpoch; if(drivenReplayAbort)$('drivenReplayStatus').textContent='Replay load cancelled because the scene changed.'; drivenReplayAbort?.abort(); drivenReplayAbort = null;
   if (!preservePhysics && physics?.available) physics.invalidate('Scene changed. Plan a new shot.');
   if (physicsSceneActive) {
     board.position.fromArray(sceneSpec.board?.center || [.65, 0, .4]);
@@ -116,7 +119,9 @@ function clearResult(message, preservePhysics = false) {
     drawArms(); physicsSceneActive = false; physicsViewKey = '';
   }
   $('sceneOutcome').textContent = message; $('sceneOutcome').className = 'scene-outcome';
-  transitFrames = []; ball.visible = true;
+  transitFrames = []; currentMotion = null; lastMotionFrame = null; ball.visible = true;
+  $('motionPhase').textContent = ''; $('motionPhase').hidden = true;
+  $('motionReplayMarkers').replaceChildren(); $('motionReplayMarkers').hidden = true;
   playing = false; currentTrajectory = []; $('play').disabled = true; $('timeline').disabled = true;
   if (pathLine) { world.remove(pathLine); pathLine.geometry.dispose(); pathLine.material.dispose(); pathLine = null; }
   $('resultTitle').textContent = message;
@@ -169,8 +174,9 @@ function updateMethodHelp() {
   const search = $('mode').value === 'search', planner = plannerReady(report);
   $('physicsControls').hidden = !physicsSelected();
   $('physicsPlannerControls').hidden = !physicsSelected();
+  $('physicsMotionControls').hidden = !physicsSelected() || !physics?.motionOptions.advertised;
   $('positionConstraints').hidden = physicsSelected();
-  $('methodHelp').textContent = physicsSelected() ? 'Plan both arm endpoints first, then explicitly run one native physics drop. Position locks belong to the historical modes.' : !search ? policyRouteLabel(report, $('boardLock').checked, $('dropLock').checked) : planner
+  $('methodHelp').textContent = physicsSelected() ? (physics.motionMode === 'driven' ? 'Plan both endpoints, then run the checked arm motion, settling and drop in simulation. Position locks belong to historical modes.' : 'Plan both arm endpoints first, then explicitly run one native physics drop. Position locks belong to the historical modes.') : !search ? policyRouteLabel(report, $('boardLock').checked, $('dropLock').checked) : planner
     ? 'Sweep planner · corrected native MuJoCo · endpoint-held. Exact saved targets can replay recorded evidence; new targets require bounded search and fresh native verification. No solution within budget does not mean impossible.'
     : 'Explicit per-scene search. This is measured separately from frozen-policy performance.';
   $('searchBudgetFields').hidden = !(search && planner);
@@ -190,11 +196,13 @@ function syncSolveButtons() {
   const blocked = pending || physics?.busy === true;
   for (const id of ['bucketX', 'bucketY', 'mode', 'searchBudget']) $(id).disabled = blocked;
   $('physicsPlanner').disabled = blocked || !physicsSelected() || physics.plannerOptions.choices.length < 2;
+  $('physicsMotion').disabled = blocked || !physicsSelected() || physics.motionOptions.choices.length < 2;
   for (const button of $('plannerFarmGrid').children) button.disabled = blocked;
   for (const button of $('plannerGridTable').querySelectorAll('button')) button.disabled = blocked;
   $('savedReplaySelect').disabled = pending || physics?.busy === true;
   $('savedReplayLoad').disabled = pending || physics?.busy === true || !savedReplayRows.length;
   for (const button of $('savedReplayMarkers').children) button.disabled = pending || physics?.busy === true;
+  for (const button of $('motionReplayMarkers').children) button.disabled = pending || physics?.busy === true;
 }
 function setPending(value) {
   pending = value; syncSolveButtons();
@@ -238,9 +246,24 @@ function applyResult(result, { recordedPlayback = false, physicsPreview = false,
     if (!$(prefix + 'Lock').checked && values) ['X', 'Y', 'Z'].forEach((axis, i) => { $(prefix + axis).value = values[i]; });
   }
   drawArms(config);
-  currentTrajectory = (Array.isArray(result.trajectory) ? result.trajectory : []).filter(p => Number.isFinite(p.time) && finiteVector(p.ball, 3));
+  currentMotion = measuredMotionTrace?.(result) || null; lastMotionFrame = null;
+  const motionInvalid = !!result.motion_trace && !currentMotion;
+  currentTrajectory = currentMotion ? currentMotion.frames : motionInvalid ? [] : (Array.isArray(result.trajectory) ? result.trajectory : []).filter(p => Number.isFinite(p.time) && finiteVector(p.ball, 3));
+  for(const option of $('speed').querySelectorAll('[data-motion-speed]')){option.hidden=!currentMotion;option.disabled=!currentMotion;}
+  if(currentMotion)$('speed').value='4';else if(Number($('speed').value)>1)$('speed').value='0.5';
+  $('motionPhase').hidden = !currentMotion;
+  $('motionPhase').textContent = currentMotion ? 'Measured approach → settling → release → flight' : '';
+  const replayTrace=currentMotion;
+  $('motionReplayMarkers').hidden=!currentMotion;
+  $('motionReplayMarkers').replaceChildren(...(currentMotion?measuredMotionMarkers(result):[]).map(marker=>{
+    const button=document.createElement('button');button.type='button';button.className='quiet';
+    button.textContent=`${marker.label} · ${marker.time.toFixed(2)} s`;
+    button.onclick=()=>{if(!pending&&!physics?.busy&&currentMotion===replayTrace){playTime=marker.time;playing=false;}};
+    return button;
+  }));
   if (currentTrajectory.length > 1) {
-    const geometry = new THREE.BufferGeometry().setFromPoints(currentTrajectory.map(p => new THREE.Vector3(...p.ball)));
+    const pathSamples = currentMotion ? (currentMotion.released ? currentTrajectory.filter(p => p.time >= currentMotion.release_time) : []) : currentTrajectory;
+    const geometry = new THREE.BufferGeometry().setFromPoints(pathSamples.map(p => new THREE.Vector3(...p.ball)));
     pathLine = new THREE.Line(geometry, new THREE.LineBasicMaterial({ color: 0xf8a7b9, transparent: true, opacity: .48 })); world.add(pathLine);
     $('play').disabled = false; $('timeline').disabled = false; playTime = currentTrajectory[0].time; playing = true;
   }
@@ -259,24 +282,28 @@ function applyResult(result, { recordedPlayback = false, physicsPreview = false,
   for (const [key, label] of [['tilt_deg', 'Board tilt'], ['board_bounces', 'Board bounces'], ['retention_s', 'Retained'], ['quality', 'Entry quality'], ['attempts', 'Native attempts'], ['native_candidate_count', 'Native candidate count'], ['eligible_candidates', 'Eligible candidates']]) if (metrics[key] !== undefined) pairs.push([label, formatMetric(key, metrics[key])]);
   if (physicsPreview || physicsResult) {
     const outcome = interactiveOutcomeLabel(result.outcome);
-    const label = physicsPreview ? 'Pose preview · no drop run yet' : `${outcome} · measured native simulation`;
+    const motionOutcome = currentMotion && !currentMotion.released ? 'Not released · motion or settling check failed' : outcome;
+    const label = physicsPreview ? 'Pose preview · no drop run yet' : `${motionOutcome} · measured native simulation`;
     $('sceneOutcome').textContent = label; $('resultTitle').textContent = label;
     $('sceneOutcome').className = `scene-outcome ${physicsPreview ? 'preview' : success ? 'ready' : 'failed'}`;
     $('resultDot').className = `status-dot ${physicsPreview ? '' : success ? 'ready' : 'failed'}`;
     $('geometryLabel').textContent = 'Native FK · pale arm 10 drops · amber arm 14 holds board';
     $('resultText').textContent = physicsPreview
       ? 'Both planned arm poses, from native forward kinematics. Run one drop to measure the flight.'
+      : motionInvalid ? 'Full-motion samples failed validation. No arm animation or flight replay is shown.'
+      : currentMotion ? 'Recorded actuator-driven motion, settling and ball flight. Simplified links follow measured simulator samples. Setup carries the ball kinematically; no grasp is simulated.'
       : 'Replay of the measured simulator trajectory. Replay speed changes the display only.';
     const plannerLabel = interactivePlannerLabel(result.planner);
-    pairs.splice(0, pairs.length, ['Method', `${plannerLabel} · endpoint-held`], ['Plan', result.request_id?.slice(0, 12) || '—'], ['Candidate pool', result.candidate_pool || 'Unknown']);
+    pairs.splice(0, pairs.length, ['Method', `${plannerLabel} · ${currentMotion ? 'driven checked paths' : motionInvalid ? 'motion evidence unavailable' : 'endpoint-held'}`], ['Plan', result.request_id?.slice(0, 12) || '—'], ['Candidate pool', result.candidate_pool || 'Unknown']);
     if (Number.isFinite(result.timing?.planning_wall_s) && result.timing.planning_wall_s >= 0) pairs.push(['Server planning time', `${result.timing.planning_wall_s.toFixed(1)} s`]);
     if (Number.isFinite(config.tilt_deg)) pairs.push(['Board tilt', `${config.tilt_deg.toFixed(1)}°`]);
     if (Number.isFinite(config.gap_m)) pairs.push(['Release gap', `${(config.gap_m * 1000).toFixed(1)} mm`]);
     if (physicsPreview) pairs.push(['Prediction only', String(result.prediction?.predicted_route || result.route_intent || 'Unknown').replaceAll('_', ' ')]);
     else {
-      pairs.push(['Observed outcome', outcome], ['Captured', result.capture === true ? 'Yes' : result.capture === false ? 'No' : 'Unknown']);
+      pairs.push(['Observed outcome', motionOutcome], ['Captured', result.capture === true ? 'Yes' : result.capture === false ? 'No' : 'Unknown']);
       if (Number.isFinite(result.retention_s)) pairs.push(['Retained', `${result.retention_s.toFixed(2)} s`]);
       if (Number.isInteger(result.provenance?.substeps)) pairs.push(['Native substeps', result.provenance.substeps]);
+      if(currentMotion){pairs.push(...motionMeasurementRows(result));pairs.push(['Ball released',currentMotion.released?'Yes':'No']);if(currentMotion.released)pairs.push(['Release time',`${currentMotion.release_time.toFixed(2)} s`]);if(!currentMotion.released&&typeof (currentMotion.reason||result.reason)==='string')pairs.push(['Release blocked',currentMotion.reason||result.reason]);}
     }
   }
   addMetrics(pairs, $('metrics'));
@@ -1068,6 +1095,7 @@ async function loadStatus() {
     showRemainingLinkClearance();
     showClearShotRange();
     if (renderBoardFirst) renderBoardFirst($('boardFirstStudy'), report?.board_first_study);
+    if (renderDrivenMotionComparison) renderDrivenMotionComparison($('drivenMotionComparison'), report?.driven_motion_comparison, replayDrivenComparison);
     if (renderRevisedRuleInteractive) renderRevisedRuleInteractive($('revisedRuleInteractive'), report?.revised_rule_interactive);
     if (renderRevisedRuleComparison) renderRevisedRuleComparison($('revisedRuleComparison'), report?.revised_rule_comparison);
     if (renderUncertainFlight) renderUncertainFlight($('uncertainFlight'), report?.uncertain_flight);
@@ -1994,6 +2022,26 @@ function showClearanceExpansion() {
   $('clearanceExpansionScope').textContent = view.scope;
   $('clearanceExpansionNext').textContent = view.next;
 }
+async function replayDrivenComparison(row) {
+  if(pending||physics?.busy||!row||!loadDrivenReplay)return;
+  clearResult('Loading recorded simulation');
+  const epoch=++drivenReplayEpoch, controller=new AbortController();drivenReplayAbort=controller;
+  $('drivenReplayStatus').textContent=`Loading and verifying ${row.case} ${row.mode} recording… This does not run a simulation.`;
+  try{
+    const replay=await loadDrivenReplay(row,{signal:controller.signal});
+    if(epoch!==drivenReplayEpoch||pending||physics?.busy)return;
+    const full=row.mode==='driven';
+    replaySavedPhysics({id:`driven-comparison:${row.case}:${row.mode}`,result:replay,label:`${row.case} · ${full?'Driven motion':'Held endpoint control'}`,
+      explanation:full?'Measured arm motion, settling and ball flight. A blocked release means the ball was never dropped.':'Matched shot with both arms held at their checked final poses.',markers:[]});
+    $('drivenReplayStatus').textContent=`Verified ${row.case} ${row.mode} recording loaded. Playback uses saved measurements only.`;
+    $('workspaceHeading').scrollIntoView({behavior:'smooth',block:'start'});
+  }catch(error){
+    if(epoch!==drivenReplayEpoch||error.name==='AbortError')return;
+    $('drivenReplayStatus').textContent=`Replay unavailable: ${error.message}`;
+    $('resultTitle').textContent='Recorded replay unavailable';$('resultText').textContent=error.message;
+    $('sceneOutcome').textContent='No replay loaded · no simulation run';
+  }finally{if(drivenReplayAbort===controller)drivenReplayAbort=null;}
+}
 function replaySavedPhysics(row) {
   if (pending || physics?.busy || !row || !physicsViewerResult) return;
   clearResult('Loading saved native shot');
@@ -2002,7 +2050,7 @@ function replaySavedPhysics(row) {
   $('speed').value = '0.25';
   applyResult(physicsViewerResult(row.result, row.id), { recordedPlayback: true, physicsResult: true });
   physicsSceneActive = true; physicsViewKey = `recorded:${row.id}`;
-  $('savedReplayExplanation').textContent = `${row.label}. ${row.explanation} Recorded at 64 substeps. Playback is ¼ speed.`;
+  $('savedReplayExplanation').textContent = `${row.label}. ${row.explanation} Recorded at 64 substeps. ${currentMotion?'Playback starts at 4×; choose 1×, 4× or 10× without changing simulation timing.':'Playback is ¼ speed.'}`;
   $('resultText').textContent = row.explanation || 'Replay of the saved native simulator trajectory.';
   const markers = row.markers.map(marker => {
     const button = document.createElement('button'); button.type = 'button'; button.className = 'quiet';
@@ -2030,6 +2078,14 @@ function updatePhysics(snapshot) {
   select.value = physics.planner;
   $('physicsPlannerHelp').textContent = physicsPlannerHelp(physics.planner, options.advertised);
   $('physicsSelection').textContent = physicsPreviewExplanation(snapshot);
+  const motion = physics.motionOptions, motionSelect = $('physicsMotion');
+  $('physicsMotionControls').hidden = !physicsSelected() || !motion.advertised;
+  const motionLabels={held:'Hold checked endpoints · fallback',driven:'Drive checked paths, settle, then drop'};
+  if([...motionSelect.options].map(o=>o.value).join(',')!==motion.choices.join(','))motionSelect.replaceChildren(...motion.choices.map(id=>{const option=document.createElement('option');option.value=id;option.textContent=motionLabels[id];return option;}));
+  motionSelect.value=physics.motionMode;
+  $('physicsMotionHelp').textContent=physics.motionMode==='driven'?'Both arms follow checked paths in simulation. The ball is released only after motion and settling checks pass.':'Fallback: both arms are held at their checked final poses during the drop.';
+  $('physicsImplementationScope').textContent=physics.motionMode==='driven'?'Actuator-driven arm motion is simulated. The ball is carried kinematically before release; grasping and physical deployment are not tested.':'This selects shot endpoints. Grasping, collision-free transit and whole-arm motion are separate tasks.';
+  $('physicsDropScope').textContent=physics.motionMode==='driven'?'Preview is a planned endpoint. Run one drop moves both simulated arms, checks settling, then releases only if accepted. Editing the scene requires a new plan.':'Preview ≠ capture. Both arms stay at the planned endpoints during the simulated drop. Editing the scene requires a new plan.';
 
   if (physicsSelected()) {
     if (snapshot.state === 'idle' && $('resultTitle').textContent === 'Waiting for the learning study') {
@@ -2066,6 +2122,11 @@ async function initializePhysics() {
     if (!response.ok || (await response.json()).enabled !== true) return;
     const module = await import('/interactive-physics.mjs');
     physicsViewerResult = module.physicsViewerResult; physicsProgress = module.physicsProgress;
+    measuredMotionTrace = module.measuredMotionTrace; measuredMotionFrame = module.measuredMotionFrame;
+    measuredMotionMarkers = module.measuredMotionMarkers;
+    motionMeasurementRows = module.motionMeasurementRows;
+    renderDrivenMotionComparison = module.renderDrivenMotionComparison;
+    loadDrivenReplay = module.loadDrivenReplay;
     physicsPlannerHelp = module.physicsPlannerHelp; physicsPreviewExplanation = module.physicsPreviewExplanation;
     savedPhysicsRecordings = module.savedPhysicsRecordings;
     clearanceExpansionSummary = module.clearanceExpansionSummary;
@@ -2121,6 +2182,7 @@ async function initializePhysics() {
     showRemainingLinkClearance();
     showClearShotRange();
     if (renderBoardFirst) renderBoardFirst($('boardFirstStudy'), report?.board_first_study);
+    if (renderDrivenMotionComparison) renderDrivenMotionComparison($('drivenMotionComparison'), report?.driven_motion_comparison, replayDrivenComparison);
     if (renderRevisedRuleInteractive) renderRevisedRuleInteractive($('revisedRuleInteractive'), report?.revised_rule_interactive);
     if (renderRevisedRuleComparison) renderRevisedRuleComparison($('revisedRuleComparison'), report?.revised_rule_comparison);
     if (renderUncertainFlight) renderUncertainFlight($('uncertainFlight'), report?.uncertain_flight);
@@ -2148,6 +2210,7 @@ $('physicsPlanner').onchange = () => {
   clearResult('Planner changed — plan again', true);
   syncSolveButtons();
 };
+$('physicsMotion').onchange=()=>{if(pending||!physics?.selectMotionMode($('physicsMotion').value)){if(physics)$('physicsMotion').value=physics.motionMode;}syncSolveButtons();};
 void initializePhysics();
 loadStatus(); setInterval(loadStatus, 5000);
 const resize = new ResizeObserver(() => { const r = canvas.getBoundingClientRect(); renderer.setSize(r.width, r.height, false); camera.aspect = r.width / r.height; camera.updateProjectionMatrix(); }); resize.observe(canvas);
@@ -2160,7 +2223,16 @@ function animate(now) {
     if (playTime >= end) playing = false;
     let i = 0; while (i < currentTrajectory.length - 2 && currentTrajectory[i + 1].time < playTime) i++;
     const a = currentTrajectory[i], b = currentTrajectory[Math.min(i + 1, currentTrajectory.length - 1)], f = b.time === a.time ? 0 : THREE.MathUtils.clamp((playTime - a.time) / (b.time - a.time), 0, 1);
-    ball.position.fromArray(a.ball).lerp(new THREE.Vector3(...b.ball), f);
+    if(currentMotion){
+      const frame=measuredMotionFrame(currentMotion,playTime);
+      if(frame!==lastMotionFrame){
+        ball.position.fromArray(frame.ball);board.position.fromArray(frame.board_center_m);
+        const [w,x,y,z]=frame.board_quaternion_wxyz;board.quaternion.set(x,y,z,w);
+        drawArms(frame);lastMotionFrame=frame;
+        $('geometryLabel').textContent='Measured simulator link positions · simplified arm surfaces';
+        $('motionPhase').textContent=`${frame.phase.replaceAll('_',' ')} · measured ${frame.time.toFixed(2)} s${!currentMotion.released?' · release withheld':''}`;
+      }
+    }else ball.position.fromArray(a.ball).lerp(new THREE.Vector3(...b.ball), f);
     $('timeline').value = end === start ? 0 : (playTime - start) / (end - start) * 1000;
     $('replayTime').textContent = `${playTime.toFixed(2)} s`; $('play').textContent = playing ? 'Ⅱ Pause' : '▶ Replay';
   }

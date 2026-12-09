@@ -923,10 +923,19 @@ export class InteractivePhysics {
     cancel = timer => globalThis.clearTimeout(timer),
   } = {}) {
     this.fetcher = fetcher; this.onChange = onChange; this.schedule = schedule; this.cancel = cancel;
-    this.epoch = 0; this.timer = null; this.capabilities = null; this.planner = 'classic';
+    this.epoch = 0; this.timer = null; this.capabilities = null; this.planner = 'classic'; this.motionMode = 'held';
     this.snapshot = { state: 'unavailable', message: 'Physics planner unavailable.' };
   }
   get plannerOptions() { return physicsPlanners(this.capabilities); }
+  get motionOptions() {
+    const advertised=Array.isArray(this.capabilities?.motion_modes);
+    const ids=advertised?this.capabilities.motion_modes.filter(id=>['held','driven'].includes(id)):['held'];
+    return {advertised,choices:[...new Set(ids)],defaultMode:ids.includes(this.capabilities?.default_motion_mode)?this.capabilities.default_motion_mode:ids.includes('held')?'held':ids[0]||'held'};
+  }
+  selectMotionMode(id) {
+    if(!this.available||this.busy||!this.motionOptions.choices.includes(id))return false;
+    this.motionMode=id;this.onChange(this.snapshot);return true;
+  }
   selectPlanner(id) {
     if (!this.available || this.busy || !this.plannerOptions.choices.some(row => row.id === id)) return false;
     if (id !== this.planner) { this.planner = id; this.invalidate('Planner changed. Plan a new shot.'); }
@@ -944,6 +953,7 @@ export class InteractivePhysics {
       if (data.enabled !== true) return false;
       this.capabilities = data;
       this.planner = this.plannerOptions.defaultPlanner;
+      this.motionMode = this.motionOptions.defaultMode;
       this.publish({ state: 'idle', message: 'Place the bucket, then plan a shot.' });
       return true;
     } catch { return false; } // An older viewer remains usable without this optional API.
@@ -984,13 +994,14 @@ export class InteractivePhysics {
   }
   async drop() {
     if (!this.canDrop) return false;
-    const before = this.snapshot, epoch = this.epoch;
+    const before = this.snapshot, epoch = this.epoch, motionMode = this.motionMode;
     // Synchronous state change prevents a second click from submitting another drop.
     this.publish({ ...before, state: 'submitting_drop', message: 'Starting one native simulated drop…' });
     try {
-      const job = await this.json(`/api/interactive-physics/${encodeURIComponent(before.id)}/drop`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+      const job = await this.json(`/api/interactive-physics/${encodeURIComponent(before.id)}/drop`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(this.motionOptions.advertised ? {motion_mode:motionMode} : {}) });
       if (epoch !== this.epoch) return false;
       if (job.id !== before.id) throw Error('Drop response belongs to another plan.');
+      if(job.motion_mode && job.motion_mode!==motionMode)throw Error('Drop response belongs to another motion mode.');
       this.publish({ ...before, ...job, state: 'running', message: 'Running one native simulated drop…' });
       void this.poll(epoch, before.id, before.bucket_xy_m);
       return true;
@@ -2645,4 +2656,157 @@ export const {revisedRuleInteractiveReady, renderRevisedRuleInteractive} = (() =
     find('proof').textContent=`${raw.checks_count.toLocaleString()} independent evidence checks. Report ${raw.provenance.report_sha256}; audit ${raw.provenance.audit_sha256}; frozen positions ${raw.provenance.positions_sha256}; measured results ${raw.provenance.results_sha256}; source ${raw.provenance.source_sha256}.`;
   }
   return {revisedRuleInteractiveReady:ready,renderRevisedRuleInteractive:render};
+})();
+
+// Measured driven-arm replay. This validates recorded samples; it never plans or simulates.
+export function measuredMotionTrace(value) {
+  const trace=value?.motion_trace;
+  if(trace?.version!=='sircus-driven-motion-trace-v1'||typeof trace.released!=='boolean'
+    ||!Array.isArray(trace.frames)||trace.frames.length<2)return null;
+  if(trace.released?!Number.isFinite(trace.release_time):trace.release_time!==null)return null;
+  if(value.capture===true&&!trace.released)return null;
+  let previous=-Infinity,lengths=null;
+  for(const frame of trace.frames){
+    if(!Number.isFinite(frame.time)||frame.time<0||frame.time<=previous||typeof frame.phase!=='string'||!frame.phase.trim()
+      ||!vector(frame.ball,3)||!vector(frame.board_center_m,3)||!vector(frame.board_quaternion_wxyz,4)
+      ||Math.abs(Math.hypot(...frame.board_quaternion_wxyz)-1)>1e-3
+      ||!['q10','q14'].every(k=>Array.isArray(frame[k])&&frame[k].length>0&&frame[k].every(Number.isFinite))
+      ||!['link_positions10','link_positions14'].every(k=>Array.isArray(frame[k])&&frame[k].length>=2&&frame[k].every(p=>vector(p,3))))return null;
+    const sizes=['q10','q14','link_positions10','link_positions14'].map(k=>frame[k].length);
+    if(lengths&&sizes.some((size,i)=>size!==lengths[i]))return null;
+    lengths=sizes;previous=frame.time;
+  }
+  if(trace.released&&(trace.release_time<trace.frames[0].time||trace.release_time>trace.frames.at(-1).time))return null;
+  return trace;
+}
+
+// Replay uses the last measured sample at or before the requested time. No invented arm poses.
+export function measuredMotionFrame(trace,time) {
+  if(!trace?.frames?.length||!Number.isFinite(time))return null;
+  let low=0,high=trace.frames.length-1;
+  while(low<high){const mid=Math.ceil((low+high)/2);if(trace.frames[mid].time<=time)low=mid;else high=mid-1;}
+  return trace.frames[low];
+}
+
+export function measuredMotionMarkers(value) {
+  const trace=measuredMotionTrace(value);if(!trace)return [];
+  const names={home:'Home',approach:'Arm approach',settle:'Wait / settling',release_blocked:'Release withheld',flight:'Ball flight'};
+  const markers=[];let phase=null;
+  for(const frame of trace.frames)if(frame.phase!==phase){
+    phase=frame.phase;markers.push({time:frame.time,label:Object.hasOwn(names,phase)?names[phase]:`Measured phase: ${phase.replaceAll('_',' ')}`});
+  }
+  if(trace.released)markers.push({time:trace.release_time,label:'Release ball'});
+  return markers.sort((a,b)=>a.time-b.time);
+}
+
+export function motionMeasurementRows(value) {
+  const rows=[];
+  for(const [key,label] of [['approach_duration_s','Approach duration'],['settling_duration_s','Wait after planned arrival (includes batch synchronization)']])
+    if(Number.isFinite(value?.[key])&&value[key]>=0)rows.push([label,`${value[key].toFixed(2)} s`]);
+  const gate=value?.settle_gate;
+  for(const [key,label,scale,unit] of [
+    ['joint_error_rad','Largest joint error',180/Math.PI,'°'],['joint_velocity_rad_s','Largest joint speed',180/Math.PI,'°/s'],
+    ['board_position_error_m','Board position error',1000,'mm'],['dropper_position_error_m','Dropper position error',1000,'mm'],
+    ['board_rotation_error_rad','Board orientation error',180/Math.PI,'°'],['dropper_rotation_error_rad','Dropper orientation error',180/Math.PI,'°'],
+  ])if(Number.isFinite(gate?.[key])&&gate[key]>=0)rows.push([label,`${(gate[key]*scale).toFixed(2)} ${unit}`]);
+  return rows;
+}
+
+export function drivenReplayPointer(row) {
+  return !!row && typeof row.replay_url==='string' && /^\/api\/driven-replays\/[a-zA-Z0-9_-]{1,120}$/.test(row.replay_url)
+    && typeof row.replay_sha256==='string' && /^[a-f0-9]{64}$/.test(row.replay_sha256);
+}
+
+export function drivenReplayMatches(row,value) {
+  if(!value||!sameXY(value.bucket_xy_m,row.bucket_xy_m)||value.capture!==row.capture||value.provenance?.substeps!==64
+    ||!['completed','blocked'].includes(value.status))return false;
+  if(row.mode==='driven')return measuredMotionTrace(value)?.released===row.released
+    && (!row.released || value.status==='completed');
+  return row.mode==='held' && value.status==='completed' && row.released===true
+    && hasNativePreview({...value,status:'feasible'}) && Array.isArray(value.trajectory) && value.trajectory.length>1
+    && value.trajectory.every((frame,i)=>Number.isFinite(frame.time)&&frame.time>=0&&vector(frame.ball,3)&&(!i||frame.time>value.trajectory[i-1].time));
+}
+
+// Called only by an explicit replay click. Never attach these large frames to the polled report.
+export async function loadDrivenReplay(row,{fetcher=globalThis.fetch,subtle=globalThis.crypto?.subtle,signal}={}) {
+  if(row?.replay){if(!drivenReplayMatches(row,row.replay))throw Error('Recorded replay does not match the audited result.');return row.replay;}
+  if(!drivenReplayPointer(row))throw Error('No valid local replay file is available.');
+  if(!subtle?.digest)throw Error('This browser cannot verify the recorded replay checksum.');
+  const response=await fetcher(row.replay_url,{method:'GET',cache:'no-store',credentials:'same-origin',redirect:'error',signal});
+  if(!response.ok)throw Error('Recorded replay could not be loaded.');
+  const declared=Number(response.headers?.get('Content-Length'));
+  if(Number.isFinite(declared)&&declared>64*1024*1024)throw Error('Recorded replay is too large to display.');
+  const bytes=await response.arrayBuffer();
+  if(!bytes.byteLength||bytes.byteLength>64*1024*1024)throw Error('Recorded replay has an invalid size.');
+  const digest=[...new Uint8Array(await subtle.digest('SHA-256',bytes))].map(byte=>byte.toString(16).padStart(2,'0')).join('');
+  if(digest!==row.replay_sha256)throw Error('Recorded replay checksum does not match the audited file.');
+  let value;
+  try{value=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));}catch{throw Error('Recorded replay is not valid JSON.');}
+  if(!drivenReplayMatches(row,value))throw Error('Recorded replay does not match the target, outcome or measured motion.');
+  return value;
+}
+
+export const {drivenMotionComparisonReady,renderDrivenMotionComparison}=(()=>{
+  const VERSION='sircus-driven-motion-comparison-display-v1',MODES=['held','driven'];
+  const hash=v=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v);
+  const labels={held:'Held endpoints',driven:'Driven paths + settling'};
+  function ready(x){
+    if(x?.version!==VERSION||x.status!=='completed'||x.audit_status!=='passed'||x.positions!==10||x.physics_substeps!==64
+      ||x.training_performed!==false||!Number.isInteger(x.checks_count)||x.checks_count<1
+      ||!Array.isArray(x.results)||x.results.length!==20
+      ||!['report_sha256','audit_sha256','positions_sha256','source_sha256'].every(k=>hash(x.provenance?.[k])))return false;
+    const seen=new Set(),positions=new Map();
+    for(const r of x.results){
+      if(typeof r.case!=='string'||!r.case||!MODES.includes(r.mode)||seen.has(`${r.case}/${r.mode}`)||!vector(r.bucket_xy_m,2)
+        ||!hash(r.shot_sha256)||typeof r.capture!=='boolean'||typeof r.released!=='boolean'
+        ||!Number.isFinite(r.retention_s)||r.retention_s<0||typeof r.outcome!=='string'||!r.outcome
+        ||!Number.isFinite(r.duration_s)||r.duration_s<0||r.capture&&(!r.released||r.retention_s<1-1e-12)
+        ||!r.released&&(r.capture||r.retention_s!==0))return false;
+      const signature=JSON.stringify([r.bucket_xy_m,r.shot_sha256]);
+      if(positions.has(r.case)&&positions.get(r.case)!==signature)return false;
+      positions.set(r.case,signature);seen.add(`${r.case}/${r.mode}`);
+    }
+    return positions.size===10&&new Set(x.results.map(r=>JSON.stringify(r.bucket_xy_m))).size===10;
+  }
+  function outcome(r){return !r.released?'Not released':r.capture?'Capture':r.outcome==='invalid_physics'?'Invalid physics':'Released · no capture';}
+  const replayReady=row=>row.replay?drivenReplayMatches(row,row.replay):drivenReplayPointer(row);
+  const cache=new WeakMap();
+  function render(root,raw,onReplay){
+    if(!root)return;root.hidden=raw?.version!==VERSION;if(root.hidden)return;
+    const signature=JSON.stringify(raw);if(cache.get(root)===signature)return;cache.set(root,signature);
+    const find=k=>root.querySelector(`[data-driven-motion="${k}"]`),doc=root.ownerDocument;
+    for(const k of ['counts','positions'])find(k).replaceChildren();
+    for(const k of ['status','summary','scope','proof'])find(k).textContent='';
+    if(!ready(raw)){find('status').textContent='Driven-motion comparison is pending its completed independent audit.';return;}
+    const el=(parent,tag,text)=>{const n=doc.createElement(tag);if(text!==undefined)n.textContent=String(text);parent.append(n);return n;};
+    const table=(slot,heads,rows)=>{const t=el(find(slot),'table'),h=el(el(t,'thead'),'tr'),b=el(t,'tbody');heads.forEach(s=>{el(h,'th',s).scope='col';});rows.forEach(row=>{const tr=el(b,'tr');row.forEach((s,i)=>{const c=el(tr,i?'td':'th');if(typeof s==='function')s(c);else c.textContent=String(s);if(!i)c.scope='row';});});};
+    const rows=m=>raw.results.filter(r=>r.mode===m),n=(m,test)=>rows(m).filter(test).length;
+    const counts=Object.fromEntries(MODES.map(m=>[m,n(m,r=>r.capture)]));
+    find('status').textContent='Same ten bucket positions · same selected shots · 64 substeps · audit passed';
+    find('summary').textContent=`Holding the arms at their checked final poses captured ${counts.held}/10. Driving both arms along their checked paths, waiting for settling, then releasing captured ${counts.driven}/10. A refused release counts as an unsuccessful attempt. No new model was trained.`;
+    table('counts',['Result',...MODES.map(m=>labels[m])],[
+      ['Captures / 10 requested shots',...MODES.map(m=>`${counts[m]} / 10`)],
+      ['Released',...MODES.map(m=>n(m,r=>r.released))],
+      ['Not released',...MODES.map(m=>n(m,r=>!r.released))],
+      ['Released without capture',...MODES.map(m=>n(m,r=>r.released&&!r.capture))],
+      ['Mean simulated sequence (s)',...MODES.map(m=>(rows(m).reduce((s,r)=>s+r.duration_s,0)/10).toFixed(2))],
+    ]);
+    const replayButton=(row)=>(cell)=>{
+      el(cell,'span',outcome(row));
+      if(typeof onReplay==='function'&&replayReady(row)){
+        const button=el(cell,'button',row.mode==='driven'?'Replay full motion':'Replay held shot');button.type='button';button.className='quiet';
+        button.onclick=()=>onReplay(row);
+      }
+      if(!row.released)el(cell,'small',` · ${(row.reason||'Settling or motion validation did not permit release.').replaceAll('_',' ')}`);
+      const measured=motionMeasurementRows(row.replay||row);
+      if(measured.length){const details=el(cell,'details');el(details,'summary','Motion time and final settling errors');for(const [label,value] of measured)el(details,'p',`${label}: ${value}`);}
+    };
+    table('positions',['Bucket X, Y (mm)','Held endpoints','Driven motion'],[...new Set(raw.results.map(r=>r.case))].map(id=>{
+      const [held,driven]=MODES.map(m=>raw.results.find(r=>r.case===id&&r.mode===m));
+      return [held.bucket_xy_m.map(v=>(v*1000).toFixed(1)).join(', '),replayButton(held),replayButton(driven)];
+    }));
+    find('scope').textContent='The previous interactive acceptance result remains 9/10 and is shown below as historical evidence. This paired test isolates actual arm movement using the same ten targets and shot settings. Full-motion playback uses measured joint/link and board poses, including settling and ball flight; simplified meshes are a viewer, not a new simulation. A kinematically carried ball during setup is not a tested grasp or pickup. No camera perception or physical robot is involved.';
+    find('proof').textContent=`${raw.checks_count.toLocaleString()} independent checks. Report ${raw.provenance.report_sha256}; audit ${raw.provenance.audit_sha256}; positions ${raw.provenance.positions_sha256}; source ${raw.provenance.source_sha256}.`;
+  }
+  return {drivenMotionComparisonReady:ready,renderDrivenMotionComparison:render};
 })();

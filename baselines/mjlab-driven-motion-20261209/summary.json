@@ -1,0 +1,218 @@
+{
+  "version": "sircus-driven-motion-baseline-summary-v1",
+  "date": "2026-12-09",
+  "status": "completed",
+  "audit_status": "passed",
+  "checks_count": 16704,
+  "positions": 10,
+  "position_scope": "Previously inspected positions and exact selected shots from the earlier revised UI acceptance; not fresh generalization targets",
+  "physics_substeps": 64,
+  "training_performed": false,
+  "methods": {
+    "held": {
+      "attempts": 10,
+      "releases": 10,
+      "captures": 9,
+      "blocked": 0,
+      "invalid_physics": 0,
+      "capture_routes": {
+        "direct": 6,
+        "table_assisted": 2,
+        "robot_assisted": 1
+      },
+      "batch_execution_wall_s": 42.127758945993264
+    },
+    "driven": {
+      "attempts": 10,
+      "releases": 10,
+      "captures": 7,
+      "blocked": 0,
+      "invalid_physics": 0,
+      "capture_routes": {
+        "direct": 6,
+        "table_assisted": 1
+      },
+      "batch_execution_wall_s": 606.6355606729994
+    }
+  },
+  "paired": {
+    "both": 7,
+    "held_only": 2,
+    "driven_only": 0,
+    "neither": 1
+  },
+  "historical_held_acceptance": {
+    "captures": 9,
+    "attempts": 10,
+    "scope": "Preserved separately; not the fresh held controls in this test"
+  },
+  "cases": [
+    {
+      "case": "01",
+      "bucket_xy_m": [
+        0.3386040539466571,
+        -0.362789334439759
+      ],
+      "shot_sha256": "36ef641d304ba5bdeef6d9f4a0c8d4a98b4fec4c4d24f05c7d4451b185ddb764",
+      "held_capture": true,
+      "driven_capture": true,
+      "held_outcome": "direct",
+      "driven_outcome": "direct"
+    },
+    {
+      "case": "02",
+      "bucket_xy_m": [
+        0.9864227914018793,
+        -0.3173192117398081
+      ],
+      "shot_sha256": "80d9bc8bd7e864042a8979992e4c31f3096bfadcf68ecc2a3eadc4d3ec3932f7",
+      "held_capture": true,
+      "driven_capture": true,
+      "held_outcome": "table_assisted",
+      "driven_outcome": "table_assisted"
+    },
+    {
+      "case": "03",
+      "bucket_xy_m": [
+        0.4322791783312283,
+        -0.06329365984678435
+      ],
+      "shot_sha256": "de2a820b5dc22b94f0f55cf57dd6c36b8d47d6b701d71d9157251cb1b2c97498",
+      "held_capture": true,
+      "driven_capture": true,
+      "held_outcome": "direct",
+      "driven_outcome": "direct"
+    },
+    {
+      "case": "04",
+      "bucket_xy_m": [
+        0.9318996589496261,
+        -0.04985454102169855
+      ],
+      "shot_sha256": "a2bf414f9f6d7ee5801881abd8eccdee574bf797f824a10c72f81d002ef7acec",
+      "held_capture": true,
+      "driven_capture": false,
+      "held_outcome": "robot_assisted",
+      "driven_outcome": "flight_miss"
+    },
+    {
+      "case": "05",
+      "bucket_xy_m": [
+        0.12202417747181853,
+        -0.17606665724155485
+      ],
+      "shot_sha256": "2e20af12ee8a31df75d208577e5d9e28023765f97f9a8a943cb66004633092e1",
+      "held_capture": true,
+      "driven_capture": true,
+      "held_outcome": "direct",
+      "driven_outcome": "direct"
+    },
+    {
+      "case": "06",
+      "bucket_xy_m": [
+        1.1889676907909574,
+        -0.1835674268034744
+      ],
+      "shot_sha256": "05a534e00c7ccafedebcd9d9a2d562e9c992305132dbef854dcfb87035be45e6",
+      "held_capture": true,
+      "driven_capture": false,
+      "held_outcome": "table_assisted",
+      "driven_outcome": "flight_miss"
+    },
+    {
+      "case": "07",
+      "bucket_xy_m": [
+        0.5567235312317556,
+        -0.6267466056307327
+      ],
+      "shot_sha256": "b88c9310876f110b72667e55a08440d0b491eaea9364623661659513fc07a1a5",
+      "held_capture": true,
+      "driven_capture": true,
+      "held_outcome": "direct",
+      "driven_outcome": "direct"
+    },
+    {
+      "case": "08",
+      "bucket_xy_m": [
+        0.8051232798642589,
+        0.2073529107023634
+      ],
+      "shot_sha256": "e97681f3c88470ad010079f28c908b9c1f4d668cabdec9e00eefa22791961bd3",
+      "held_capture": true,
+      "driven_capture": true,
+      "held_outcome": "direct",
+      "driven_outcome": "direct"
+    },
+    {
+      "case": "09",
+      "bucket_xy_m": [
+        0.22335606924219464,
+        -0.04736707397607298
+      ],
+      "shot_sha256": "054576a13bc9ec7c05d2aa74248f3d596257797fe9688eb9cb0359f41923bd77",
+      "held_capture": true,
+      "driven_capture": true,
+      "held_outcome": "direct",
+      "driven_outcome": "direct"
+    },
+    {
+      "case": "10",
+      "bucket_xy_m": [
+        1.1648010763056866,
+        0.1342459146511199
+      ],
+      "shot_sha256": "e63626168e365728606a3a1d1b937a0e546015fa25a2ffa2eeed8a87c8df63c2",
+      "held_capture": false,
+      "driven_capture": false,
+      "held_outcome": "flight_miss",
+      "driven_outcome": "flight_miss"
+    }
+  ],
+  "provenance": {
+    "report_sha256": "5a9e60cc4589d4d8a2c81a98226df93fd2d7311af71e13ac28239ed0bb20d4c6",
+    "audit_sha256": "d6c2c0859bee337c659c8092ffda71dcde24cfaf9bb351ae5ad2869db3898efe",
+    "positions_sha256": "6877ee1730c68f33edd703d9a625ce8396edf28e4fe40de624dd26479ad5a4d7",
+    "replay_manifest_sha256": "eb23ffe412593e9dc8be57dc76e8e658982ca727e3d565adf28cfa58c031c8fa",
+    "source_sha256": "82b0c0454dcfab3897d57b5eb3410515ca473a8e55ff7e9d4a3f721acac5fe6f",
+    "contract_sha256": "6fea10d9fcf2cb73a5acbc4780c2824ddcdc955d23716638a02133b601e681dd"
+  },
+  "limitations": [
+    "One attempt per mode at each of ten known positions; no repeated reliability or generalization claim",
+    "Ball carried kinematically before release; no grasp acquisition or pickup simulation",
+    "Actual arm motion and settling recorded, with finite sampled geometry checks rather than a continuous clearance guarantee",
+    "No camera perception or physical robot validation"
+  ],
+  "recommendation": "Keep endpoint-held execution as default; expose driven mode explicitly and diagnose losses at cases 04 and 06 before promotion",
+  "diagnosis": {
+    "status": "read_only_paired_trace_observations",
+    "causal_intervention_performed": false,
+    "release_position_error_bound_mm": 0.1,
+    "cases": [
+      {
+        "case": "04",
+        "board_recoil_mm": 2.48,
+        "upward_rebound_velocity_m_s": {
+          "held": 0.834,
+          "driven": 0.71
+        },
+        "contact_observation": "Earlier board-arm link3 contact"
+      },
+      {
+        "case": "06",
+        "board_recoil_mm": 1.98,
+        "upward_rebound_velocity_m_s": {
+          "held": 0.667,
+          "driven": 0.574
+        },
+        "contact_observation": "New board-arm link3 contact before the table bounce"
+      }
+    ],
+    "scope": "Rounded observed differences; later robot contacts are allowed, and the misses failed capture rather than route admissibility.",
+    "artifact": "diagnosis.json",
+    "artifact_sha256": "ba7cf65d9775c87ae03b793baf613dc0841ff36bcfa2aa4d7b13864ca43c8e40",
+    "script": "diagnosis.py",
+    "script_sha256": "0a530dd507aa7743b9a0a1fea99cd4c2192557f5612e487da956fd9b6a5221be",
+    "contact_identity_scope": "Native aggregate force measures contact timing. CPU forward geometry reconstructs link3 identity from measured/interpolated joint states.",
+    "velocity_scope": "First recorded state after the first board-contact episode."
+  }
+}
