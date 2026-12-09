@@ -206,10 +206,12 @@ class MenuTests(unittest.TestCase):
         candidate['id']='baseline-copy'
         rows=self.menu([candidate])
         self.assertEqual(sum(plan.key(row)==plan.key(candidate) for row in rows),1)
-        self.layout['bucket_xy_m']=[1.3,-.2]
+        # Full translations now request board X=1.10..1.1105 m, beyond
+        # the 1.04 m bound; fixed and half-translated versions remain valid.
+        self.layout['bucket_xy_m']=[1.4,-.2]
         rows=self.menu([])
-        self.assertLess(len(rows),66)
-        self.assertTrue(rows)
+        self.assertEqual(len(rows),44)
+        self.assertEqual({row['transfer_fraction'] for row in rows},{0.,.5})
         for row in rows:
             self.assertTrue(all(lo<=v<=hi for v,lo,hi in zip(row['values'],plan.WIDE_BOUNDS['low'],plan.WIDE_BOUNDS['high'])))
 
