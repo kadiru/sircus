@@ -1,0 +1,1091 @@
+{
+  "version": "sircus-confirmed-seed-comparison-display-v1",
+  "status": "completed",
+  "phase": "completed",
+  "audit_status": "passed",
+  "positions": 50,
+  "physics_substeps": 64,
+  "attempts_per_position": 1,
+  "frozen_before_test": true,
+  "planning_budget_s": 30.0,
+  "confirmed_settings_count": 22,
+  "confirmed_sources_sha256": "d434fe0ea9d25411064a4576b365bdd22efe2a1442c0e06e5515a1e8dff53071",
+  "methods": [
+    {
+      "id": "current",
+      "attempts": 50,
+      "releases": 49,
+      "captures": 41,
+      "setup_rejections": 1,
+      "released_misses": 8,
+      "invalid_physics": 0,
+      "routes": {
+        "direct": 32,
+        "table_assisted": 9,
+        "robot_assisted": 0,
+        "mixed_assisted": 0,
+        "other_assisted": 0
+      },
+      "decision_s": {
+        "mean": 11.00310538339998,
+        "median": 6.2427325490000385,
+        "p90": 30.0
+      },
+      "request_s": {
+        "mean": 11.261554862880011,
+        "median": 6.254756120499906,
+        "p90": 30.04808537300005
+      },
+      "checkpoint_sha256": "3ea83197149204bb92782f9efd9a7ee985d6c7bbbfb0823bd068642eebdd1a1e"
+    },
+    {
+      "id": "expanded",
+      "attempts": 50,
+      "releases": 50,
+      "captures": 39,
+      "setup_rejections": 0,
+      "released_misses": 11,
+      "invalid_physics": 0,
+      "routes": {
+        "direct": 29,
+        "table_assisted": 10,
+        "robot_assisted": 0,
+        "mixed_assisted": 0,
+        "other_assisted": 0
+      },
+      "decision_s": {
+        "mean": 11.556950911200019,
+        "median": 6.892605883499982,
+        "p90": 30.0
+      },
+      "request_s": {
+        "mean": 11.815159451580003,
+        "median": 7.327476027500097,
+        "p90": 30.036407803000657
+      },
+      "checkpoint_sha256": "3ea83197149204bb92782f9efd9a7ee985d6c7bbbfb0823bd068642eebdd1a1e"
+    }
+  ],
+  "results": [
+    {
+      "id": "confirmed-seed-test-00",
+      "bucket_xy_m": [
+        0.18452819282678157,
+        -0.512329266130009
+      ],
+      "current": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 2.7255583880000813,
+        "request_s": 2.7269599090000156
+      },
+      "expanded": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 6.17954696400011,
+        "request_s": 6.183689543000128
+      }
+    },
+    {
+      "id": "confirmed-seed-test-01",
+      "bucket_xy_m": [
+        0.20821259314783416,
+        -0.6129644721981894
+      ],
+      "current": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 2.4685365829996044,
+        "request_s": 2.469784064999658
+      },
+      "expanded": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 8.910740864999752,
+        "request_s": 8.918636252999931
+      }
+    },
+    {
+      "id": "confirmed-seed-test-02",
+      "bucket_xy_m": [
+        0.3489779085201332,
+        -0.48821945837569286
+      ],
+      "current": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 8.439689445999647,
+        "request_s": 8.444523491999917
+      },
+      "expanded": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 8.580533577000097,
+        "request_s": 8.586789156000123
+      }
+    },
+    {
+      "id": "confirmed-seed-test-03",
+      "bucket_xy_m": [
+        0.3984926441058245,
+        -0.5983382963496479
+      ],
+      "current": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 3.5103810460000204,
+        "request_s": 3.5121475280002414
+      },
+      "expanded": {
+        "outcome": "flight miss",
+        "route": null,
+        "decision_s": 8.685327267000048,
+        "request_s": 8.692779119000079
+      }
+    },
+    {
+      "id": "confirmed-seed-test-04",
+      "bucket_xy_m": [
+        0.6204652554888193,
+        -0.5273821724479246
+      ],
+      "current": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 2.8761817800000244,
+        "request_s": 2.87798923299988
+      },
+      "expanded": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 3.570112757000061,
+        "request_s": 3.573638926000058
+      }
+    },
+    {
+      "id": "confirmed-seed-test-05",
+      "bucket_xy_m": [
+        0.651498248772612,
+        -0.5979639768111953
+      ],
+      "current": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 2.508472619999793,
+        "request_s": 2.50990433700008
+      },
+      "expanded": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 3.152670652999859,
+        "request_s": 3.1552931960000024
+      }
+    },
+    {
+      "id": "confirmed-seed-test-06",
+      "bucket_xy_m": [
+        0.7389257060812865,
+        -0.5485981885306086
+      ],
+      "current": {
+        "outcome": "capture",
+        "route": "table_assisted",
+        "decision_s": 8.48557384500009,
+        "request_s": 8.493169359000149
+      },
+      "expanded": {
+        "outcome": "capture",
+        "route": "table_assisted",
+        "decision_s": 10.695970775000205,
+        "request_s": 10.709535608999886
+      }
+    },
+    {
+      "id": "confirmed-seed-test-07",
+      "bucket_xy_m": [
+        0.7430691117665222,
+        -0.6409379890342043
+      ],
+      "current": {
+        "outcome": "capture",
+        "route": "table_assisted",
+        "decision_s": 2.5991762049998215,
+        "request_s": 2.6004171790000328
+      },
+      "expanded": {
+        "outcome": "capture",
+        "route": "table_assisted",
+        "decision_s": 7.004153723999934,
+        "request_s": 7.0115713289997075
+      }
+    },
+    {
+      "id": "confirmed-seed-test-08",
+      "bucket_xy_m": [
+        0.9821554336007932,
+        -0.5534233800050282
+      ],
+      "current": {
+        "outcome": "capture",
+        "route": "table_assisted",
+        "decision_s": 3.68453633099989,
+        "request_s": 3.685714853999798
+      },
+      "expanded": {
+        "outcome": "capture",
+        "route": "table_assisted",
+        "decision_s": 7.531664127000113,
+        "request_s": 7.535065040000063
+      }
+    },
+    {
+      "id": "confirmed-seed-test-09",
+      "bucket_xy_m": [
+        0.9568309131241157,
+        -0.6079709467683606
+      ],
+      "current": {
+        "outcome": "capture",
+        "route": "table_assisted",
+        "decision_s": 14.602854370999921,
+        "request_s": 14.60598074299969
+      },
+      "expanded": {
+        "outcome": "capture",
+        "route": "table_assisted",
+        "decision_s": 27.33194583700015,
+        "request_s": 27.340986025999882
+      }
+    },
+    {
+      "id": "confirmed-seed-test-10",
+      "bucket_xy_m": [
+        1.130300390249764,
+        -0.539699993232971
+      ],
+      "current": {
+        "outcome": "capture",
+        "route": "table_assisted",
+        "decision_s": 18.840330859999995,
+        "request_s": 18.850521458999992
+      },
+      "expanded": {
+        "outcome": "capture",
+        "route": "table_assisted",
+        "decision_s": 30.0,
+        "request_s": 30.030505630000334
+      }
+    },
+    {
+      "id": "confirmed-seed-test-11",
+      "bucket_xy_m": [
+        1.2165616655459657,
+        -0.4726176741071356
+      ],
+      "current": {
+        "outcome": "capture",
+        "route": "table_assisted",
+        "decision_s": 19.111637510000037,
+        "request_s": 19.12604465000004
+      },
+      "expanded": {
+        "outcome": "capture",
+        "route": "table_assisted",
+        "decision_s": 30.0,
+        "request_s": 30.03535842500014
+      }
+    },
+    {
+      "id": "confirmed-seed-test-12",
+      "bucket_xy_m": [
+        0.19998630056589745,
+        -0.3617043765579212
+      ],
+      "current": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 6.276131183999951,
+        "request_s": 6.279881934000059
+      },
+      "expanded": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 14.902786298000137,
+        "request_s": 14.916462321999916
+      }
+    },
+    {
+      "id": "confirmed-seed-test-13",
+      "bucket_xy_m": [
+        0.14339806651451,
+        -0.3395603144513184
+      ],
+      "current": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 2.8244796990002214,
+        "request_s": 2.891541272000268
+      },
+      "expanded": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 2.9745880069999657,
+        "request_s": 4.112657621999915
+      }
+    },
+    {
+      "id": "confirmed-seed-test-14",
+      "bucket_xy_m": [
+        0.3683334698115452,
+        -0.3189670861188986
+      ],
+      "current": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 4.397122493999632,
+        "request_s": 4.398995636000109
+      },
+      "expanded": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 5.595215280000048,
+        "request_s": 5.59859029800009
+      }
+    },
+    {
+      "id": "confirmed-seed-test-15",
+      "bucket_xy_m": [
+        0.35552397838596383,
+        -0.4186777060204674
+      ],
+      "current": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 11.112095442000282,
+        "request_s": 11.118017610999686
+      },
+      "expanded": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 6.329440488999808,
+        "request_s": 6.3348632970000835
+      }
+    },
+    {
+      "id": "confirmed-seed-test-16",
+      "bucket_xy_m": [
+        0.5942636321450814,
+        -0.31493305647043685
+      ],
+      "current": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 3.968606343999909,
+        "request_s": 3.971011282999825
+      },
+      "expanded": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 2.481420419999722,
+        "request_s": 2.484460415000285
+      }
+    },
+    {
+      "id": "confirmed-seed-test-17",
+      "bucket_xy_m": [
+        0.5995630267639435,
+        -0.3112381357599235
+      ],
+      "current": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 3.5480659390000255,
+        "request_s": 3.550626596999791
+      },
+      "expanded": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 2.4837910890000785,
+        "request_s": 2.486500218999936
+      }
+    },
+    {
+      "id": "confirmed-seed-test-18",
+      "bucket_xy_m": [
+        0.7610888433105664,
+        -0.2834787800979224
+      ],
+      "current": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 2.5565985049997835,
+        "request_s": 2.5584069380001893
+      },
+      "expanded": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 3.970715800999642,
+        "request_s": 3.975841233999745
+      }
+    },
+    {
+      "id": "confirmed-seed-test-19",
+      "bucket_xy_m": [
+        0.8465599360267423,
+        -0.34755293615752136
+      ],
+      "current": {
+        "outcome": "capture",
+        "route": "table_assisted",
+        "decision_s": 9.698729063999963,
+        "request_s": 10.941391786000167
+      },
+      "expanded": {
+        "outcome": "capture",
+        "route": "table_assisted",
+        "decision_s": 4.260188299999754,
+        "request_s": 5.511007131000042
+      }
+    },
+    {
+      "id": "confirmed-seed-test-20",
+      "bucket_xy_m": [
+        0.9247885951252985,
+        -0.32766762336818034
+      ],
+      "current": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 4.82366958700004,
+        "request_s": 6.071481660000245
+      },
+      "expanded": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 4.787336533000143,
+        "request_s": 6.038317255000038
+      }
+    },
+    {
+      "id": "confirmed-seed-test-21",
+      "bucket_xy_m": [
+        0.9256082999910071,
+        -0.4088513862300068
+      ],
+      "current": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 3.6820210579999184,
+        "request_s": 3.755175571000109
+      },
+      "expanded": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 4.633485867000218,
+        "request_s": 5.725249602000076
+      }
+    },
+    {
+      "id": "confirmed-seed-test-22",
+      "bucket_xy_m": [
+        1.1181339106331012,
+        -0.2662619954861737
+      ],
+      "current": {
+        "outcome": "capture",
+        "route": "table_assisted",
+        "decision_s": 14.695709045000058,
+        "request_s": 14.700216439000087
+      },
+      "expanded": {
+        "outcome": "capture",
+        "route": "table_assisted",
+        "decision_s": 26.18491599400022,
+        "request_s": 26.1987787500002
+      }
+    },
+    {
+      "id": "confirmed-seed-test-23",
+      "bucket_xy_m": [
+        1.1910015497894826,
+        -0.41401297178551977
+      ],
+      "current": {
+        "outcome": "capture",
+        "route": "table_assisted",
+        "decision_s": 2.248636728999827,
+        "request_s": 2.2500227599998652
+      },
+      "expanded": {
+        "outcome": "capture",
+        "route": "table_assisted",
+        "decision_s": 2.746574234000036,
+        "request_s": 2.7490098299999772
+      }
+    },
+    {
+      "id": "confirmed-seed-test-24",
+      "bucket_xy_m": [
+        0.2208752324146731,
+        -0.06637772602237565
+      ],
+      "current": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 3.660074639999948,
+        "request_s": 3.6616789449999487
+      },
+      "expanded": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 8.471064979999937,
+        "request_s": 8.478746357000091
+      }
+    },
+    {
+      "id": "confirmed-seed-test-25",
+      "bucket_xy_m": [
+        0.15994943260836106,
+        -0.1799322816619615
+      ],
+      "current": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 4.719508062999921,
+        "request_s": 4.7225568230001045
+      },
+      "expanded": {
+        "outcome": "flight miss",
+        "route": null,
+        "decision_s": 3.823335158000191,
+        "request_s": 3.8261787040000854
+      }
+    },
+    {
+      "id": "confirmed-seed-test-26",
+      "bucket_xy_m": [
+        0.3620334959113132,
+        -0.12279284749261339
+      ],
+      "current": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 3.3979824709999775,
+        "request_s": 3.3989985490002255
+      },
+      "expanded": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 3.341544892999991,
+        "request_s": 3.3437934419998783
+      }
+    },
+    {
+      "id": "confirmed-seed-test-27",
+      "bucket_xy_m": [
+        0.41200786208781737,
+        0.016966753076004204
+      ],
+      "current": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 3.872601209000095,
+        "request_s": 3.8742433399997935
+      },
+      "expanded": {
+        "outcome": "flight miss",
+        "route": null,
+        "decision_s": 6.78105804300003,
+        "request_s": 6.786305419999735
+      }
+    },
+    {
+      "id": "confirmed-seed-test-28",
+      "bucket_xy_m": [
+        0.5922105420995815,
+        -0.06158185385043388
+      ],
+      "current": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 25.49364936200027,
+        "request_s": 26.614926796999953
+      },
+      "expanded": {
+        "outcome": "flight miss",
+        "route": null,
+        "decision_s": 7.545676430000185,
+        "request_s": 7.547263960999771
+      }
+    },
+    {
+      "id": "confirmed-seed-test-29",
+      "bucket_xy_m": [
+        0.6412176466625124,
+        0.013914144556097907
+      ],
+      "current": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 30.0,
+        "request_s": 31.242929894000554
+      },
+      "expanded": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 30.0,
+        "request_s": 31.264790816999266
+      }
+    },
+    {
+      "id": "confirmed-seed-test-30",
+      "bucket_xy_m": [
+        0.7871652774056349,
+        -0.0960039850893094
+      ],
+      "current": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 30.0,
+        "request_s": 30.031269934000193
+      },
+      "expanded": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 30.0,
+        "request_s": 30.02514313699976
+      }
+    },
+    {
+      "id": "confirmed-seed-test-31",
+      "bucket_xy_m": [
+        0.7273336933039602,
+        -0.13277592075464617
+      ],
+      "current": {
+        "outcome": "flight miss",
+        "route": null,
+        "decision_s": 6.960978139999952,
+        "request_s": 6.963876156999959
+      },
+      "expanded": {
+        "outcome": "flight miss",
+        "route": null,
+        "decision_s": 5.731842772000164,
+        "request_s": 5.737022824000178
+      }
+    },
+    {
+      "id": "confirmed-seed-test-32",
+      "bucket_xy_m": [
+        0.9594816150802981,
+        -0.034277976982636724
+      ],
+      "current": {
+        "outcome": "flight miss",
+        "route": null,
+        "decision_s": 30.0,
+        "request_s": 31.15116045800005
+      },
+      "expanded": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 30.0,
+        "request_s": 30.036407803000657
+      }
+    },
+    {
+      "id": "confirmed-seed-test-33",
+      "bucket_xy_m": [
+        0.9290340845830596,
+        -0.10535931201892662
+      ],
+      "current": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 15.338415666999936,
+        "request_s": 15.342056168
+      },
+      "expanded": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 19.127295917000083,
+        "request_s": 19.13474071499968
+      }
+    },
+    {
+      "id": "confirmed-seed-test-34",
+      "bucket_xy_m": [
+        1.1171437788300418,
+        -0.11874874406457636
+      ],
+      "current": {
+        "outcome": "flight miss",
+        "route": null,
+        "decision_s": 30.0,
+        "request_s": 31.269990845999928
+      },
+      "expanded": {
+        "outcome": "capture",
+        "route": "table_assisted",
+        "decision_s": 6.454138766999677,
+        "request_s": 7.706167266999728
+      }
+    },
+    {
+      "id": "confirmed-seed-test-35",
+      "bucket_xy_m": [
+        1.1829668467087842,
+        -0.16830525537944946
+      ],
+      "current": {
+        "outcome": "flight miss",
+        "route": null,
+        "decision_s": 30.0,
+        "request_s": 30.05666256099994
+      },
+      "expanded": {
+        "outcome": "flight miss",
+        "route": null,
+        "decision_s": 30.0,
+        "request_s": 30.056761508999898
+      }
+    },
+    {
+      "id": "confirmed-seed-test-36",
+      "bucket_xy_m": [
+        0.2420892564116874,
+        0.13117989219900647
+      ],
+      "current": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 6.245697355000175,
+        "request_s": 6.248407290999694
+      },
+      "expanded": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 4.340234521000184,
+        "request_s": 4.346264652000173
+      }
+    },
+    {
+      "id": "confirmed-seed-test-37",
+      "bucket_xy_m": [
+        0.1341201122568333,
+        0.2434562245899692
+      ],
+      "current": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 4.600053264000053,
+        "request_s": 5.853186139000172
+      },
+      "expanded": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 4.6750782700000855,
+        "request_s": 5.919931961000202
+      }
+    },
+    {
+      "id": "confirmed-seed-test-38",
+      "bucket_xy_m": [
+        0.3794859872472064,
+        0.14445036492559096
+      ],
+      "current": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 3.9159479400000237,
+        "request_s": 3.917471158999888
+      },
+      "expanded": {
+        "outcome": "flight miss",
+        "route": null,
+        "decision_s": 7.856432613999914,
+        "request_s": 7.862239975000193
+      }
+    },
+    {
+      "id": "confirmed-seed-test-39",
+      "bucket_xy_m": [
+        0.4534289184596395,
+        0.21512700170864582
+      ],
+      "current": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 3.706776846000139,
+        "request_s": 3.708443594000073
+      },
+      "expanded": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 7.091867508000178,
+        "request_s": 7.095491054000377
+      }
+    },
+    {
+      "id": "confirmed-seed-test-40",
+      "bucket_xy_m": [
+        0.5387502856929672,
+        0.08243221990878385
+      ],
+      "current": {
+        "outcome": "setup refused",
+        "route": null,
+        "decision_s": 30.0,
+        "request_s": 30.027159271000073
+      },
+      "expanded": {
+        "outcome": "flight miss",
+        "route": null,
+        "decision_s": 14.720243687999755,
+        "request_s": 14.72415180500002
+      }
+    },
+    {
+      "id": "confirmed-seed-test-41",
+      "bucket_xy_m": [
+        0.663705597958663,
+        0.24047393074088366
+      ],
+      "current": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 6.258373194999876,
+        "request_s": 6.261104950000117
+      },
+      "expanded": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 10.086770432999856,
+        "request_s": 10.09194780000007
+      }
+    },
+    {
+      "id": "confirmed-seed-test-42",
+      "bucket_xy_m": [
+        0.7307110713885671,
+        0.1669706338375696
+      ],
+      "current": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 5.568226430000323,
+        "request_s": 6.82559308000009
+      },
+      "expanded": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 6.678326639000261,
+        "request_s": 7.93205763900005
+      }
+    },
+    {
+      "id": "confirmed-seed-test-43",
+      "bucket_xy_m": [
+        0.7538078461505956,
+        0.2272501883250849
+      ],
+      "current": {
+        "outcome": "flight miss",
+        "route": null,
+        "decision_s": 10.146905755999796,
+        "request_s": 11.389418783999645
+      },
+      "expanded": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 3.635213016999842,
+        "request_s": 4.7818486139995
+      }
+    },
+    {
+      "id": "confirmed-seed-test-44",
+      "bucket_xy_m": [
+        0.9934449970280481,
+        0.19014738180812385
+      ],
+      "current": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 3.0392927859998053,
+        "request_s": 3.0425757019997945
+      },
+      "expanded": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 2.502878019000036,
+        "request_s": 2.5044753779998246
+      }
+    },
+    {
+      "id": "confirmed-seed-test-45",
+      "bucket_xy_m": [
+        0.92394112347301,
+        0.23490954198096722
+      ],
+      "current": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 6.239767742999902,
+        "request_s": 6.24239143900013
+      },
+      "expanded": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 6.252274521000345,
+        "request_s": 6.255531560000236
+      }
+    },
+    {
+      "id": "confirmed-seed-test-46",
+      "bucket_xy_m": [
+        1.1248586504698483,
+        0.13997012356376176
+      ],
+      "current": {
+        "outcome": "flight miss",
+        "route": null,
+        "decision_s": 30.0,
+        "request_s": 30.047874736000267
+      },
+      "expanded": {
+        "outcome": "flight miss",
+        "route": null,
+        "decision_s": 30.0,
+        "request_s": 30.038937110999996
+      }
+    },
+    {
+      "id": "confirmed-seed-test-47",
+      "bucket_xy_m": [
+        1.088993930227208,
+        0.21599182833597821
+      ],
+      "current": {
+        "outcome": "flight miss",
+        "route": null,
+        "decision_s": 30.0,
+        "request_s": 30.18080094700008
+      },
+      "expanded": {
+        "outcome": "flight miss",
+        "route": null,
+        "decision_s": 30.0,
+        "request_s": 30.188242487000025
+      }
+    },
+    {
+      "id": "confirmed-seed-test-48",
+      "bucket_xy_m": [
+        0.1934544110210122,
+        -0.08326657288308059
+      ],
+      "current": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 7.3062242280002465,
+        "request_s": 8.564953911999964
+      },
+      "expanded": {
+        "outcome": "capture",
+        "route": "direct",
+        "decision_s": 5.739144512000166,
+        "request_s": 7.119887015000131
+      }
+    },
+    {
+      "id": "confirmed-seed-test-49",
+      "bucket_xy_m": [
+        1.1172497176142762,
+        0.0007926125321666699
+      ],
+      "current": {
+        "outcome": "flight miss",
+        "route": null,
+        "decision_s": 30.0,
+        "request_s": 30.04808537300005
+      },
+      "expanded": {
+        "outcome": "flight miss",
+        "route": null,
+        "decision_s": 30.0,
+        "request_s": 30.04805734499996
+      }
+    }
+  ],
+  "paired": {
+    "both": 36,
+    "current_only": 5,
+    "expanded_only": 3,
+    "neither": 6
+  },
+  "controls_passed": 18,
+  "native_releases": 117,
+  "gpu_wait_s": 0.031810217000384,
+  "gpu_lease_s": 361.3841127430005,
+  "checks_count": 174978,
+  "protocol": "Current hybrid planner versus the same planner with 22 confirmed shot settings added to its candidate library. Six latest settings and sixteen preserved settings each captured in three fresh repeats before this comparison. Both methods use the identical neural checkpoint, arm setup/path checks, 30-second decision deadline, 64-substep physics and one attempted drop at each of fifty new bucket positions. Choices and commands are frozen before native execution; no fitting or test-drop feedback changes them. Capture requires a board-first rebound and one continuous second of whole-ball retention. Later table, robot and other contacts are allowed. Route labels describe observed contacts, not proof that they caused a rebound. Arms are held at checked endpoints during native flight; this is not driven-arm motion or perception validation. The live planner remains unchanged.",
+  "conclusion": "Current planner 41/50; current planner plus confirmed shots 39/50 (-2). The neural model is unchanged. This measures the added shot library on new positions. The live planner remains unchanged.",
+  "provenance": {
+    "report_sha256": "de618259f4a36cb5328d61dd01b1b606c13dff3f5122236cbcc86eaedd8e14d1",
+    "audit_sha256": "832e76b8949ac5dbfd53a7c745cb2a271927b4482ba2c4c4d76160bbbae31ce2",
+    "contract_sha256": "32f95ad30811f924eaf4c7d290fd3ca5ffb562378cc222be294c4cee9f8467df",
+    "manifest_sha256": "1b55ae1c72068b7a5ba156e4c6a97a9f4d241dab66e03d32d818ae5b4ecc8cc0",
+    "producer_commit": "57c62d8fc3bfed46c1404120683428e9772e6f5d",
+    "auditor_commit": "ea07ce15fa15ef657a5a6a3bc4427a25fac428c4",
+    "producer_archive_sha256": "71be3f4e570558eccc8b45f2d4cc3557773d760d1688f70c3b066ef5cac9e716",
+    "preflight_sha256": "30689c7bab1c7062e26ac95414b63ba4bc36568bebf3d15afb980f3e2c000817",
+    "publication_receipt_sha256": "8970d0994dcb5e1dbb8f242001976f4c61d88296eac254df283233619a37f8d2",
+    "publication_section_sha256": "4f7b12da265e1c0a2c6bce3ce3fad85e7f56d8477f49b163f2f2e7a625943d02",
+    "audit_revision": {
+      "original_source_manifest_sha256": "d66c1f5cb6a3442432b6c29a64e040abe4f8ebfc324b69b02793f740bf81fd45",
+      "auditor_source_sha256": {
+        "sircus/mjlab/confirmed_seed_audit.py": "686f78097b2bd084cb320ec07d25f25e2d227d14659e73153739506a37dbcfa7",
+        "sircus/mjlab/confirmed_seed_study.py": "a93a5c6cf8bd1bf8f48d2a8a46e18eed75e4e18fb59d9a4818c3995b90b53fa5"
+      },
+      "original_producer_verified": true,
+      "permitted_changes": [
+        "sircus/mjlab/confirmed_seed_audit.py",
+        "sircus/mjlab/confirmed_seed_study.py"
+      ]
+    }
+  },
+  "training_performed": false,
+  "live_default_changed": false,
+  "preflight_checks_count": 154672,
+  "publication": {
+    "ui_anchor": "confirmedSeedComparison",
+    "prior_fields_preserved": true,
+    "video_entries_preserved": 17,
+    "services_restarted": false,
+    "visually_verified": true
+  },
+  "reproduction": {
+    "seed": 2026120801,
+    "processing_seed": 2026120802,
+    "workers": 2,
+    "planning_budget_s": 30.0,
+    "reference_path_s": 5.0,
+    "early_score_m": 0.005,
+    "scoring_version": "sircus-board-first-native-capture-v4",
+    "native_execution": {
+      "version": "sircus-confirmed-seed-native-lanes-v1",
+      "batch_size": 32,
+      "method_order": [
+        "current",
+        "expanded"
+      ],
+      "adapter_order": [
+        "reference",
+        "direct_first"
+      ],
+      "ordering": "Round-robin method/adapter packets; preserve frozen position order within each lane",
+      "scope": "Independent reset worlds; batching changes execution order only, never frozen decisions or physics"
+    }
+  }
+}

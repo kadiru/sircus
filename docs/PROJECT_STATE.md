@@ -1,5 +1,14 @@
 # Project state
 
+## Confirmed-shot library tested on fresh positions — December 8, 2026
+
+- [Audited results](../baselines/mjlab-confirmed-seed-comparison-20261208/README.md): **current planner 41/50 (82%); current plus 22 confirmed settings 39/50 (78%)**. Same 50 fresh positions, one attempted drop each at native64, identical frozen neural model and 30-second planning deadline. No retraining. Keep the current live default.
+- The added settings gained three positions but lost five; both captured 36, neither six. Setup rejections **1 → 0**, released misses **8 → 11**, invalid physics **0 → 0**. The expanded planner selected an added setting 24 times, capturing 17. Historical confirmation did not ensure success after transfer to a new location.
+- Mean decision time **11.00 → 11.56 s**; mean full request **11.26 → 11.82 s**. Two concurrent CPU preparation lanes were used; these are not isolated browser latency measurements. **117 native releases**, including 18 passed controls. Preflight/final independent audits passed **154,672 / 174,978 checks**. [Exact positions, timing and provenance](../baselines/mjlab-confirmed-seed-comparison-20261208/summary.json).
+- Producer **`57c62d8fc3bfed46c1404120683428e9772e6f5d`**; separate read-only auditor **`ea07ce15fa15ef657a5a6a3bc4427a25fac428c4`** corrected machine-precision clock comparison only, preserving all frozen choices and original native code. [Protocol](../sircus/mjlab/CONFIRMED_SEED_COMPARISON.md), [draft PR #177](https://github.com/kadiru/sircus/pull/177), stacked on #176.
+- Only the **4090** executed new simulation: **361.38 s** lease, **0.032 s** wait. The 4070 and Isaac setup were untouched. The additive **`#confirmedSeedComparison`** panel is published and visually verified, preserving older report fields and all 17 videos. No service restart or live-planner change.
+- Arms remain held at checked endpoints during native flights; driven-arm motion, perception and hardware are unvalidated. Board-first whole-ball one-second retention remains the success criterion; later table/robot rebounds are allowed. Next: diagnose the five lost placements and improve selection before promoting the expanded library. All confirmed source settings are retained.
+
 ## Last development target recovered by coupled placement and aim — December 3, 2026
 
 Evidence reviewed December 8; the queued study had already completed. No duplicate experiment was started.

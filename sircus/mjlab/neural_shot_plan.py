@@ -34,6 +34,11 @@ def proposal_layout(layout):
 
 def menu(layout, libraries, checkpoint):
     """A frozen finite geometry menu; no IK, contacts or native outcomes here."""
+    if libraries.get("confirmed_menu_version") is not None:
+        from .confirmed_seed_plan import VERSION, confirmed_menu
+        if libraries["confirmed_menu_version"] != VERSION:
+            raise ValueError("Unknown confirmed shot-menu version")
+        return confirmed_menu(layout, libraries, checkpoint)
     if libraries.get("approach_menu_version") is not None:
         from .approach_comparison_plan import VERSION, comparison_menu
         if libraries["approach_menu_version"] != VERSION:
