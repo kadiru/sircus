@@ -2150,6 +2150,28 @@ export const {boardRecontactReady, renderBoardRecontact} = (() => {
   const vec=(v,n)=>Array.isArray(v)&&v.length===n&&v.every(Number.isFinite);
   const optional=n=>n===null||Number.isFinite(n),cache=new WeakMap();
   const routes=['direct','table_assisted','robot_assisted','mixed_assisted','other_assisted'];
+  const reasonLabels={
+    positive_corrected_margin_exceeds_checked_baseline:'Selected the added setting: both forecasts were supported, and its predicted margin was positive and more than 5 mm better than the current shot.',
+    preserved_baseline_unknown_prediction:'Kept the current checked shot because at least one forecast was incomplete. An uncertain prediction is not enough to choose a replacement.',
+    preserved_baseline_nonpositive_challenger:'Kept the current checked shot because the added setting’s predicted flight margin was zero or negative.',
+    preserved_baseline_tie_or_insufficient_improvement:'Kept the current checked shot because the added setting did not improve the predicted margin by more than 5 mm.',
+  };
+  const uncertaintyLabels={
+    no_supported_first_top_face_contact:'No supported first contact on the board’s top face was found.',
+    no_supported_rim_or_contact_within_horizon:'No rim passage or next contact was resolved within the forecast time window.',
+    possible_bucket_contact_before_continued_forecast:'The ball may hit the bucket before the next modeled bounce; the resulting rebound is unknown.',
+    board_edge_contact_unmodeled:'A possible board-edge rebound is outside this forecast’s supported geometry.',
+    table_edge_contact_unmodeled:'The ball may touch the table edge; that rebound is not modeled.',
+    third_board_contact_unmodeled:'A third board contact is predicted; this forecast stops after two.',
+    second_table_contact_unmodeled:'A second table contact is predicted; this forecast stops after one.',
+    nonfinite_or_invalid_score:'The forecast did not produce a valid numerical score.',
+  };
+  const reasonText=c=>Object.hasOwn(reasonLabels,c.selection.reason)?reasonLabels[c.selection.reason]:(c.selection.chosen_source==='current'
+    ?'The saved selection kept the current checked shot. A further explanation is not available.'
+    :'The saved selection chose the added setting. A further explanation is not available.');
+  const uncertaintyText=code=>Object.hasOwn(uncertaintyLabels,code)?uncertaintyLabels[code]:'Part of the flight could not be resolved by this forecast.';
+  const predictedRoute=r=>r==='direct'?'Without a table bounce':r==='table'?'Via a table bounce':'No modeled route';
+  const observedRoute=r=>({direct:'Board and bucket contacts',table_assisted:'Table-assisted capture',robot_assisted:'Robot-assisted capture',mixed_assisted:'Capture with multiple contact types',other_assisted:'Capture with another contact type'})[r]??'Not captured';
   const validSettings=s=>s&&vec(s.board_center_m,3)&&vec(s.release_ball_center_m,3)
     &&['tilt_deg','drop_gap_m','heading_offset_deg','twist_deg'].every(k=>Number.isFinite(s[k]))&&s.drop_gap_m>0;
   function ready(x){
@@ -2216,14 +2238,14 @@ export const {boardRecontactReady, renderBoardRecontact} = (() => {
     for(const c of raw.cases){
       const card=el(find('cases'),'details',undefined,'hybrid-miss-case');card.id='board-recontact-'+c.id.slice(-2);
       el(card,'summary',`Bucket (${xyz(c.bucket_xy_m)}) mm · corrected ${c.methods.corrected.captures}/3 · ${c.selection.chosen_source==='current'?'baseline kept':'replacement selected'}`);
-      el(card,'p',c.selection.reason,'scope-note');
+      el(card,'p',reasonText(c),'scope-note');
       table(card,['Predicted before release','Current checked command','Added-settings checked command'],[
         ['Old single-board-rebound score (mm)',...['current','expanded'].map(m=>mm(c.selection.predictions[m].old_score_m))],
         ['Revised flight score (mm)',...['current','expanded'].map(m=>mm(c.selection.predictions[m].new_score_m))],
         ['Modeled board contacts',...['current','expanded'].map(m=>c.selection.predictions[m].modeled_board_contacts)],
-        ['Revised predicted route',...['current','expanded'].map(m=>c.selection.predictions[m].route??'No modeled route')],
+        ['Revised predicted route',...['current','expanded'].map(m=>predictedRoute(c.selection.predictions[m].route))],
         ['Forecast supported',...['current','expanded'].map(m=>c.selection.predictions[m].supported?'Yes':'No')],
-        ['Remaining uncertainty',...['current','expanded'].map(m=>c.selection.predictions[m].uncertainty.join('; ')||'None flagged by this model')],
+        ['Remaining uncertainty',...['current','expanded'].map(m=>c.selection.predictions[m].uncertainty.map(uncertaintyText).join(' ')||'None flagged by this model')],
       ]);
       el(card,'p','These scores are predicted clearance margins used for selection, not capture probabilities. A second board contact is modeled, not automatically rejected; other rebounds are allowed by the unchanged native scorer.','fine');
       table(card,['Frozen setting',...METHODS.map(m=>labels[m])],[
@@ -2234,7 +2256,7 @@ export const {boardRecontactReady, renderBoardRecontact} = (() => {
         ['Board heading offset (°)',...METHODS.map(m=>deg(c.methods[m].settings.heading_offset_deg))],
         ['Board twist (°)',...METHODS.map(m=>deg(c.methods[m].settings.twist_deg))],
         ['Capture by repeat',...METHODS.map(m=>c.methods[m].outcomes.map((ok,i)=>`${i+1}: ${ok?'capture':'no capture'}`).join(' · '))],
-        ['Recorded capture routes',...METHODS.map(m=>c.methods[m].routes.map(r=>r??'Not captured').join(' · '))],
+        ['Recorded capture routes',...METHODS.map(m=>c.methods[m].routes.map(observedRoute).join(' · '))],
       ]);
       const evidence=el(card,'details');el(evidence,'summary','Exact frozen command and release identities');
       table(evidence,['Evidence',...METHODS.map(m=>labels[m])],[['Command SHA-256',...METHODS.map(m=>c.methods[m].command_sha256)],['Fresh release IDs',...METHODS.map(m=>c.methods[m].release_ids.join(' · '))]]);

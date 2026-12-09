@@ -40,6 +40,40 @@ class BoardRecontactAuditTests(unittest.TestCase):
         selection["improvement_m"]=None
         with self.assertRaises(EvidenceError):audit.verify_selection_rule(selection,originals,Checks())
 
+    def test_nested_fallback_is_copied_and_missing_dependency_fails_preflight(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);source=root/"source";copy=root/"copy"
+            source.mkdir();copy.mkdir()
+            def save(name,value):
+                p=source/"native-current"/name;p.parent.mkdir(parents=True,exist_ok=True)
+                p.write_text(json.dumps(value));return sha(p)
+            deep=save("resolutions/deep.json",{"checked":True})
+            fallback=save("resolutions/fallback.json",{"nested_proof":{"file":"resolutions/deep.json","sha256":deep}})
+            context=save("direct-contexts/context.json",{"checked":True})
+            connection=save("direct-connections/connection.json",{
+                "resolution_file":"direct-contexts/context.json","resolution_sha256":context,
+                "fallback_resolution":{"file":"resolutions/fallback.json","sha256":fallback}})
+            manifest={p.relative_to(source).as_posix():sha(p) for p in source.rglob("*.json")}
+            (source/"evidence-manifest.json").write_text(json.dumps(manifest))
+            selections=[dict(originals=dict(current=dict(context_resolution_file="direct-contexts/context.json",
+                context_resolution_sha256=context,prepared_connection_file="direct-connections/connection.json",
+                prepared_connection_sha256=connection)))]
+            closure=study.source_proof_closure(source,selections)
+            self.assertEqual(closure,manifest)
+            self.assertEqual(len(closure),4)
+            for name in closure:
+                dst=copy/name;dst.parent.mkdir(parents=True,exist_ok=True);dst.write_bytes((source/name).read_bytes())
+            self.assertEqual(audit.verify_proof_closure(source,copy,selections,Checks()),closure)
+            (copy/"native-current/resolutions/deep.json").unlink()
+            with self.assertRaisesRegex(EvidenceError,"Copied nested proof exists before native execution"):
+                audit.verify_proof_closure(source,copy,selections,Checks())
+            (copy/"native-current/resolutions/deep.json").write_text('{"changed":true}')
+            with self.assertRaisesRegex(EvidenceError,"Copied nested proof bytes"):
+                audit.verify_proof_closure(source,copy,selections,Checks())
+            (source/"native-current/resolutions/deep.json").write_text('{"changed":true}')
+            with self.assertRaisesRegex(ValueError,"Unbound or changed transitive proof dependency"):
+                study.source_proof_closure(source,selections)
+
     def test_preflight_detects_changed_selection_and_inside_study_receipts(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp);out=root/"study";out.mkdir()

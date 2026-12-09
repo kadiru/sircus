@@ -187,6 +187,43 @@ def verify_selection_rule(selection, originals, checks):
     checks.equal(selection["request"],originals[expected],"Chosen source command remains exact")
 
 
+def verify_proof_closure(parent,study,selections,checks):
+    """Independently traverse and verify every nested dependency before release."""
+    manifest=read(parent/"evidence-manifest.json")
+    queue=[]
+    for case in selections:
+        for method,request in case["originals"].items():
+            checks.require(method in RAW_METHODS,"Known transitive proof namespace")
+            for stem in ("context_resolution","prepared_connection"):
+                queue.append(("native-"+method,request[stem+"_file"],request[stem+"_sha256"]))
+    inventory={}
+    while queue:
+        namespace,name,checksum=queue.pop(0)
+        checks.require(isinstance(name,str) and name.endswith(".json"),"Contained proof JSON reference")
+        original=contained(parent/namespace,name);copied=contained(study/namespace,name)
+        full=namespace+"/"+name
+        if full in inventory:
+            checks.equal(inventory[full],checksum,"Consistent duplicate proof dependency/"+full)
+            continue
+        checks.equal(manifest.get(full),checksum,"Dependency bound by original audit/"+full)
+        checks.equal(sha(original),checksum,"Original dependency bytes/"+full)
+        checks.require(copied.is_file(),"Copied nested proof exists before native execution/"+full)
+        checks.equal(sha(copied),checksum,"Copied nested proof bytes/"+full)
+        inventory[full]=checksum
+        # Traverse arbitrary depth; recognize both object {file,sha256} and
+        # sibling <role>_file/<role>_sha256 references without following labels.
+        nodes=[read(original)]
+        while nodes:
+            node=nodes.pop()
+            if isinstance(node,list):nodes.extend(node)
+            elif isinstance(node,dict):
+                for key,value in node.items():
+                    digest_key=("sha256" if key=="file" else key[:-5]+"_sha256" if key.endswith("_file") else None)
+                    if digest_key is not None and digest_key in node:queue.append((namespace,value,node[digest_key]))
+                    if isinstance(value,(dict,list)):nodes.append(value)
+    return dict(sorted(inventory.items()))
+
+
 def verify_preparation(a):
     from .corrected_grid import source_manifest
     from .clearance_expansion_study import native_inputs
@@ -207,6 +244,7 @@ def verify_preparation(a):
         (False,False,64,"sircus-board-first-native-capture-v4"),"Unchanged native64 board-first scoring")
     checks.equal((contract["test_positions"],contract["attempts_per_method_per_position"],contract["max_native_releases"],contract["matched_controls"]),
         (8,3,90,18),"Complete eight-position three-lane three-repeat study plus controls")
+    checks.equal(contract["proof_closure_version"],"sircus-transitive-checked-proof-closure-v1","Complete transitive dependency contract")
     checks.equal(contract["correction_rule"],description(),"Explicit frozen prediction and incumbent-preservation rule")
     checks.equal(contract["native_execution"],dict(version="sircus-board-recontact-native-v1",batch_size=32,adapter_order=["reference","direct_first"]),"Frozen batching protocol")
     for key in ("scene","identity","parent","scoring_version","physics_substeps","flight_ranking"):
@@ -247,6 +285,7 @@ def verify_preparation(a):
         expected_selections.append(dict(id=layout["id"],bucket_xy_m=layout["bucket_xy_m"],role=layout["diagnostic_role"],originals=choices,selection=selected))
     selections=read(study/"selection.json")
     checks.equal(selections,expected_selections,"Outcome-blind deterministic prediction/selection reproduction")
+    proofs=verify_proof_closure(parent,study,selections,checks)
     checks.equal(read(study/"admission-proof-bindings.json"),proofs,"Complete copied proof inventory")
     copied=("training-prior.json","calibration.json","setup-home.json","verification.json")
     for name in copied:checks.equal(sha(study/name),sha(parent/name),"Original native input/"+name)

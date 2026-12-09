@@ -92,6 +92,49 @@ def planned_requests(contract, slots):
     return {m:[by_id[i] for p in packets if p["method"]==m for i in p["request_ids"]] for m in METHODS}
 
 
+def proof_references(value):
+    """Find hash-bound file references inside nested context/connection records."""
+    if isinstance(value,dict):
+        for key,item in value.items():
+            checksum_key="sha256" if key=="file" else key[:-5]+"_sha256" if key.endswith("_file") else None
+            if checksum_key is not None and checksum_key in value:
+                yield item,value[checksum_key]
+            yield from proof_references(item)
+    elif isinstance(value,list):
+        for item in value:yield from proof_references(item)
+
+
+def source_proof_closure(source,selections):
+    """Authenticate all transitively referenced proof JSON, including fallbacks.
+
+    Direct contexts can use a connection whose fallback_resolution points back
+    to a legacy resolution file. Copying only the two request-level files is
+    insufficient even when their hashes and embedded records are valid.
+    """
+    source=Path(source);manifest=read(source/"evidence-manifest.json")
+    pending=[]
+    for case in selections:
+        for method,request in case["originals"].items():
+            if method not in RAW_METHODS:raise ValueError("Unknown proof source namespace")
+            for prefix in ("context_resolution","prepared_connection"):
+                pending.append(("native-"+method,request[prefix+"_file"],request[prefix+"_sha256"]))
+    found={}
+    while pending:
+        namespace,relative,checksum=pending.pop()
+        if not isinstance(relative,str) or not relative.endswith(".json"):
+            raise ValueError("A proof dependency must name a contained JSON file")
+        path=contained(source/namespace,relative)
+        name=namespace+"/"+relative
+        if name in found:
+            if found[name]!=checksum:raise ValueError("Conflicting proof dependency checksum")
+            continue
+        if manifest.get(name)!=checksum or sha(path)!=checksum:
+            raise ValueError("Unbound or changed transitive proof dependency: "+name)
+        found[name]=checksum
+        pending.extend((namespace,child,expected) for child,expected in proof_references(read(path)))
+    return dict(sorted(found.items()))
+
+
 def freeze(a):
     from .preserved_shot_study import audited_binding
     from .corrected_grid import source_manifest
@@ -126,20 +169,16 @@ def freeze(a):
     for name in COPIED:shutil.copyfile(a.source_study/name,a.output/name)
     atomic(a.output/"layouts.json",dict(layouts=layouts,cohort="development",historical_test_scores_unchanged=True))
     atomic(a.output/"selection.json",selections)
-    proofs={}
-    for case in selections:
-        for method,request in case["originals"].items():
-            for prefix in ("context_resolution","prepared_connection"):
-                name="native-"+method+"/"+request[prefix+"_file"]
-                src=contained(a.source_study,name)
-                if sha(src)!=request[prefix+"_sha256"]:raise ValueError("Source proof changed")
-                dst=contained(a.output,name)
-                dst.parent.mkdir(parents=True,exist_ok=True)
-                if dst.exists() and sha(dst)!=sha(src):raise ValueError("Conflicting source proof")
-                shutil.copyfile(src,dst);proofs[name]=sha(dst)
+    proofs=source_proof_closure(a.source_study,selections)
+    for name,checksum in proofs.items():
+        src=contained(a.source_study,name);dst=contained(a.output,name)
+        dst.parent.mkdir(parents=True,exist_ok=True)
+        shutil.copyfile(src,dst)
+        if sha(dst)!=checksum:raise ValueError("Copied transitive proof differs from source")
     atomic(a.output/"admission-proof-bindings.json",proofs)
     contract=dict(version=VERSION,cohort="development",methods=list(METHODS),raw_methods=list(RAW_METHODS),
         source_parent=source_binding,parent=parent,scene=spec["scene"],identity=spec["identity"],
+        proof_closure_version="sircus-transitive-checked-proof-closure-v1",
         flight_ranking=copy.deepcopy(source_contract["flight_ranking"]),correction_rule=description(),
         training_performed=False,live_default_changed=False,physics_substeps=64,
         scoring_version="sircus-board-first-native-capture-v4",test_positions=8,

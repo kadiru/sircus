@@ -9,16 +9,16 @@ from __future__ import annotations
 
 import copy
 import math
+import itertools
 
 import numpy as np
 
 from .benchmark_verify import digest
-from .board_first_selector_plan import BoardFirstFlightRanker
 from .consistent_flight_selector import _descending_time, member_flight
-from .intergrid_flight_ranker import board_launch, rebound
+from .intergrid_flight_ranker import FlightRanker, board_launch, rebound
 from .postik_ranker_plan import _request_proofs, physical_request
 
-VERSION = 'sircus-finite-board-recontact-v1'
+VERSION = 'sircus-finite-board-recontact-v2'
 SELECTION_VERSION = 'sircus-preserve-checked-baseline-recontact-v1'
 MINIMUM_IMPROVEMENT_M = .005
 MAX_BOARD_CONTACTS = 2
@@ -26,7 +26,7 @@ MAX_TABLE_CONTACTS = 1
 SEGMENT_HORIZON_S = 1.5
 TIME_EPS_S = 1e-7
 GEOMETRY_EPS_M = 1e-9
-SCOPE = ('Nominal instantaneous top-face sphere/finite-board contacts with the frozen '
+SCOPE = ('Nominal instantaneous sphere/finite-oriented-box contacts with the frozen '
          'effective rebound coefficients; at most two board contacts and one table '
          'contact. Arm, rim, bucket-wall and floor rebound dynamics and retention '
          'are not modeled. Their occurrence is not a task failure. No observed '
@@ -41,6 +41,8 @@ def description():
         minimum_improvement_m=MINIMUM_IMPROVEMENT_M,
         baseline_policy='Preserve exact checked current request on unknown prediction, tie, or insufficient improvement',
         replacement_policy='Both forecasts supported; challenger score positive and more than 5 mm above baseline',
+        board_contact_model='Sphere against all six faces, twelve edges and eight corners of the finite oriented box',
+        scoring_policy='Unchanged historical minimum of rim and arm clearance; table route also includes table-edge margin',
         prediction_uses_observed_outcomes=False, scope=SCOPE)
 
 
@@ -62,45 +64,99 @@ def _board(board, size):
     return board, size
 
 
-def next_board_contact(origin, velocity, gravity, board, size, radius):
-    """Next descending tangent-plane crossing, restricted to the finite face.
+def _polynomial_roots(coefficients):
+    """Bounded positive real roots, refined before geometric verification."""
+    coefficients = np.asarray(coefficients,dtype=float)
+    scale = float(np.max(np.abs(coefficients)))
+    if not math.isfinite(scale) or scale == 0:
+        return []
+    coefficients = np.polynomial.polynomial.polytrim(coefficients/scale,tol=1e-14)
+    if len(coefficients) <= 1:
+        return []
+    derivative = np.polynomial.polynomial.polyder(coefficients)
+    roots=[]
+    for root in np.polynomial.polynomial.polyroots(coefficients):
+        if abs(root.imag) > 1e-7*max(1.,abs(root.real)):
+            continue
+        time=float(root.real)
+        if not TIME_EPS_S < time <= SEGMENT_HORIZON_S+TIME_EPS_S:
+            continue
+        for _ in range(3):
+            value=np.polynomial.polynomial.polyval(time,coefficients)
+            slope=np.polynomial.polynomial.polyval(time,derivative)
+            if abs(slope) <= 1e-14:
+                break
+            refined=time-value/slope
+            if not math.isfinite(refined) or not TIME_EPS_S < refined <= SEGMENT_HORIZON_S+TIME_EPS_S:
+                break
+            time=float(refined)
+        if TIME_EPS_S < time <= SEGMENT_HORIZON_S:
+            roots.append(time)
+    return sorted(roots)
 
-    A crossing just outside the rectangle can involve the rounded sphere/edge
-    geometry; return uncertainty instead of inventing a top-face normal. A
-    distant crossing outside the board is not a contact with an infinite wall.
+
+def next_board_contact(origin, velocity, gravity, board, size, radius):
+    """Earliest sphere contact with the complete finite oriented board box.
+
+    In board coordinates the center follows a quadratic curve. Each face,
+    cylindrical edge and spherical corner of the radius-expanded box supplies
+    a polynomial of degree at most four. Every accepted root must also match
+    the independently clamped closest point on the actual box and have an
+    incoming normal velocity. No infinite-plane or top-normal edge surrogate
+    is used. Roots after the fixed segment horizon are not extrapolated.
     """
     board, size = _board(board, size)
-    origin = _vector(origin, 3, 'origin'); velocity = _vector(velocity, 3, 'velocity')
-    gravity = _vector(gravity, 3, 'gravity')
+    origin = _vector(origin,3,'origin'); velocity = _vector(velocity,3,'velocity')
+    gravity = _vector(gravity,3,'gravity')
     if not math.isfinite(radius) or radius <= 0:
         raise ValueError('Positive radius required')
-    normal, center = board[:3,2], board[:3,3]
-    a = .5*float(gravity @ normal)
-    b = float(velocity @ normal)
-    c = float((origin-center) @ normal)-radius-size[2]/2
-    roots = []
-    if abs(a) < 1e-14:
-        if abs(b) > 1e-14:
-            roots = [-c/b]
-    else:
-        disc = b*b-4*a*c
-        if disc >= -1e-12:
-            root = math.sqrt(max(0., disc))
-            roots = [(-b-root)/(2*a), (-b+root)/(2*a)]
-    for time in sorted(roots):
-        if time <= TIME_EPS_S or b+2*a*time >= -1e-9:
+    rotation,center,half = board[:3,:3],board[:3,3],size/2
+    local_origin=rotation.T @ (origin-center)
+    local_velocity=rotation.T @ velocity
+    local_gravity=rotation.T @ gravity
+    # Column j holds the constant/linear/quadratic coefficients for axis j.
+    trajectory=np.stack((local_origin,local_velocity,.5*local_gravity))
+    contacts=[]
+    # A zero means the closest point is free inside this axis's interval;
+    # -1/+1 fixes the closest point on the corresponding box boundary.
+    for feature in itertools.product((-1,0,1),repeat=3):
+        if feature==(0,0,0):
             continue
-        point = origin + velocity*time + .5*gravity*time*time
-        contact = point-radius*normal
-        local = board[:3,:3].T @ (contact-center)
-        margins = size[:2]/2-np.abs(local[:2])
-        if np.any(margins < -radius-GEOMETRY_EPS_M):
-            continue
-        return dict(time_s=float(time), center_m=point.tolist(),
-            contact_point_m=contact.tolist(), board_local_contact_m=local.tolist(),
-            edge_margin_m=float(margins.min()),
-            kind='face' if np.all(margins >= -GEOMETRY_EPS_M) else 'uncertain_edge')
-    return None
+        squared=np.zeros(5);squared[0]=-radius*radius
+        for axis,sign in enumerate(feature):
+            if sign:
+                delta=trajectory[:,axis].copy();delta[0]-=sign*half[axis]
+                term=np.polynomial.polynomial.polymul(delta,delta)
+                squared[:len(term)]+=term
+        for time in _polynomial_roots(squared):
+            local=local_origin+local_velocity*time+.5*local_gravity*time*time
+            # This root must belong to the selected finite feature, not its
+            # infinite extension. Boundary ties are harmless and deduplicated
+            # by selecting the earliest physical point below.
+            if any((abs(local[axis]) > half[axis]+GEOMETRY_EPS_M if not sign
+                    else sign*local[axis] < half[axis]-GEOMETRY_EPS_M)
+                   for axis,sign in enumerate(feature)):
+                continue
+            closest=np.clip(local,-half,half)
+            delta=local-closest
+            distance=float(np.linalg.norm(delta))
+            if abs(distance-radius) > max(1e-8,radius*1e-6) or distance <= 0:
+                continue
+            normal_local=delta/distance
+            if float((local_velocity+local_gravity*time)@normal_local) >= -1e-9:
+                continue
+            normal=rotation@normal_local
+            point=rotation@local+center
+            contact=rotation@closest+center
+            active=int(np.count_nonzero(np.abs(delta)>distance*1e-8))
+            kind={1:'face',2:'edge',3:'corner'}[active]
+            contacts.append(dict(time_s=time,center_m=point.tolist(),
+                contact_point_m=contact.tolist(),board_local_contact_m=closest.tolist(),
+                normal_m=normal.tolist(),kind=kind,
+                edge_margin_m=float(min(half[:2]-np.abs(closest[:2]))),
+                sphere_box_distance_m=distance,
+                sphere_box_distance_residual_m=distance-radius))
+    return min(contacts,key=lambda event:event['time_s']) if contacts else None
 
 
 def _table_event(origin, velocity, gravity, center, half, radius):
@@ -157,6 +213,8 @@ def predict_geometry(board, board_size, release, bucket, geom, coefficients,
     radius = float(geom['ball_radius_m'])
     table_center = _vector(table_center,3,'table center'); table_half = _vector(table_half,3,'table half dimensions')
     coeff = _vector(coefficients,4,'rebound coefficients')
+    if clearance is None:
+        raise ValueError('An explicit finite arm-clearance predictor is required')
     if np.any(coeff < 0) or np.any(coeff > 1) or np.any(table_half <= 0):
         raise ValueError('Bounded rebound coefficients and positive table dimensions required')
     be,bt,te,tt = coeff
@@ -177,6 +235,7 @@ def predict_geometry(board, board_size, release, bucket, geom, coefficients,
     result['board_contacts'].append(dict(index=1,time_from_release_s=fall_time,
         center_m=origin.tolist(),contact_point_m=contact.tolist(),
         incoming_velocity_m_s=[0.,0.,gravity[2]*fall_time],outgoing_velocity_m_s=velocity.tolist(),
+        normal_m=normal.tolist(),feature='face',
         edge_margin_m=float(min(board_size[:2]/2-np.abs(first_local[:2])))))
     elapsed = fall_time
     prior_clearance = math.inf
@@ -196,9 +255,11 @@ def predict_geometry(board, board_size, release, bucket, geom, coefficients,
             rim_precedes_next_contact=bool(rim_end is not None and rim_end < next_time-TIME_EPS_S))
         result['segments'].append(segment)
         if rim_end is not None and rim_end <= SEGMENT_HORIZON_S and rim_end < next_time-TIME_EPS_S:
-            arm = 0. if clearance is None else float(clearance(origin,velocity,rim_end))
+            arm = float(clearance(origin,velocity,rim_end))
+            if not math.isfinite(arm):
+                raise ValueError('Finite arm-clearance prediction required')
             arm = min(prior_clearance,arm)
-            score = float(flight['conservative_rim_band_clearance_m'])
+            score = min(arm,float(flight['conservative_rim_band_clearance_m']))
             if result['table_contacts']:
                 score = min(score, result['table_contacts'][0]['edge_margin_m'])
             candidate = dict(rim_xy_m=flight['first_descending_center_rim']['xy_m'],
@@ -211,7 +272,7 @@ def predict_geometry(board, board_size, release, bucket, geom, coefficients,
                 result[route] = candidate
             # A complete nominal clear aperture ends the useful free-flight
             # forecast. Later bucket retention is not predicted.
-            if score >= 0:
+            if candidate['rim_clearance_m'] >= 0:
                 break
         if event is None or next_time > SEGMENT_HORIZON_S:
             if not scores:
@@ -223,7 +284,7 @@ def predict_geometry(board, board_size, release, bucket, geom, coefficients,
             result['uncertainty'].append('possible_bucket_contact_before_continued_forecast')
             segment['possible_bucket_contact_time_from_release_s'] = elapsed+possible
             break
-        if event['kind'] != 'face':
+        if kind == 'table' and event['kind'] != 'face':
             result['uncertainty'].append(kind+'_edge_contact_unmodeled')
             break
         if kind == 'board' and len(result['board_contacts']) >= MAX_BOARD_CONTACTS:
@@ -232,15 +293,18 @@ def predict_geometry(board, board_size, release, bucket, geom, coefficients,
         if kind == 'table' and len(result['table_contacts']) >= MAX_TABLE_CONTACTS:
             result['uncertainty'].append('second_table_contact_unmodeled')
             break
-        if clearance is not None:
-            prior_clearance = min(prior_clearance,float(clearance(origin,velocity,next_time)))
+        segment_clearance = float(clearance(origin,velocity,next_time))
+        if not math.isfinite(segment_clearance):
+            raise ValueError('Finite arm-clearance prediction required')
+        prior_clearance = min(prior_clearance,segment_clearance)
         incoming = velocity+gravity*next_time
-        normal = board[:3,2] if kind == 'board' else np.array([0.,0.,1.])
+        normal = np.asarray(event['normal_m']) if kind == 'board' else np.array([0.,0.,1.])
         outgoing = rebound(incoming,normal,be if kind == 'board' else te,bt if kind == 'board' else tt)
         elapsed += next_time
         contact_row = dict(index=len(result[kind+'_contacts'])+1,time_from_release_s=elapsed,
             center_m=event['center_m'],contact_point_m=(np.asarray(event['center_m'])-radius*normal).tolist(),
             incoming_velocity_m_s=incoming.tolist(),outgoing_velocity_m_s=outgoing.tolist(),
+            normal_m=normal.tolist(),feature=event['kind'],
             edge_margin_m=event['edge_margin_m'])
         result[kind+'_contacts'].append(contact_row)
         if kind == 'table':
@@ -284,7 +348,7 @@ def select_predictions(baseline, expanded, predictions):
         baseline_preserved=True,scope='Two authenticated already-checked commands; no new IK, planning-budget claim, native labels or changed command')
 
 
-class BoardRecontactRanker(BoardFirstFlightRanker):
+class BoardRecontactRanker(FlightRanker):
     def predict(self,request):
         old = super().predict(request)
         bucket = request['bucket_xy_m']

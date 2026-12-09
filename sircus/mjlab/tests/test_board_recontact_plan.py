@@ -6,11 +6,13 @@ import json
 import math
 import unittest
 from unittest.mock import patch
+from types import SimpleNamespace
 
 import numpy as np
 
+from sircus.mjlab.intergrid_flight_ranker import FlightRanker
 from sircus.mjlab.board_recontact_plan import (
-    next_board_contact, predict_geometry, select_predictions, description,
+    next_board_contact, predict_geometry, select_predictions, description, BoardRecontactRanker,
 )
 
 
@@ -29,7 +31,7 @@ def geom():
 
 def predict(*, tilt=0., size=(.3,.3,.005), release=(0.,0.,.7), bucket=(1.,0), coefficients=(.5,1.,.5,.8)):
     return predict_geometry(board(tilt),size,release,bucket,geom(),coefficients,
-                            [0.,0.,-.025],[2.,2.,.025],.104)
+                            [0.,0.,-.025],[2.,2.,.025],.104,clearance=lambda p,v,t:.25)
 
 
 def request(name):
@@ -53,10 +55,71 @@ class RecontactGeometryTests(unittest.TestCase):
         hit = next_board_contact([0,0,.44],[2.,0,1.],[0,0,-9.81],board(),[.1,.1,.005],.0375)
         self.assertIsNone(hit)
 
-    def test_near_edge_is_uncertain_instead_of_fabricated_normal(self):
+    def test_near_edge_uses_true_sphere_to_edge_normal(self):
         hit = next_board_contact([0,0,.44],[.3,0,1.],[0,0,-9.81],board(),[.1,.1,.005],.0375)
-        self.assertEqual(hit['kind'],'uncertain_edge')
-        self.assertLess(hit['edge_margin_m'],0.)
+        self.assertEqual(hit['kind'],'edge')
+        self.assertGreater(hit['normal_m'][0],0.)
+        self.assertGreater(hit['normal_m'][2],0.)
+        self.assertAlmostEqual(hit['sphere_box_distance_m'],.0375,places=10)
+        np.testing.assert_allclose(np.asarray(hit['center_m'])-.0375*np.asarray(hit['normal_m']),hit['contact_point_m'],atol=1e-10)
+        self.assertGreater(hit['time_s'],2/9.81)
+
+    def test_known_straight_edge_and_corner_times(self):
+        b=board(center=(0,0,0));size=[.2,.2,.2];r=.1
+        edge=next_board_contact([.5,0,.5],[-1,0,-1],[0,0,0],b,size,r)
+        corner=next_board_contact([.5,.5,.5],[-1,-1,-1],[0,0,0],b,size,r)
+        self.assertEqual(edge['kind'],'edge')
+        self.assertEqual(corner['kind'],'corner')
+        self.assertAlmostEqual(edge['time_s'],.4-.1/math.sqrt(2),places=11)
+        self.assertAlmostEqual(corner['time_s'],.4-.1/math.sqrt(3),places=11)
+        np.testing.assert_allclose(edge['normal_m'],np.array([1,0,1])/math.sqrt(2),atol=1e-10)
+        np.testing.assert_allclose(corner['normal_m'],np.ones(3)/math.sqrt(3),atol=1e-10)
+
+    def test_side_and_bottom_faces_are_finite_contacts(self):
+        b=board(center=(0,0,0));size=[.2,.2,.2]
+        for origin,velocity,normal in (([.5,0,0],[-1,0,0],[1,0,0]),([0,0,-.5],[0,0,1],[0,0,-1])):
+            hit=next_board_contact(origin,velocity,[0,0,0],b,size,.1)
+            self.assertEqual(hit['kind'],'face')
+            self.assertAlmostEqual(hit['time_s'],.3,places=11)
+            np.testing.assert_allclose(hit['normal_m'],normal,atol=1e-10)
+
+    def test_yaw_and_translation_preserve_edge_and_corner_hits(self):
+        yaw=np.array([[0.,-1,0],[1.,0,0],[0,0,1.]])
+        shift=np.array([.8,-.6,.5]);size=[.2,.2,.2]
+        for p,v in ((np.array([.5,0,.5]),np.array([-1,0,-1.])),(np.array([.5,.5,.5]),np.array([-1.,-1.,-1.]))):
+            a=next_board_contact(p,v,[0,0,0],board(center=(0,0,0)),size,.1)
+            b=board(center=shift);b[:3,:3]=yaw
+            moved=next_board_contact(yaw@p+shift,yaw@v,[0,0,0],b,size,.1)
+            self.assertEqual(moved['kind'],a['kind'])
+            self.assertAlmostEqual(moved['time_s'],a['time_s'],places=11)
+            np.testing.assert_allclose(moved['center_m'],yaw@a['center_m']+shift,atol=1e-10)
+            np.testing.assert_allclose(moved['normal_m'],yaw@a['normal_m'],atol=1e-10)
+
+    def test_ballistic_edge_root_matches_independent_distance_bisection(self):
+        b=board();size=np.array([.1,.1,.005]);p=np.array([0.,0.,.44]);v=np.array([.3,0,1.]);g=np.array([0.,0,-9.81]);r=.0375
+        hit=next_board_contact(p,v,g,b,size,r)
+        def separation(t):
+            center=p+v*t+.5*g*t*t-b[:3,3]
+            return float(np.linalg.norm(center-np.clip(center,-size/2,size/2)))-r
+        # Independent distance-only scan brackets the first incoming contact;
+        # neither feature enumeration nor polynomial roots are used here.
+        times=np.linspace(1e-4,.4,4001)
+        bracket=next((lo,hi) for lo,hi in zip(times[:-1],times[1:]) if separation(lo)>0 and separation(hi)<=0)
+        lo,hi=bracket
+        for _ in range(45):
+            mid=(lo+hi)/2
+            if separation(mid)>0:lo=mid
+            else:hi=mid
+        self.assertAlmostEqual(hit['time_s'],(lo+hi)/2,places=10)
+        self.assertGreater(separation(hit['time_s']-1e-6),0)
+        self.assertLess(separation(hit['time_s']+1e-6),0)
+
+    def test_grazing_and_outgoing_contacts_do_not_create_rebounds(self):
+        b=board(center=(0,0,0));size=[.2,.2,.2]
+        # A horizontal line tangent to the top plane carries no incoming
+        # normal speed and must not generate an impulse.
+        self.assertIsNone(next_board_contact([0,0,.2],[.1,0,0],[0,0,0],b,size,.1))
+        self.assertIsNone(next_board_contact([.2,0,0],[1,0,0],[0,0,0],b,size,.1))
 
     def test_rotating_entire_scene_rotates_same_contact(self):
         p=np.array([0.,0.,.44]);v=np.array([.2,.1,1.]);g=np.array([0.,0.,-9.81])
@@ -113,6 +176,37 @@ class RecontactGeometryTests(unittest.TestCase):
         self.assertFalse(out['supported'])
         self.assertIsNone(out['score_m'])
         self.assertEqual(out['modeled_board_contacts'],2)
+
+    def test_negative_arm_clearance_remains_in_historical_ranking_score(self):
+        rim=dict(rim_band_start_s=.01,rim_band_end_s=.03,
+                 conservative_rim_band_clearance_m=.02,
+                 first_descending_center_rim={'xy_m':[.6,0.]})
+        with patch('sircus.mjlab.board_recontact_plan.member_flight',return_value=rim):
+            out=predict_geometry(board(),[2.,2.,.005],[0.,0.,.7],[1.5,0],geom(),[.5,1.,.5,.8],
+                [0.,0.,-.025],[2.,2.,.025],.104,clearance=lambda p,v,t:-.04)
+        self.assertTrue(out['supported'])
+        self.assertEqual(out['score_m'],-.04)
+        self.assertEqual(out['direct']['rim_clearance_m'],.02)
+        self.assertEqual(out['modeled_board_contacts'],1)
+        self.assertEqual(description()['scoring_policy'],
+            'Unchanged historical minimum of rim and arm clearance; table route also includes table-edge margin')
+
+    def test_old_forecast_exactly_matches_legacy_flight_ranker(self):
+        ranker=object.__new__(BoardRecontactRanker)
+        ranker.geom=geom();ranker.radius=.0375;ranker.gravity=np.array([0.,0.,-9.81])
+        ranker.board_size=np.array([.3,.3,.005]);ranker.table_center=np.array([0.,0.,-.025])
+        ranker.table_half=np.array([2.,2.,.025]);ranker.outer_bucket_radius=.104
+        ranker.coefficients=(.5,1.,.5,.8);ranker.board_geom=0
+        b=board(tilt=30.)
+        ranker.clearance=SimpleNamespace(colliders=lambda *args:[],
+            d=SimpleNamespace(geom_xmat=np.array([b[:3,:3].reshape(-1)]),geom_xpos=np.array([b[:3,3]])))
+        ranker._clearance=lambda p,v,t,c:-.04
+        req=request('current')
+        expected=FlightRanker.predict(ranker,req)
+        out=ranker.predict(req)
+        self.assertEqual(out['old_forecast'],expected)
+        self.assertIsNotNone(expected['score_m'])
+        self.assertLessEqual(expected['score_m'],-.04)
 
     def test_no_supported_first_board_contact_is_explicit(self):
         out=predict(release=(0.,0.,.41))

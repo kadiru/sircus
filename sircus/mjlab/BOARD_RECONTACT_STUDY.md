@@ -10,9 +10,11 @@ data. Historical 41/50 versus 39/50 results retain their original definitions.
   joint angle, release point, context resolution and approach proof. No new IK
   or pose search. The original current request remains an available incumbent.
 - A new opt-in analytic predictor tests intersection with the finite oriented
-  board after the first rebound. The selection rule compares corrected predictions
+  board after the first rebound, including face, edge and corner contacts.
+  At most two board contacts and one table contact are modeled. The selection rule compares corrected predictions
   using only commanded geometry and frozen parameters, never a new flight label.
-  Unsupported edge/multiple-contact predictions cannot displace the incumbent.
+  Unresolved predictions or additional contacts beyond the fixed model limit
+  cannot displace the incumbent.
 - Run three lanes: original current request, original expanded request, and the
   corrected selector's unchanged chosen request. Each gets three new releases
   at each of eight positions: **72 matched drops**. Add nine standard controls
@@ -26,7 +28,10 @@ data. Historical 41/50 versus 39/50 results retain their original definitions.
 
 ## Evidence and stages
 
-All source reports, audits, choices and proof bytes are authenticated. Preparation
+All source reports, audits, choices and proof bytes are authenticated. Proof copying
+follows nested hash-bound dependencies, including a direct-path connection's
+legacy fallback resolution; preflight independently verifies the complete closure.
+Preparation
 freezes the corrected predictions, source choices, command schedule and source-code
 manifest before native execution. A separate read-only preflight binds that ledger.
 The native adapter hydrates the original proof context and may not replan. Every
