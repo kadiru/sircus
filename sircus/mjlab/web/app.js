@@ -2093,7 +2093,7 @@ function updatePhysics(snapshot) {
   if([...motionSelect.options].map(o=>o.value).join(',')!==motion.choices.join(','))motionSelect.replaceChildren(...motion.choices.map(id=>{const option=document.createElement('option');option.value=id;option.textContent=motionLabels[id];return option;}));
   motionSelect.value=physics.motionMode;
   $('physicsMotionHelp').textContent=physics.motionMode==='driven'?'Both arms follow checked paths in simulation. The ball is released only after motion and settling checks pass.':'Fallback: both arms are held at their checked final poses during the drop.';
-  $('physicsImplementationScope').textContent=physics.motionMode==='driven'?'Actuator-driven arm motion is simulated. The ball is carried kinematically before release; grasping and physical deployment are not tested.':'This selects shot endpoints. Grasping, collision-free transit and whole-arm motion are separate tasks.';
+  $('physicsImplementationScope').textContent='Held mode keeps the arms at checked end poses. Driven mode follows checked paths and settles before release. Ball carry is idealized; grasping and hardware are not tested.';
   $('physicsDropScope').textContent=physics.motionMode==='driven'?'Preview is a planned endpoint. Run one drop moves both simulated arms, checks settling, then releases only if accepted. Editing the scene requires a new plan.':'Preview ≠ capture. Both arms stay at the planned endpoints during the simulated drop. Editing the scene requires a new plan.';
 
   if (physicsSelected()) {
