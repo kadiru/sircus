@@ -1,0 +1,132 @@
+{
+  "version": "sircus-driven-recovery-baseline-summary-v1",
+  "date": "2026-12-09",
+  "status": "completed",
+  "audit_status": "passed",
+  "total_audit_checks": 99605,
+  "total_releases": 47,
+  "total_captures": 30,
+  "physics_substeps": 64,
+  "training_performed": false,
+  "scope": "Finite tilt/gap search and exact-setting repeats at two known driven-motion misses; not unseen-position evaluation",
+  "historical_parent": {
+    "positions": 10,
+    "held_captures": 9,
+    "driven_captures": 7,
+    "new_driven_misses": ["04", "06"],
+    "shared_miss": "10"
+  },
+  "search": {
+    "status": "completed",
+    "audit_status": "passed",
+    "checks_count": 58933,
+    "requests": 27,
+    "admitted": 27,
+    "released": 27,
+    "captures": 17,
+    "setup_declined": 0,
+    "release_blocked": 0,
+    "invalid_physics": 0,
+    "new_settings": {"attempts": 18, "captures": 10},
+    "unchanged_parents": {"attempts": 2, "captures": 0},
+    "preserved_successes": {"attempts": 7, "captures": 7},
+    "by_case": {
+      "04": {"new_settings": 9, "new_captures": 3, "parent_attempts": 1, "parent_captures": 0},
+      "06": {"new_settings": 9, "new_captures": 7, "parent_attempts": 1, "parent_captures": 0}
+    },
+    "evidence_sha256": {
+      "contract.json": "762b98c3ef1560c66d84bf2d8aaaaeb84c741ea706f863074f38ec975a1da7b5",
+      "report.json": "6ba01f289ca2d39778766e14b188b1e8c48f4c23b7da5522cd61b6c214107d78",
+      "audit.json": "1407aa33a110e143bc3fc7c3eca189371f50662901742d8d03cc7793438ca254"
+    }
+  },
+  "selected_settings": [
+    {
+      "case": "04",
+      "id": "recovery-04-tilt-p1-gap-25-b0",
+      "bucket_xy_m": [0.9318996589496261, -0.04985454102169855],
+      "board_center_m": [0.5893194938055782, 0.05013478517829065, 0.4976091239666261],
+      "release_center_m": [0.5893194938055782, 0.05013478517829065, 0.7471128272919868],
+      "board_tilt_deg": 23.330081755597877,
+      "drop_gap_m": 0.2120037033253607,
+      "tilt_delta_deg": 1.0,
+      "drop_gap_delta_m": 0.025,
+      "board_heading_offset_deg": 0.0,
+      "board_twist_deg": 0.0,
+      "search_route": "robot_assisted",
+      "search_retention_s": 1.0,
+      "search_route_quality": 1,
+      "search_closest_opening_distance_m": 0.028822155978902763,
+      "request_sha256": "617bffedd70735ff16780c8899ce584ecde3bc6ec61ba53a725f2816713a2f62",
+      "manifest_fingerprint": "5cdd3243ca96e54eed4c9039018b6b71f3d01e658dc0a2b717d5ee10faeac454"
+    },
+    {
+      "case": "06",
+      "id": "recovery-06-tilt-p1-gap-10-b0",
+      "bucket_xy_m": [1.1889676907909574, -0.1835674268034744],
+      "board_center_m": [0.6005315953022743, -0.06152217969387756, 0.4611205537306052],
+      "release_center_m": [0.6005315953022743, -0.06152217969387756, 0.6448210426970795],
+      "board_tilt_deg": 24.253729514370445,
+      "drop_gap_m": 0.14620048896647433,
+      "tilt_delta_deg": 1.0,
+      "drop_gap_delta_m": 0.010,
+      "board_heading_offset_deg": -0.3760921703991471,
+      "board_twist_deg": -0.049748350355713455,
+      "search_route": "table_assisted",
+      "search_retention_s": 1.0,
+      "search_route_quality": 2,
+      "search_closest_opening_distance_m": 0.006679011641532174,
+      "request_sha256": "76189813df8551a2aa2264e159c074def4894f494fb84a7e3ae26723d5e0c405",
+      "manifest_fingerprint": "b8d99435947198345bc1d198725bb3c44e8d63276cb796ee7e487cc5ea813d4f"
+    }
+  ],
+  "confirmation": {
+    "status": "completed",
+    "audit_status": "passed",
+    "checks_count": 40672,
+    "planned_attempts": 20,
+    "winner_repeats_per_case": 3,
+    "parent_repeats_per_case": 3,
+    "preserved_success_control_attempts": 7,
+    "known_miss_control_attempts": 1,
+    "results": {
+      "requests": 20,
+      "admitted": 20,
+      "released": 20,
+      "captures": 13,
+      "setup_declined": 0,
+      "release_blocked": 0,
+      "invalid_physics": 0,
+      "corrected": {"attempts": 6, "captures": 6},
+      "unchanged_parents": {"attempts": 6, "captures": 0},
+      "preserved_successes": {"attempts": 7, "captures": 7},
+      "known_miss": {"case": "10", "attempts": 1, "captures": 0},
+      "by_case": {
+        "04": {"corrected_attempts": 3, "corrected_captures": 3, "parent_attempts": 3, "parent_captures": 0, "corrected_route": "robot_assisted"},
+        "06": {"corrected_attempts": 3, "corrected_captures": 3, "parent_attempts": 3, "parent_captures": 0, "corrected_route": "table_assisted"}
+      }
+    },
+    "evidence_sha256": {
+      "contract.json": "5e6cf99067cb8b4d0877ca900f0fd89ea184b38d527d8302508a479a76e1eeac",
+      "report.json": "7c96f0de91065948175d2c9016b2e09f623b6f934b5eb6c4703c2f7fd0176a42",
+      "audit.json": "28497d32fbc189590964bc6d9d74f2d5317d5c3fee4eef53c245cedb3cd8b4d8"
+    }
+  },
+  "first_repeat_ten_position_snapshot": {
+    "positions": 10,
+    "corrected_captures": 9,
+    "unchanged_captures": 7,
+    "scope": "First confirmation repeat at 04/06 plus seven shared preservation controls and shared known miss10; not two independent ten-shot batches"
+  },
+  "defaults_changed": false,
+  "producer_commit": "5b726ef0c6e99576e29427f24fe0e0a80a06faf2",
+  "ui_source_commit": "78f662eb076376ac5648e1797fd2bc0b097bc627",
+  "pull_request": "https://github.com/kadiru/sircus/pull/184",
+  "limitations": [
+    "Three exact-setting repeats per correction under the same conditions; no noise or timestep sensitivity evaluation",
+    "Known development positions, no new model training or generalization result",
+    "Idealized carried-ball attachment; grasp and pickup mechanics not simulated",
+    "Finite sampled motion checks, not a continuous-path or physical guarantee",
+    "Privileged simulator geometry; no perception or hardware validation"
+  ]
+}
