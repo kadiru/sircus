@@ -67,6 +67,34 @@ def independent_menu(layout, base_library, source_checkpoint, seeds, binding):
     return result
 
 
+class _SwitchClockChecks:
+    """Allow timestamp-subtraction roundoff only for the declared event budgets.
+
+    Saved receipts and their hashes remain exact. The 1 ns numeric tolerance is
+    limited to this one two-duration tuple; the outcome-use flag stays boolean
+    False. It does not extend the actual deadline or any planner allowance.
+    """
+    _LABEL = "/one original decision clock and outcome-blind trigger"
+
+    def __init__(self, checks):
+        self._checks = checks
+
+    def __getattr__(self, name):
+        return getattr(self._checks, name)
+
+    def equal(self, actual, expected, label):
+        if not label.endswith(self._LABEL):
+            return self._checks.equal(actual, expected, label)
+        checks = self._checks
+        checks.require(type(actual) is tuple and type(expected) is tuple
+                       and len(actual) == len(expected) == 3, label+"/exact event-budget schema")
+        checks.require(all(type(value) in (int, float) for value in actual[:2]+expected[:2]),
+                       label+"/numeric duration fields")
+        checks.numeric(actual[:2], expected[:2], label+"/duration roundoff only", tolerance=1e-9)
+        checks.require(type(actual[2]) is bool and actual[2] is False and expected[2] is False,
+                       label+"/exact outcome-blind boolean")
+
+
 def verify_plans(study, layouts, spec, assets, prior, home, manifest, checks, *, artifact_root=None, variants=("current", "expanded")):
     """Rebuild finite menus, checked prefixes, full proof bindings and choices."""
     from .clearance_expansion_plan import _empty, branch_proposals, needs_expansion
@@ -121,7 +149,7 @@ def verify_plans(study, layouts, spec, assets, prior, home, manifest, checks, *,
                      independent_menu(layout, libs, source_checkpoint, seeds, seed_binding))
         ordered = order(checkpoints[method], proposals)
         verify_switch(site=site, snapshots=snapshots, directory=directory, manifest=own_manifest,
-                      checks=checks, spec=spec, variant="hybrid", expected_menu=proposals, expected_order=ordered)
+                      checks=_SwitchClockChecks(checks), spec=spec, variant="hybrid", expected_menu=proposals, expected_order=ordered)
         checks.equal(set(plan), {"base", "fallback", "neural", "branches"}, identity + "/exact preparation stages")
         if not snapshots:
             verify_early_rule(site, snapshots, checks, spec["early_score_m"])
@@ -527,14 +555,17 @@ def verify_preparation(a):
 
 
 def preflight(a):
-    from .confirmed_seed_study import VERSION as STUDY_VERSION
+    from .confirmed_seed_study import VERSION as STUDY_VERSION, verify_source_bindings
     checks, contract, report, manifest, layouts, plans, choices = verify_preparation(a)
     checks.equal((report["status"],report["phase"]), ("running","prepared"), "CPU preparation complete")
     for name in ("native-started.json", "rows.jsonl", "timing.jsonl", "evidence-manifest.json"):
         checks.require(not (a.output/name).exists(), "No native observation before freeze/"+name)
     checks.require(not list(a.output.rglob("*.npz")), "No uncounted preflight drops")
     checks.equal(set(manifest)-{"choices.json"}, set(choices["bindings"]), "Every preparation artifact frozen before native")
+    revision = verify_source_bindings(contract, Path(__file__).resolve().parents[2],
+                                     getattr(a,"original_source_root",None), getattr(a,"stage",None))
     return dict(version=VERSION, study_version=STUDY_VERSION, stage="preflight", status="passed", checks_count=checks.count,
+        audit_revision=revision,
         contract_sha256=sha(a.output/"contract.json"), choices_sha256=sha(a.output/"choices.json"),
         preparation_manifest_sha256=digest(manifest), frozen_before_test=True,
         planned_releases=sum(slot["request"] is not None for slot in choices["slots"]),

@@ -214,12 +214,12 @@ def freeze(a):
 
 
 def verify_source_bindings(contract, source, original_source=None, stage=None):
-    """Permit only a separately recorded auditor revision after native completion."""
+    """Permit a separately recorded read-only auditor revision; never alter the producer."""
     source = Path(source)
     expected = contract["source_sha256"]
     if original_source is not None:
-        if stage != "audit":
-            raise ValueError("Original-source override is permitted only for the audit stage")
+        if stage not in {"preflight", "audit"}:
+            raise ValueError("Original-source override is permitted only for read-only audit stages")
         original_source = Path(original_source)
         if not set(AUDITOR_ONLY_MODULES) <= set(expected):
             raise ValueError("Original manifest must bind both auditor modules")
@@ -629,8 +629,8 @@ def main():
     args = parser.parse_args()
     if args.gpu_wait_s <= 0:
         parser.error("Positive GPU wait limit required")
-    if args.original_source_root is not None and args.stage != "audit":
-        parser.error("--original-source-root is an audit-only override")
+    if args.original_source_root is not None and args.stage not in {"preflight", "audit"}:
+        parser.error("--original-source-root is a read-only audit override")
     if args.stage in {"audit", "preflight"}:
         from .confirmed_seed_audit import audit, preflight
         if args.stage == "preflight":

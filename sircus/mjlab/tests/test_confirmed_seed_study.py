@@ -198,5 +198,23 @@ class ConfirmedSeedStudyTests(unittest.TestCase):
             self.assertEqual(sha(a.output/"current-checkpoint.json"),sha(a.neural_study/"neural-checkpoint.json"))
             self.assertFalse((a.output/"expanded-checkpoint.json").exists())
 
+
+    def test_read_only_auditor_revision_cannot_change_planning_or_native_source(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder); old=root/"old"; new=root/"new"
+            names=(*study.AUDITOR_ONLY_MODULES,"sircus/mjlab/confirmed_seed_plan.py")
+            for directory in (old,new):
+                for name in names:
+                    path=directory/name;path.parent.mkdir(parents=True,exist_ok=True);path.write_text("original")
+            contract=dict(source_sha256={name:sha(old/name) for name in names})
+            (new/study.AUDITOR_ONLY_MODULES[0]).write_text("auditor rounding correction")
+            for stage in ("preflight","audit"):
+                result=study.verify_source_bindings(contract,new,old,stage)
+                self.assertTrue(result["original_producer_verified"])
+            for stage in ("freeze","prepare","run","finalize"):
+                with self.assertRaises(ValueError):study.verify_source_bindings(contract,new,old,stage)
+            (new/names[-1]).write_text("different planner")
+            with self.assertRaises(ValueError):study.verify_source_bindings(contract,new,old,"preflight")
+
 if __name__ == "__main__":
     unittest.main()

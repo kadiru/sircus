@@ -22,3 +22,5 @@ The additive UI section is `#confirmedSeedComparison`. Existing sections and vid
 ## Reproduce
 
 Use the pinned Ubuntu mjlab virtual environment and the authenticated source-study paths. Run `python -m sircus.mjlab.confirmed_seed_study` with the same saved arguments through `freeze`, `prepare`, `preflight`, `run`, `finalize`, `audit`. CPU stages require `CUDA_VISIBLE_DEVICES=''`; the run stage requires the authorized 4090 UUID and the shared lock. Each study output is new and immutable after completion. Do not overwrite partial runs or silently resume native execution. No model fitting occurs in this comparison.
+
+A read-only audit revision may be run from a separate source archive with `--original-source-root` during preflight/final audit only. It verifies every original producer byte and permits differences only in this study driver and its auditor. It cannot change planner/native modules or frozen choices. The receipt records both original and auditor source bindings. This permits fixing audit numeric comparisons without repeating or relabeling observations.

@@ -63,6 +63,20 @@ def checkpoint():
 
 
 class ConfirmedSeedAuditTests(unittest.TestCase):
+    def test_event_budget_roundoff_is_narrow_and_retains_exact_boolean(self):
+        label="case38/hybrid/event-0/one original decision clock and outcome-blind trigger"
+        checks=Checks(); proxy=audit._SwitchClockChecks(checks)
+        proxy.equal((30.000000000000455,5.0000000000001,False),(30.,5.,False),label)
+        self.assertGreater(checks.count,0)
+        for actual in ((30.001,5.,False),(30.,5.001,False),(30.,5.,True),(30.,5.,0),
+                       (float("nan"),5.,False),(30.,float("inf"),False),(True,5.,False)):
+            with self.subTest(actual=actual),self.assertRaises(EvidenceError):
+                proxy.equal(actual,(30.,5.,False),label)
+        with self.assertRaises(EvidenceError):
+            proxy.equal((30.000000000000455,5.,False),(30.,5.,False),"another exact tuple")
+        with self.assertRaises(EvidenceError):
+            proxy.equal([30.,5.,False],(30.,5.,False),label)
+
     def test_reconstructs_all_22_settings_from_raw_releases(self):
         plan,rows=fixture();groups=audit.seed_groups(plan,rows,Checks())
         self.assertEqual(len(groups),22)
