@@ -1,5 +1,12 @@
 # Project state
 
+## Supported alternative recovers one known selection failure — December 8, 2026
+
+- [Audited results and exact settings](../baselines/mjlab-uncertain-flight-20261208/README.md): **previous rule 18/24 captures (6/8 positions), expanded commands 9/24 (3/8), revised rule 21/24 (7/8)**. Each command received three fresh native64 repeats. The revision recovered **(753.8, 227.3) mm: 0/3 → 3/3** and retained all six prior successes. **(959.5, −34.3) mm** remains a selection failure: the saved expanded command scores 3/3, but both forecasts are incomplete and the rule keeps the baseline miss.
+- Only one selection branch changed: an incomplete baseline forecast no longer blocks a supported alternative with predicted margin above **5 mm**, reused from the existing threshold. Both-supported and unsupported-alternative rules are unchanged. Forecasts, exact checked commands, contact/scoring models and original evidence remain unchanged; no outcome labels enter selection.
+- **90 releases** = 72 matched repeats + 18 controls; all controls passed, zero invalid physics. Independent preflight/final audits passed **2,584 / 17,410 checks**. Exclusive 4090 lease **408.76 s**. No retraining, restart or live-planner promotion; the 4070 and Isaac were untouched.
+- Frozen producer **`f9f5fb830bca5e4567c399693800bb3944124b3a`**; [protocol](../sircus/mjlab/UNCERTAIN_FLIGHT_STUDY.md), [draft PR #180](https://github.com/kadiru/sircus/pull/180), stacked on #179. The additive **`#uncertainFlight`** panel is published and visually verified; all older fields and 17 videos remain intact. **70 focused Python / 11 JavaScript tests and producer GitHub CI passed**. These are eight known development positions with arms held at endpoints. The fresh-position **41/50 current vs 39/50 expanded** benchmark remains unchanged. Test the frozen revised rule on fresh positions before promotion; retain the current live planner.
+
 ## Baseline-preserving correction recovers five known losses — December 8, 2026
 
 - [Audited results and exact choices](../baselines/mjlab-board-recontact-20261208/README.md): on eight previously inspected positions, **current 15/24 captures (5/8 positions), expanded 9/24 (3/8), corrected 18/24 (6/8)**. Each saved command received three fresh native64 repeats. The correction recovered all five losses (**03, 25, 27, 28, 38: 3/3 each**) and retained gain **34: 3/3**. Its conservative fallback discarded two other gains (**32 and 43: expanded 3/3, corrected 0/3**); all successful source commands remain preserved.
