@@ -8,6 +8,16 @@
 <p id="savedReplayExplanation" class="fine">Recorded native simulation. Playback runs in your browser.</p><div id="savedReplayMarkers" class="saved-replay-markers" aria-label="Jump to a measured event"></div>
 </section>
 <div class="result" role="status" aria-live="polite"><span class="status-dot" id="resultDot"></span><div><strong id="resultTitle">Waiting for the learning study</strong><p id="resultText">Manual solves unlock after the completed study and frozen-checkpoint evaluation.</p></div></div>
+<section id="drivenRecovery" class="results-section fast-planning-section" hidden>
+<p class="eyebrow">TWO KNOWN MISSES · CHECKED MOTION · FRESH REPEATS</p><h2>Can new settings recover the two captures lost after arm motion?</h2>
+<p class="scope-note">Search changes requested shot settings at cases 04 and 06, then tests selected captures three more times. Unchanged original settings and the seven earlier successes remain separate controls. This is simulation development, not a new policy or a generalization benchmark.</p>
+<p data-driven-recovery="status" class="subtle" role="status"></p><p data-driven-recovery="summary" class="fine"></p>
+<div data-driven-recovery="targets" class="table-wrap" tabindex="0" role="region" aria-label="Original settings, new search and fresh-repeat captures at each target"></div>
+<h3>Fresh repeats of each selected setting</h3><div data-driven-recovery="repeats" class="table-wrap" tabindex="0" role="region" aria-label="Fresh captures grouped by exact selected shot setting"></div>
+<h3>Preserve the seven previous successes</h3><p data-driven-recovery="controls-summary" class="fine"></p><div data-driven-recovery="controls" class="table-wrap" tabindex="0" role="region" aria-label="Separate preservation checks at seven previously successful positions"></div><p data-driven-recovery="known-miss" class="fine"></p>
+<details><summary>Every requested setting, outcome and measured replay</summary><p class="fine">Requested geometry is shown separately from the measured replay. Exact values expand in metres, radians and degrees as named. Replay loads one verified recording and never starts a new simulation.</p><div data-driven-recovery="attempts" class="table-wrap" tabindex="0" role="region" aria-label="All requests including setup declines, blocked releases and measured recordings"></div></details>
+<p id="drivenRecoveryReplayStatus" class="fine" role="status" aria-live="polite"></p><p data-driven-recovery="scope" class="fine"></p><details><summary>Independent evidence</summary><p data-driven-recovery="proof" class="fine"></p></details>
+</section>
 <section id="drivenMotionComparison" class="results-section fast-planning-section" hidden>
 <p class="eyebrow">CHECKED PATHS → ARM MOTION → SETTLING → RELEASE</p><h2>Can the same shots work after both arms actually move?</h2>
 <p class="scope-note">We replay the same ten targets and exact selected shots from the earlier interface test. One control holds the arms at their final poses. The other drives the arms along checked paths, waits for settling, and releases only if the motion checks pass.</p>
