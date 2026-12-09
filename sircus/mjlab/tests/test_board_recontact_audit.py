@@ -8,7 +8,7 @@ import unittest
 
 from sircus.mjlab import board_recontact_audit as audit
 from sircus.mjlab import board_recontact_study as study
-from sircus.mjlab.benchmark_verify import digest,sha
+from sircus.mjlab.benchmark_verify import Checks,EvidenceError,digest,sha
 from sircus.mjlab.tests.test_board_recontact_study import experiment,observed
 
 
@@ -28,6 +28,17 @@ class BoardRecontactAuditTests(unittest.TestCase):
         self.assertEqual(result["methods"]["current"]["captures"],23)
         self.assertEqual(result["methods"]["current"]["invalid_physics"],1)
         self.assertEqual(result["methods"]["current"]["releases"],24)
+
+    def test_independent_rule_rejects_unsupported_or_unimproved_replacement(self):
+        originals=dict(current={"id":"a"},expanded={"id":"b"})
+        selection=dict(predictions=dict(current=dict(score_m=.01,supported=True),expanded=dict(score_m=.014,supported=True)),
+            selected="current",request=originals["current"],minimum_improvement_m=.005,improvement_m=.004,baseline_preserved=True)
+        audit.verify_selection_rule(selection,originals,Checks())
+        selection["selected"]="expanded";selection["request"]=originals["expanded"]
+        with self.assertRaises(EvidenceError):audit.verify_selection_rule(selection,originals,Checks())
+        selection["predictions"]["expanded"].update(score_m=.03,supported=False)
+        selection["improvement_m"]=None
+        with self.assertRaises(EvidenceError):audit.verify_selection_rule(selection,originals,Checks())
 
     def test_preflight_detects_changed_selection_and_inside_study_receipts(self):
         with tempfile.TemporaryDirectory() as tmp:

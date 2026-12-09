@@ -362,7 +362,7 @@ def main():
         path=a.output/"report.json"
         if path.exists() and not(a.stage=="freeze" and existed):
             report=read(path)
-            if report.get("status") in {"completed","failed"}:
+            if report.get("version") != VERSION or report.get("status") in {"completed","failed"}:
                 raise
             report.update(status="failed",phase=a.stage+"_failed",error=type(exc).__name__+": "+str(exc))
             if a.stage=="run" and isinstance(exc,TimeoutError) and not(a.output/"native-started.json").exists():

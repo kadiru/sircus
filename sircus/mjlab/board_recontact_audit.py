@@ -169,6 +169,24 @@ def verify_native(a, checks, contract, report, choices):
     return rows
 
 
+def verify_selection_rule(selection, originals, checks):
+    """Independently enforce the frozen positive five-millimeter replacement rule."""
+    predictions=selection["predictions"]
+    scores={}
+    for method in RAW_METHODS:
+        row=predictions[method];value=row.get("score_m")
+        scores[method]=(float(value) if row.get("supported") is True and type(value) in (float,int) and math.isfinite(value) else None)
+    supported=all(v is not None for v in scores.values())
+    improvement=scores["expanded"]-scores["current"] if supported else None
+    replace=supported and scores["expanded"]>0 and improvement>.005
+    expected="expanded" if replace else "current"
+    checks.equal(selection["selected"],expected,"Independent incumbent-preserving comparison")
+    checks.equal(selection["minimum_improvement_m"],.005,"Frozen five-millimeter margin")
+    checks.numeric(selection["improvement_m"],improvement,"Independent corrected-score difference")
+    checks.equal(selection["baseline_preserved"],True,"Checked baseline is always retained")
+    checks.equal(selection["request"],originals[expected],"Chosen source command remains exact")
+
+
 def verify_preparation(a):
     from .corrected_grid import source_manifest
     from .clearance_expansion_study import native_inputs
@@ -223,6 +241,7 @@ def verify_preparation(a):
         # Only the two preserved request objects enter the selector. Source
         # outcomes identify the development cohort but never rank its choices.
         selected=ranker.select(choices["current"],choices["expanded"])
+        verify_selection_rule(selected,choices,checks)
         checks.require(selected["selected"] in RAW_METHODS,"Selection chooses preserved source")
         checks.equal(selected["request"],choices[selected["selected"]],"No source-command mutation by correction")
         expected_selections.append(dict(id=layout["id"],bucket_xy_m=layout["bucket_xy_m"],role=layout["diagnostic_role"],originals=choices,selection=selected))
