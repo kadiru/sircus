@@ -2138,3 +2138,132 @@ export const {confirmedSeedDiagnosisReady, renderConfirmedSeedDiagnosis} = (() =
   }
   return {confirmedSeedDiagnosisReady:ready,renderConfirmedSeedDiagnosis:render};
 })();
+
+// Board recontact correction: audited targeted repeats; never a live control.
+export const {boardRecontactReady, renderBoardRecontact} = (() => {
+  const VERSION='sircus-board-recontact-display-v1', METHODS=['current','expanded','corrected'];
+  const labels={current:'Current choice',expanded:'Added-settings choice',corrected:'Corrected choice'};
+  const ids=['03','25','27','28','32','34','38','43'].map(n=>'confirmed-seed-test-'+n);
+  const lossIds=new Set(['03','25','27','28','38'].map(n=>'confirmed-seed-test-'+n));
+  const hash=h=>typeof h==='string'&&/^[a-f0-9]{64}$/.test(h);
+  const count=n=>Number.isInteger(n)&&n>=0;
+  const vec=(v,n)=>Array.isArray(v)&&v.length===n&&v.every(Number.isFinite);
+  const optional=n=>n===null||Number.isFinite(n),cache=new WeakMap();
+  const routes=['direct','table_assisted','robot_assisted','mixed_assisted','other_assisted'];
+  const reasonLabels={
+    positive_corrected_margin_exceeds_checked_baseline:'Selected the added setting: both forecasts were supported, and its predicted margin was positive and more than 5 mm better than the current shot.',
+    preserved_baseline_unknown_prediction:'Kept the current checked shot because at least one forecast was incomplete. An uncertain prediction is not enough to choose a replacement.',
+    preserved_baseline_nonpositive_challenger:'Kept the current checked shot because the added setting’s predicted flight margin was zero or negative.',
+    preserved_baseline_tie_or_insufficient_improvement:'Kept the current checked shot because the added setting did not improve the predicted margin by more than 5 mm.',
+  };
+  const uncertaintyLabels={
+    no_supported_first_top_face_contact:'No supported first contact on the board’s top face was found.',
+    no_supported_rim_or_contact_within_horizon:'No rim passage or next contact was resolved within the forecast time window.',
+    possible_bucket_contact_before_continued_forecast:'The ball may hit the bucket before the next modeled bounce; the resulting rebound is unknown.',
+    board_edge_contact_unmodeled:'A possible board-edge rebound is outside this forecast’s supported geometry.',
+    table_edge_contact_unmodeled:'The ball may touch the table edge; that rebound is not modeled.',
+    third_board_contact_unmodeled:'A third board contact is predicted; this forecast stops after two.',
+    second_table_contact_unmodeled:'A second table contact is predicted; this forecast stops after one.',
+    nonfinite_or_invalid_score:'The forecast did not produce a valid numerical score.',
+  };
+  const reasonText=c=>Object.hasOwn(reasonLabels,c.selection.reason)?reasonLabels[c.selection.reason]:(c.selection.chosen_source==='current'
+    ?'The saved selection kept the current checked shot. A further explanation is not available.'
+    :'The saved selection chose the added setting. A further explanation is not available.');
+  const uncertaintyText=code=>Object.hasOwn(uncertaintyLabels,code)?uncertaintyLabels[code]:'Part of the flight could not be resolved by this forecast.';
+  const predictedRoute=r=>r==='direct'?'Without a table bounce':r==='table'?'Via a table bounce':'No modeled route';
+  const observedRoute=r=>({direct:'Board and bucket contacts',table_assisted:'Table-assisted capture',robot_assisted:'Robot-assisted capture',mixed_assisted:'Capture with multiple contact types',other_assisted:'Capture with another contact type'})[r]??'Not captured';
+  const validSettings=s=>s&&vec(s.board_center_m,3)&&vec(s.release_ball_center_m,3)
+    &&['tilt_deg','drop_gap_m','heading_offset_deg','twist_deg'].every(k=>Number.isFinite(s[k]))&&s.drop_gap_m>0;
+  function ready(x){
+    if(x?.version!==VERSION||x.status!=='completed'||x.audit_status!=='passed'||x.physics_substeps!==64
+      ||x.positions!==8||x.repeats_per_choice!==3||x.native_releases!==90||x.controls_passed!==18
+      ||x.training_performed!==false||x.live_default_changed!==false||x.frozen_before_test!==true
+      ||!count(x.checks_count)||x.checks_count<1||!['report_sha256','audit_sha256','contract_sha256','manifest_sha256','selection_sha256'].every(k=>hash(x.provenance?.[k]))
+      ||x.parent_summary?.positions!==50||x.parent_summary?.current_captures!==41||x.parent_summary?.expanded_captures!==39
+      ||!Array.isArray(x.cases)||x.cases.length!==8||new Set(x.cases.map(c=>c.id)).size!==8||!x.cases.every(c=>ids.includes(c.id)))return false;
+    const releaseIds=new Set();
+    for(const c of x.cases){
+      if(!vec(c.bucket_xy_m,2)||c.role!==(lossIds.has(c.id)?'loss':'gained_control')
+        ||!['current','expanded'].includes(c.selection?.chosen_source)||typeof c.selection.reason!=='string')return false;
+      for(const key of ['current','expanded']){
+        const p=c.selection.predictions?.[key];
+        if(!p||!optional(p.old_score_m)||!optional(p.new_score_m)||!count(p.modeled_board_contacts)
+          ||typeof p.supported!=='boolean'||!Array.isArray(p.uncertainty)||!p.uncertainty.every(s=>typeof s==='string')
+          ||![null,'direct','table'].includes(p.route))return false;
+      }
+      for(const m of METHODS){
+        const r=c.methods?.[m];
+        if(r?.attempts!==3||!count(r.captures)||!count(r.invalid_physics)||r.captures+r.invalid_physics>3
+          ||!hash(r.command_sha256)||!validSettings(r.settings)||!Array.isArray(r.outcomes)||r.outcomes.length!==3
+          ||!r.outcomes.every(v=>typeof v==='boolean')||r.outcomes.filter(Boolean).length!==r.captures
+          ||!Array.isArray(r.routes)||r.routes.length!==3||!r.routes.every((route,i)=>r.outcomes[i]?routes.includes(route):route===null)
+          ||!Array.isArray(r.release_ids)||r.release_ids.length!==3||!r.release_ids.every(id=>typeof id==='string'&&!releaseIds.has(id)))return false;
+        r.release_ids.forEach(id=>releaseIds.add(id));
+      }
+      const chosen=c.methods[c.selection.chosen_source],corrected=c.methods.corrected;
+      if(chosen.command_sha256!==corrected.command_sha256||JSON.stringify(chosen.settings)!==JSON.stringify(corrected.settings))return false;
+    }
+    return releaseIds.size===72;
+  }
+  function render(root,raw){
+    root.hidden=raw?.version!==VERSION;if(root.hidden)return;
+    const signature=JSON.stringify(raw);if(cache.get(root)===signature)return;cache.set(root,signature);
+    const doc=root.ownerDocument,find=k=>root.querySelector(`[data-board-recontact="${k}"]`);
+    for(const k of ['counts','positions','cases'])find(k).replaceChildren();
+    for(const k of ['status','summary','selection-summary','controls','scope','proof'])find(k).textContent='';
+    if(!ready(raw)){
+      find('status').textContent=raw.status==='failed'?'Correction test stopped before an audited result.':raw.phase==='waiting_for_4090'?'Last reported: waiting for the RTX 4090.':'Correction test in progress — final repeat counts await independent verification.';
+      find('summary').textContent='The existing 50-position result remains 41/50 current versus 39/50 with added settings. No completed correction result is published yet.';
+      return;
+    }
+    const el=(parent,tag,value,cls)=>{const n=doc.createElement(tag);if(value!==undefined)n.textContent=String(value);if(cls)n.className=cls;parent.append(n);return n;};
+    const table=(parent,heads,rows)=>{const t=el(parent,'table'),h=el(el(t,'thead'),'tr'),b=el(t,'tbody');heads.forEach(s=>{el(h,'th',s).scope='col';});rows.forEach(row=>{const tr=el(b,'tr');row.forEach((v,i)=>{const cell=el(tr,i?'td':'th',v);if(!i)cell.scope='row';});});};
+    const xyz=v=>v.map(n=>(n*1000).toFixed(1)).join(', '),mm=n=>n===null?'Not predicted':(1000*n).toFixed(1),deg=n=>n.toFixed(2);
+    const subset=role=>raw.cases.filter(c=>!role||c.role===role),captures=(cases,m)=>cases.reduce((n,c)=>n+c.methods[m].captures,0);
+    const positions=(cases,m)=>cases.filter(c=>c.methods[m].captures===3).length;
+    find('status').textContent='Targeted test complete · three fresh repeats of every frozen choice · independently checked';
+    find('summary').textContent=`At the five previously lost positions, the corrected choice captured ${captures(subset('loss'),'corrected')} / 15 drops and ${positions(subset('loss'),'corrected')} / 5 positions in all three repeats. At the three gained control positions it captured ${captures(subset('gained_control'),'corrected')} / 9 drops. These known positions cannot establish a new overall capture rate.`;
+    table(find('counts'),['Group',...METHODS.map(m=>labels[m])],[
+      ['Five prior losses: captures / 15 drops',...METHODS.map(m=>`${captures(subset('loss'),m)} / 15`)],
+      ['Three prior gains: captures / 9 drops',...METHODS.map(m=>`${captures(subset('gained_control'),m)} / 9`)],
+      ['All eight: captures / 24 drops',...METHODS.map(m=>`${captures(raw.cases,m)} / 24`)],
+      ['Positions capturing in all 3 repeats',...METHODS.map(m=>`${positions(raw.cases,m)} / 8`)],
+      ['Invalid physics',...METHODS.map(m=>raw.cases.reduce((n,c)=>n+c.methods[m].invalid_physics,0))],
+    ]);
+    const kept=raw.cases.filter(c=>c.selection.chosen_source==='current').length;
+    find('selection-summary').textContent=`The correction kept the current planner’s checked command at ${kept} positions and selected the checked added-settings command at ${8-kept}. Selection was frozen before these drops. No new arm configurations were searched and no full planning-time comparison was run.`;
+    table(find('positions'),['Bucket X, Y (mm)','Development group',...METHODS.map(m=>labels[m]),'Correction selected'],raw.cases.map(c=>[
+      xyz(c.bucket_xy_m),c.role==='loss'?'Prior loss':'Prior gain control',...METHODS.map(m=>`${c.methods[m].captures} / 3`),labels[c.selection.chosen_source],
+    ]));
+    for(const c of raw.cases){
+      const card=el(find('cases'),'details',undefined,'hybrid-miss-case');card.id='board-recontact-'+c.id.slice(-2);
+      el(card,'summary',`Bucket (${xyz(c.bucket_xy_m)}) mm · corrected ${c.methods.corrected.captures}/3 · ${c.selection.chosen_source==='current'?'baseline kept':'replacement selected'}`);
+      el(card,'p',reasonText(c),'scope-note');
+      table(card,['Predicted before release','Current checked command','Added-settings checked command'],[
+        ['Old single-board-rebound score (mm)',...['current','expanded'].map(m=>mm(c.selection.predictions[m].old_score_m))],
+        ['Revised flight score (mm)',...['current','expanded'].map(m=>mm(c.selection.predictions[m].new_score_m))],
+        ['Modeled board contacts',...['current','expanded'].map(m=>c.selection.predictions[m].modeled_board_contacts)],
+        ['Revised predicted route',...['current','expanded'].map(m=>predictedRoute(c.selection.predictions[m].route))],
+        ['Forecast supported',...['current','expanded'].map(m=>c.selection.predictions[m].supported?'Yes':'No')],
+        ['Remaining uncertainty',...['current','expanded'].map(m=>c.selection.predictions[m].uncertainty.map(uncertaintyText).join(' ')||'None flagged by this model')],
+      ]);
+      el(card,'p','These scores are predicted clearance margins used for selection, not capture probabilities. A second board contact is modeled, not automatically rejected; other rebounds are allowed by the unchanged native scorer.','fine');
+      table(card,['Frozen setting',...METHODS.map(m=>labels[m])],[
+        ['Commanded board center X, Y, Z (mm)',...METHODS.map(m=>xyz(c.methods[m].settings.board_center_m))],
+        ['Ball release center X, Y, Z (mm)',...METHODS.map(m=>xyz(c.methods[m].settings.release_ball_center_m))],
+        ['Board tilt from horizontal (°)',...METHODS.map(m=>deg(c.methods[m].settings.tilt_deg))],
+        ['Drop gap (mm)',...METHODS.map(m=>mm(c.methods[m].settings.drop_gap_m))],
+        ['Board heading offset (°)',...METHODS.map(m=>deg(c.methods[m].settings.heading_offset_deg))],
+        ['Board twist (°)',...METHODS.map(m=>deg(c.methods[m].settings.twist_deg))],
+        ['Capture by repeat',...METHODS.map(m=>c.methods[m].outcomes.map((ok,i)=>`${i+1}: ${ok?'capture':'no capture'}`).join(' · '))],
+        ['Recorded capture routes',...METHODS.map(m=>c.methods[m].routes.map(observedRoute).join(' · '))],
+      ]);
+      const evidence=el(card,'details');el(evidence,'summary','Exact frozen command and release identities');
+      table(evidence,['Evidence',...METHODS.map(m=>labels[m])],[['Command SHA-256',...METHODS.map(m=>c.methods[m].command_sha256)],['Fresh release IDs',...METHODS.map(m=>c.methods[m].release_ids.join(' · '))]]);
+    }
+    find('controls').textContent=`${raw.native_releases} new native releases completed: 72 targeted repeats and ${raw.controls_passed} matched control drops, all control expectations passed. The 4090 ran simulation; the 4070 and Isaac setup were untouched.`;
+    find('scope').textContent='The earlier 50-position result remains current 41/50 versus added settings 39/50. This is a targeted development test of two checked alternatives per position. The learned model and live default have not changed.';
+    find('proof').textContent=`${raw.checks_count.toLocaleString('en-US')} evidence checks. Report ${raw.provenance.report_sha256}; audit ${raw.provenance.audit_sha256}; contract ${raw.provenance.contract_sha256}; frozen selection ${raw.provenance.selection_sha256}; manifest ${raw.provenance.manifest_sha256}.`;
+  }
+  return {boardRecontactReady:ready,renderBoardRecontact:render};
+})();
