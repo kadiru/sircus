@@ -8,6 +8,16 @@
 <p id="savedReplayExplanation" class="fine">Recorded native simulation. Playback runs in your browser.</p><div id="savedReplayMarkers" class="saved-replay-markers" aria-label="Jump to a measured event"></div>
 </section>
 <div class="result" role="status" aria-live="polite"><span class="status-dot" id="resultDot"></span><div><strong id="resultTitle">Waiting for the learning study</strong><p id="resultText">Manual solves unlock after the completed study and frozen-checkpoint evaluation.</p></div></div>
+<section id="confirmedSeedDiagnosis" class="results-section fast-planning-section hybrid-miss-section" hidden>
+<p class="eyebrow">EIGHT CHANGED OUTCOMES · RECORDED FLIGHTS</p><h2>Why did adding successful settings help some shots and hurt others?</h2>
+<p class="scope-note">A saved setting tells us where the board and ball were placed for an earlier capture. The expanded planner can adapt those settings to a new bucket position. Here we compare the actual shots chosen by both planners at the five positions that lost a capture and the three that gained one.</p>
+<p data-confirmed-diagnosis="status" class="subtle" role="status"></p><p data-confirmed-diagnosis="summary" class="fine"></p><p data-confirmed-diagnosis="selection-summary" class="scope-note"></p>
+<div data-confirmed-diagnosis="table" class="table-wrap" tabindex="0" role="region" aria-label="Five lost captures and three gained captures"></div>
+<p class="fine">Open a position below to compare settings, recorded ball paths and contact timing. Paths connect saved native samples for readability; they are not new simulation or a new test.</p>
+<div data-confirmed-diagnosis="cases"></div>
+<p class="fine">Capture still requires the first rebound on the board, then the whole ball inside the bucket for one continuous second. Later table, rim and robot rebounds are allowed; robot contact alone is not a failed shot. These are saved native MuJoCo flights at 64 substeps with arms held at checked endpoints. The model and interactive planner are unchanged. No driven-arm, perception or hardware validation.</p>
+<details><summary>Evidence identities and limits</summary><p data-confirmed-diagnosis="proof" class="fine"></p></details>
+</section>
 <section id="confirmedSeedComparison" class="results-section fast-planning-section" hidden>
 <p class="eyebrow">CONFIRMED SHOT LIBRARY · 50 NEW BUCKET POSITIONS</p><h2>Do the newly successful settings improve the first drop?</h2>
 <p class="scope-note">The current planner is compared with the same planner given 22 additional confirmed shot settings. Both choose before seeing the test outcome, have 30 seconds to decide, and make at most one drop at each new position. The learned model stays unchanged.</p>

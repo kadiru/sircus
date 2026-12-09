@@ -2013,3 +2013,128 @@ export const {confirmedSeedComparisonReady, renderConfirmedSeedComparison} = (()
   }
   return {confirmedSeedComparisonReady:ready,renderConfirmedSeedComparison:render};
 })();
+
+
+// Confirmed settings diagnosis: saved native flight and pre-release choices only.
+export const {confirmedSeedDiagnosisReady, renderConfirmedSeedDiagnosis} = (() => {
+  const VERSION='sircus-confirmed-seed-diagnosis-display-v1';
+  const METHODS=['current','expanded'], NUMBERS=['03','25','27','28','32','34','38','43'];
+  const LOSSES=new Set(['03','25','27','28','38']);
+  const colors={current:'#077f87',expanded:'#c65027'};
+  const hash=h=>typeof h==='string'&&/^[a-f0-9]{64}$/.test(h);
+  const vec=(a,n)=>Array.isArray(a)&&a.length===n&&a.every(Number.isFinite);
+  const strings=a=>Array.isArray(a)&&a.every(s=>typeof s==='string');
+  const cache=new WeakMap();
+  function ready(x){
+    if(x?.version!==VERSION||x.status!=='completed'||x.audit_status!=='passed'||x.physics_substeps!==64||x.native_steps_added!==0
+      ||x.parent_summary?.positions!==50||x.parent_summary.current_captures!==41||x.parent_summary.expanded_captures!==39
+      ||!['report_sha256','audit_sha256','diagnosis_sha256'].every(k=>hash(x.provenance?.[k]))
+      ||!Array.isArray(x.cases)||x.cases.length!==8||x.cases.map(c=>c.id).join()!==NUMBERS.map(n=>'confirmed-seed-test-'+n).join())return false;
+    return x.cases.every(c=>{
+      const lost=LOSSES.has(c.id.slice(-2));
+      if(!vec(c.bucket_xy_m,2)||c.change!==(lost?'expanded_lost':'expanded_gained')||!strings(c.findings)||!strings(c.hypotheses))return false;
+      return METHODS.every(method=>{
+        const m=c.methods?.[method],v=m?.settings,r=m?.replay,t=m?.trace,o=m?.outcome;
+        return m?.id===c.id+'-'+method&&o?.capture===(method==='current'?lost:!lost)&&o.invalid_physics===false
+          &&typeof o.whole_ball_entry==='boolean'&&Number.isFinite(o.max_retention_s)&&o.max_retention_s>=0
+          &&(!o.capture||(o.whole_ball_entry&&Number.isFinite(o.capture_time_s)&&o.max_retention_s>=1-1e-7))
+          &&vec(v?.board_center_m,3)&&vec(v.command_board_center_m,3)&&vec(v.release_ball_center_m,3)
+          &&vec(v.q10_rad,6)&&vec(v.q14_rad,6)&&['board_height_m','tilt_deg','drop_gap_m','heading_offset_deg','twist_deg'].every(k=>Number.isFinite(v[k]))&&v.drop_gap_m>0
+          &&hash(t?.sha256)&&Number.isInteger(t.column)&&t.column>=0&&Number.isFinite(t.duration_s)&&t.duration_s>0
+          &&r?.sampled_native_states===true&&r.physics_steps_added===0&&r.ball_spin_recorded===false
+          &&Array.isArray(r.time_s)&&r.time_s.length>=2&&r.time_s.length<=1000&&r.time_s.every((v,i)=>Number.isFinite(v)&&v>=0&&(i===0||v>r.time_s[i-1]))
+          &&r.time_s[0]===0&&Math.abs(r.time_s.at(-1)-t.duration_s)<1e-8
+          &&Array.isArray(r.position_m)&&r.position_m.length===r.time_s.length&&r.position_m.every(p=>vec(p,3));
+      });
+    });
+  }
+  function render(root,raw){
+    root.hidden=raw?.version!==VERSION;if(root.hidden)return;
+    const signature=JSON.stringify(raw);if(cache.get(root)===signature)return;cache.set(root,signature);
+    const doc=root.ownerDocument,find=k=>root.querySelector(`[data-confirmed-diagnosis="${k}"]`);
+    for(const k of ['table','cases'])find(k).replaceChildren();
+    for(const k of ['status','summary','selection-summary','proof'])find(k).textContent='';
+    if(!ready(raw)){find('status').textContent='Saved-shot diagnosis awaits verified evidence. No final diagnosis is shown yet.';return;}
+    const el=(parent,tag,text,cls)=>{const n=doc.createElement(tag);if(text!==undefined)n.textContent=String(text);if(cls)n.className=cls;parent.append(n);return n;};
+    const table=(parent,headings,rows)=>{const wrap=el(parent,'div',undefined,'table-wrap'),t=el(wrap,'table'),h=el(el(t,'thead'),'tr'),b=el(t,'tbody');headings.forEach(v=>{el(h,'th',v).scope='col';});for(const row of rows){const tr=el(b,'tr');row.forEach((v,i)=>{const cell=el(tr,i?'td':'th',v);if(!i)cell.scope='row';});}};
+    const mm=n=>(n*1000).toFixed(1),deg=n=>n.toFixed(2),xyz=v=>v.map(mm).join(', ');
+    const signed=(n,scale=1)=>`${n>0?'+':''}${(n*scale).toFixed(1)}`;
+    const route=r=>({direct:'board → bucket',table_assisted:'board → table → bucket',robot_assisted:'later robot contact',mixed_assisted:'multiple later contacts',other_assisted:'other later contact'}[r]??r??'Not classified');
+    const outcome=m=>m.outcome.capture?'Capture · '+route(m.outcome.route_class):m.outcome.whole_ball_entry?`Entered; stayed ${m.outcome.max_retention_s.toFixed(3)} s`:'Miss · no whole-ball entry';
+    find('status').textContent='Eight pairs · 16 recorded flights · source evidence checked';
+    find('summary').textContent='The original 50-position result remains current 41/50 versus added settings 39/50. Five captures were lost and three gained. This explains those eight differences; it adds no training or test drops.';
+    find('selection-summary').textContent=typeof raw.selection_summary==='string'?raw.selection_summary:'';
+    table(find('table'),['Bucket X, Y (mm)','Change','Current planner','With added settings'],raw.cases.map(c=>[xyz(c.bucket_xy_m),c.change==='expanded_lost'?'Lost capture':'Gained capture',c.methods.current.outcome.capture?'Captured':'Missed',c.methods.expanded.outcome.capture?'Captured':'Missed']));
+    const ns='http://www.w3.org/2000/svg';
+    function svgNode(parent,tag,attrs={},text){const n=doc.createElementNS(ns,tag);for(const [k,v]of Object.entries(attrs))n.setAttribute(k,String(v));if(text!==undefined)n.textContent=String(text);parent.append(n);return n;}
+    function plot(parent,c,mode){
+      const pair=METHODS.map(m=>c.methods[m]),bucket=c.bucket_xy_m;
+      const b=pair[0].settings.board_center_m,dx=bucket[0]-b[0],dy=bucket[1]-b[1],length=Math.hypot(dx,dy);
+      if(length<1e-8)return;
+      const project=p=>mode==='top'?[p[0],p[1]]:[((p[0]-bucket[0])*dx+(p[1]-bucket[1])*dy)/length,p[2]];
+      const rim=Number.isFinite(raw.geometry?.rim_m)?raw.geometry.rim_m:null;
+      const target=mode==='top'?bucket:[0,rim??0];
+      const points=pair.flatMap(m=>m.replay.position_m.map(project));
+      points.push(target,...pair.map(m=>project(m.settings.board_center_m)));
+      if(mode==='side')points.push([0,0]);
+      let minX=Math.min(...points.map(p=>p[0])),maxX=Math.max(...points.map(p=>p[0])),minY=Math.min(...points.map(p=>p[1])),maxY=Math.max(...points.map(p=>p[1]));
+      const padX=Math.max(.04,(maxX-minX)*.08),padY=Math.max(.04,(maxY-minY)*.1);minX-=padX;maxX+=padX;minY-=padY;maxY+=padY;
+      const W=740,H=270,L=64,R=20,T=22,B=50,pw=W-L-R,ph=H-T-B;
+      const x=n=>L+(n-minX)/(maxX-minX)*pw,y=n=>H-B-(n-minY)/(maxY-minY)*ph;
+      const title=mode==='top'?'Top view · table X/Y':'Side projection · height above table';
+      el(parent,'h4',title);
+      const svg=svgNode(parent,'svg',{viewBox:`0 0 ${W} ${H}`,width:'100%',role:'img','aria-label':`${title}; recorded current and expanded flights at bucket ${xyz(bucket)} mm`});
+      svgNode(svg,'title',{},`${title}. Teal: current planner; orange: with added settings. Lines join recorded ball-center samples.`);
+      svgNode(svg,'rect',{x:L,y:T,width:pw,height:ph,fill:'#f7f9f7',stroke:'#cdd4d2'});
+      for(let i=0;i<5;i++){const xv=minX+(maxX-minX)*i/4,yv=minY+(maxY-minY)*i/4;svgNode(svg,'line',{x1:x(xv),x2:x(xv),y1:T,y2:H-B,stroke:'#dce2df'});svgNode(svg,'line',{x1:L,x2:W-R,y1:y(yv),y2:y(yv),stroke:'#dce2df'});svgNode(svg,'text',{x:x(xv),y:H-B+18,'text-anchor':'middle','font-size':11,fill:'#415452'},Math.round(xv*1000));svgNode(svg,'text',{x:L-9,y:y(yv)+4,'text-anchor':'end','font-size':11,fill:'#415452'},Math.round(yv*1000));}
+      svgNode(svg,'text',{x:L+pw/2,y:H-7,'text-anchor':'middle','font-size':12,fill:'#243b38'},mode==='top'?'Table X (mm)':'Horizontal distance from bucket along current board-to-bucket direction (mm)');
+      svgNode(svg,'text',{x:13,y:130,transform:'rotate(-90 13 130)','text-anchor':'middle','font-size':12,fill:'#243b38'},mode==='top'?'Table Y (mm)':'Height above table (mm)');
+      if(mode==='side'&&rim!==null){svgNode(svg,'line',{x1:L,x2:W-R,y1:y(rim),y2:y(rim),stroke:'#88938b','stroke-dasharray':'3 4'});svgNode(svg,'text',{x:W-R-5,y:y(rim)-4,'text-anchor':'end','font-size':11,fill:'#526057'},'Bucket rim height');}
+      for(const method of METHODS){const m=c.methods[method],path=m.replay.position_m.map(project),color=colors[method];svgNode(svg,'polyline',{points:path.map(p=>`${x(p[0]).toFixed(2)},${y(p[1]).toFixed(2)}`).join(' '),fill:'none',stroke:color,'stroke-width':2,'stroke-opacity':.85});const board=project(m.settings.board_center_m),start=path[0];svgNode(svg,'rect',{x:x(board[0])-4,y:y(board[1])-4,width:8,height:8,fill:color});svgNode(svg,'circle',{cx:x(start[0]),cy:y(start[1]),r:4,fill:'#fff',stroke:color,'stroke-width':2});}
+      svgNode(svg,'line',{x1:x(target[0])-7,x2:x(target[0])+7,y1:y(target[1]),y2:y(target[1]),stroke:'#243b38','stroke-width':2});svgNode(svg,'line',{x1:x(target[0]),x2:x(target[0]),y1:y(target[1])-7,y2:y(target[1])+7,stroke:'#243b38','stroke-width':2});
+      svgNode(svg,'text',{x:Math.min(W-R-75,Math.max(L+5,x(target[0])+10)),y:Math.max(T+13,y(target[1])-8),'font-size':12,fill:'#243b38'},mode==='top'?'Bucket center':'Bucket rim center');
+    }
+    for(const c of raw.cases){
+      const n=c.id.slice(-2),card=el(find('cases'),'details',undefined,'hybrid-miss-case');card.id='confirmed-seed-diagnosis-'+n;
+      el(card,'summary',`Bucket (${xyz(c.bucket_xy_m)}) mm · ${c.change==='expanded_lost'?'lost':'gained'} capture · position ${n}`);
+      const comparison=(k,fmt)=>METHODS.map(m=>fmt(c.methods[m].settings[k]));
+      table(card,['Setting','Current planner','With added settings'],[
+        ['Recorded result',...METHODS.map(m=>outcome(c.methods[m]))],
+        ['Board center X, Y, Z (mm)',...comparison('board_center_m',xyz)],
+        ['Board tilt from horizontal (°)',...comparison('tilt_deg',deg)],
+        ['Drop gap (mm)',...comparison('drop_gap_m',mm)],
+        ['Ball release center X, Y, Z (mm)',...comparison('release_ball_center_m',xyz)],
+        ['Board heading offset from bucket direction (°)',...comparison('heading_offset_deg',deg)],
+        ['Board twist (°)',...comparison('twist_deg',deg)],
+      ]);
+      const old=c.methods.current.settings,changed=c.methods.expanded.settings;
+      el(card,'p',`Change from current: board X ${signed(changed.board_center_m[0]-old.board_center_m[0],1000)} mm, Y ${signed(changed.board_center_m[1]-old.board_center_m[1],1000)} mm, height ${signed(changed.board_center_m[2]-old.board_center_m[2],1000)} mm; tilt ${signed(changed.tilt_deg-old.tilt_deg)}°; drop gap ${signed(changed.drop_gap_m-old.drop_gap_m,1000)} mm. Multiple values may change together; this pair does not isolate one cause.`,'fine');
+      if(Array.isArray(c.selection_comparison?.facts)&&c.selection_comparison.facts.every(t=>typeof t==='string')){el(card,'h4','How planning chose this shot');const selected=el(card,'ul',undefined,'diagnosis-list');for(const text of c.selection_comparison.facts)el(selected,'li',text);}
+      el(card,'h4','What the recorded flight shows');const observed=el(card,'ul',undefined,'diagnosis-list');for(const text of c.findings)el(observed,'li',text);
+      const figure=el(card,'figure');el(figure,'figcaption','Recorded ball centers · teal: current planner · orange: with added settings. Square = board center; open circle = release; cross = bucket.');
+      plot(figure,c,'top');plot(figure,c,'side');el(figure,'p','These projections omit arm geometry. The side view uses the same axis for both shots, from the current board toward the bucket; sideways error remains visible in the top view. Lines join sampled states, and do not reconstruct unsampled motion.','fine');
+      if(c.hypotheses.length){el(card,'h4','Possible next test — not yet verified');const proposed=el(card,'ul',undefined,'diagnosis-list');for(const text of c.hypotheses)el(proposed,'li',text);}
+      const details=el(card,'details');el(details,'summary','Chosen source, planning predictions and recorded contact times');
+      table(details,['Before release','Current planner','With added settings'],[
+        ['Source setting',...METHODS.map(m=>c.methods[m].selection?.source_id??'Not recorded')],
+        ['Source bucket X, Y (mm)',...METHODS.map(m=>vec(c.methods[m].selection?.source_bucket_xy_m,2)?xyz(c.methods[m].selection.source_bucket_xy_m):'Not recorded')],
+        ['Transferred source distance (mm)',...METHODS.map(m=>Number.isFinite(c.methods[m].selection?.source_distance_m)?mm(c.methods[m].selection.source_distance_m):'Not recorded')],
+        ['Why planning returned',...METHODS.map(m=>c.methods[m].selection?.return_reason??'Not recorded')],
+        ['Historical source contacts',...METHODS.map(m=>route(c.methods[m].selection?.source_observed_route))],
+        ['Intended route for this target',...METHODS.map(m=>c.methods[m].selection?.intended_route??'Not recorded')],
+        ['Predicted route for this target',...METHODS.map(m=>c.methods[m].selection?.prediction?.predicted_route??'Not recorded')],
+        ['Learned capture estimate (not a guarantee)',...METHODS.map(m=>Number.isFinite(c.methods[m].selection?.probabilities?.capture_probability)?(100*c.methods[m].selection.probabilities.capture_probability).toFixed(1)+'%':'Not recorded')],
+      ]);
+      el(details,'p','Predictions above were available before the drop. The measured contacts below come from force channels in the saved simulation. A contact does not establish that it caused a miss.','fine');
+      table(details,['Observed event','Current planner','With added settings'],[
+        ...['board','table','bucket','robot','floor'].map(channel=>[`First ${channel} contact (s)`,...METHODS.map(m=>{const e=c.methods[m].measured_events?.find(e=>e.channel===channel);return Number.isFinite(e?.start_s)?e.start_s.toFixed(3):'None recorded';})]),
+        ['Whole-ball entry (s)',...METHODS.map(m=>Number.isFinite(c.methods[m].outcome.whole_ball_entry_time_s)?c.methods[m].outcome.whole_ball_entry_time_s.toFixed(3):'None')],
+        ['One-second retention reached (s)',...METHODS.map(m=>Number.isFinite(c.methods[m].outcome.capture_time_s)?c.methods[m].outcome.capture_time_s.toFixed(3):'Not reached')],
+        ['Recorded shot ID',...METHODS.map(m=>c.methods[m].id)],
+        ['Native trajectory SHA-256',...METHODS.map(m=>c.methods[m].trace.sha256)],
+      ]);
+    }
+    find('proof').textContent=`Parent report ${raw.provenance.report_sha256}. Parent independent audit ${raw.provenance.audit_sha256}. Saved-flight diagnosis ${raw.provenance.diagnosis_sha256}. Reading these saved flights added zero physics steps; later corrections need a separate test.`;
+  }
+  return {confirmedSeedDiagnosisReady:ready,renderConfirmedSeedDiagnosis:render};
+})();
