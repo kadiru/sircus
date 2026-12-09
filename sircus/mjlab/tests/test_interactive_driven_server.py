@@ -8,7 +8,7 @@ from pathlib import Path
 import tempfile
 
 from sircus.mjlab.interface import RequestError
-from sircus.mjlab.interactive_driven_server import DrivenPhysicsState, recorded_replay
+from sircus.mjlab.interactive_driven_server import DrivenPhysicsState, recorded_replay, recovery_recorded_replay
 
 
 class FakePlanner:
@@ -125,6 +125,26 @@ class DrivenStateTests(unittest.TestCase):
             (root / '01-driven.json').write_bytes(b'changed')
             with self.assertRaises(RequestError):
                 recorded_replay(root, '01-driven')
+
+    def test_recovery_replay_requires_separate_manifest_and_exact_bound_file(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            identifier = 'confirmation-04-01-r3'
+            raw = b'{"measured":true}\n'
+            (root / (identifier + '.json')).write_bytes(raw)
+            manifest = dict(version='sircus-driven-recovery-replay-manifest-v1', replays={
+                identifier: dict(file=identifier + '.json', sha256=hashlib.sha256(raw).hexdigest())})
+            (root / 'manifest.json').write_text(json.dumps(manifest))
+            self.assertEqual(recovery_recorded_replay(root, identifier), raw)
+            for invalid in ('../' + identifier, identifier + '.json', 'x' * 81, '01-driven'):
+                with self.assertRaises(RequestError):
+                    recovery_recorded_replay(root, invalid)
+            with self.assertRaises(RequestError):
+                recorded_replay(root, identifier)
+            manifest['replays'][identifier]['file'] = '../elsewhere.json'
+            (root / 'manifest.json').write_text(json.dumps(manifest))
+            with self.assertRaises(RequestError):
+                recovery_recorded_replay(root, identifier)
 
 
 if __name__ == '__main__':

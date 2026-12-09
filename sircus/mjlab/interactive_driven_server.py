@@ -21,13 +21,24 @@ from .interactive_revised_server import RevisedPhysicsState, parser as revised_p
 
 def recorded_replay(directory, identifier):
     """Serve only a manifest-bound completed replay; never run a simulation."""
+    return _recorded_replay(directory, identifier, r'(0[1-9]|10)-(held|driven)',
+                            'sircus-driven-replay-manifest-v1')
+
+
+def recovery_recorded_replay(directory, identifier):
+    """Recovery records have their own immutable manifest and URL namespace."""
+    return _recorded_replay(directory, identifier, r'[a-z0-9][a-z0-9-]{0,79}',
+                            'sircus-driven-recovery-replay-manifest-v1')
+
+
+def _recorded_replay(directory, identifier, pattern, version):
     import hashlib
-    if directory is None or not re.fullmatch(r'(0[1-9]|10)-(held|driven)', identifier):
+    if directory is None or not re.fullmatch(pattern, identifier):
         raise RequestError('Recorded motion is unavailable', 404)
     root = Path(directory).resolve()
     try:
         manifest = json.loads((root / 'manifest.json').read_text())
-        if manifest.get('version') != 'sircus-driven-replay-manifest-v1':
+        if manifest.get('version') != version:
             raise ValueError('Unsupported replay manifest')
         binding = manifest['replays'][identifier]
         if binding['file'] != identifier + '.json':
@@ -43,13 +54,17 @@ def recorded_replay(directory, identifier):
         raise RequestError('Recorded motion failed its evidence check', 404) from exc
 
 
-def driven_handler(interface, physics, replay_directory):
+def driven_handler(interface, physics, replay_directory, recovery_directory=None):
     class Handler(physics_handler(interface, physics)):
         def do_GET(self):
             path = urlsplit(self.path).path
-            if path.startswith('/api/driven-replays/'):
+            for prefix, reader, directory in (
+                    ('/api/driven-replays/', recorded_replay, replay_directory),
+                    ('/api/driven-recovery-replays/', recovery_recorded_replay, recovery_directory)):
+                if not path.startswith(prefix):
+                    continue
                 try:
-                    raw = recorded_replay(replay_directory, path.removeprefix('/api/driven-replays/'))
+                    raw = reader(directory, path.removeprefix(prefix))
                 except RequestError as exc:
                     return self._json(exc.status, {'error': str(exc)})
                 self.send_response(200)
@@ -129,6 +144,7 @@ def parser():
     p.description = __doc__
     p.add_argument('--default-motion-mode', choices=('held', 'driven'), default='held')
     p.add_argument('--motion-replays', type=Path)
+    p.add_argument('--recovery-replays', type=Path)
     return p
 
 
@@ -156,7 +172,8 @@ def main():
         def shutdown_signal(signum, frame):
             raise KeyboardInterrupt
         signal.signal(signal.SIGTERM, shutdown_signal)
-        with ThreadingHTTPServer(('127.0.0.1', args.port), driven_handler(interface, physics, args.motion_replays)) as server:
+        with ThreadingHTTPServer(('127.0.0.1', args.port), driven_handler(
+                interface, physics, args.motion_replays, args.recovery_replays)) as server:
             print(f'Sircus mjlab measured arm motion: http://127.0.0.1:{server.server_port}/', flush=True)
             try:
                 server.serve_forever()

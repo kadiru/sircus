@@ -2713,7 +2713,8 @@ export function motionMeasurementRows(value) {
 }
 
 export function drivenReplayPointer(row) {
-  return !!row && typeof row.replay_url==='string' && /^\/api\/driven-replays\/[a-zA-Z0-9_-]{1,120}$/.test(row.replay_url)
+  return !!row && typeof row.replay_url==='string' && (/^\/api\/driven-replays\/[a-zA-Z0-9_-]{1,120}$/.test(row.replay_url)
+    || /^\/api\/driven-recovery-replays\/[a-z0-9][a-z0-9-]{0,79}$/.test(row.replay_url))
     && typeof row.replay_sha256==='string' && /^[a-f0-9]{64}$/.test(row.replay_sha256);
 }
 
@@ -2809,4 +2810,124 @@ export const {drivenMotionComparisonReady,renderDrivenMotionComparison}=(()=>{
     find('proof').textContent=`${raw.checks_count.toLocaleString()} independent checks. Report ${raw.provenance.report_sha256}; audit ${raw.provenance.audit_sha256}; positions ${raw.provenance.positions_sha256}; source ${raw.provenance.source_sha256}.`;
   }
   return {drivenMotionComparisonReady:ready,renderDrivenMotionComparison:render};
+})();
+
+// Audited correction search at two known targets. Never starts planning or a new drop.
+export const {drivenRecoveryReady,renderDrivenRecovery}=(()=>{
+  const VERSION='sircus-driven-recovery-display-v1',TARGETS=['04','06'];
+  const CONTROL_CASES=new Set(['01','02','03','05','07','08','09']);
+  const KINDS=new Set(['search','original','preservation','confirmation']);
+  const hash=value=>typeof value==='string'&&/^[a-f0-9]{64}$/.test(value);
+  const safeId=value=>typeof value==='string'&&/^[a-z0-9][a-z0-9-]{0,79}$/.test(value);
+  const finite=value=>Number.isFinite(value);
+  function parametersValid(p){
+    if(!p||!vector(p.board_center_m,3)||!vector(p.release_center_m,3)
+      ||!['board_tilt_deg','drop_gap_m','board_heading_offset_deg','board_twist_deg'].every(k=>finite(p[k]))||p.drop_gap_m<=0)return false;
+    return ['q10_rad','q14_rad'].every(k=>p[k]===undefined||p[k]===null||vector(p[k],6))
+      &&['board_quaternion_wxyz','dropper_quaternion_wxyz'].every(k=>p[k]===undefined||p[k]===null||vector(p[k],4)&&Math.abs(Math.hypot(...p[k])-1)<1e-3);
+  }
+  function sameSettings(a,b){
+    return ['board_center_m','release_center_m'].every(k=>a[k].every((v,i)=>Math.abs(v-b[k][i])<1e-12))
+      &&['board_tilt_deg','drop_gap_m','board_heading_offset_deg','board_twist_deg'].every(k=>Math.abs(a[k]-b[k])<1e-12)
+      &&['q10_rad','q14_rad','board_quaternion_wxyz','dropper_quaternion_wxyz'].every(k=>a[k]===undefined||a[k]===null||Array.isArray(b[k])&&a[k].every((v,i)=>Math.abs(v-b[k][i])<1e-12));
+  }
+  function ready(raw){
+    if(raw?.version!==VERSION||raw.status!=='completed'||raw.audit_status!=='passed'||!['search','confirmation'].includes(raw.phase)
+      ||raw.physics_substeps!==64||raw.training_performed!==false||raw.promoted!==false
+      ||!Number.isInteger(raw.checks_count)||raw.checks_count<1||!Array.isArray(raw.results)||!raw.results.length
+      ||!['report_sha256','audit_sha256','contract_sha256','replay_manifest_sha256'].every(k=>hash(raw.provenance?.[k])))return false;
+    const ids=new Set(),targets=new Map();
+    for(const row of raw.results){
+      if(!safeId(row.id)||ids.has(row.id)||!KINDS.has(row.kind)||!['search','confirmation'].includes(row.stage)
+        ||raw.phase==='search'&&row.stage!=='search'||!vector(row.bucket_xy_m,2)||!parametersValid(row.parameters)
+        ||!['admitted','released','capture','invalid_physics'].every(k=>typeof row[k]==='boolean')
+        ||!finite(row.retention_s)||row.retention_s<0||typeof row.outcome!=='string'||!row.outcome
+        ||row.reason!==null&&row.reason!==undefined&&typeof row.reason!=='string'
+        ||row.repeat!==null&&row.repeat!==undefined&&(!Number.isInteger(row.repeat)||row.repeat<0)
+        ||row.released&&!row.admitted||row.capture&&(!row.released||row.invalid_physics||row.retention_s<1-1e-12)
+        ||!row.released&&(row.capture||row.retention_s!==0||row.invalid_physics))return false;
+      if(row.kind==='preservation'){
+        if(!CONTROL_CASES.has(row.case))return false;
+      }else if(!TARGETS.includes(row.case)&&!(row.case==='10'&&row.kind==='original'))return false;
+      if(row.kind==='search'&&row.stage!=='search'||row.kind==='confirmation'&&row.stage!=='confirmation')return false;
+      const prior=targets.get(row.case);if(prior&&!sameXY(prior,row.bucket_xy_m))return false;
+      targets.set(row.case,row.bucket_xy_m);ids.add(row.id);
+      if(row.replay_url!==undefined&&row.replay_url!==null
+        &&(!row.admitted||!drivenReplayPointer(row)||!row.replay_url.startsWith('/api/driven-recovery-replays/')))return false;
+    }
+    const repeatIndices=new Map();
+    for(const row of raw.results.filter(r=>r.kind==='confirmation')){
+      if(!Number.isInteger(row.repeat)||row.repeat<1||row.repeat>3)return false;
+      const indices=repeatIndices.get(row.parent_id)||new Set();if(indices.has(row.repeat))return false;
+      indices.add(row.repeat);repeatIndices.set(row.parent_id,indices);
+      const parent=raw.results.find(r=>r.id===row.parent_id);
+      if(!parent||parent.kind!=='search'||!parent.capture||parent.case!==row.case||!sameSettings(parent.parameters,row.parameters))return false;
+    }
+    for(const kind of ['original','preservation'])for(const row of raw.results.filter(r=>r.kind===kind)){
+      const reference=raw.results.find(r=>r.kind===kind&&r.case===row.case);
+      if(!sameSettings(reference.parameters,row.parameters))return false;
+    }
+    return TARGETS.every(id=>raw.results.some(r=>r.case===id&&r.kind==='original'&&r.stage==='search'));
+  }
+  const count=(rows,test)=>rows.filter(test).length;
+  const outcome=row=>!row.admitted?'Setup declined':!row.released?'Release withheld':row.invalid_physics?'Invalid physics':row.capture?'Capture':'Released · no capture';
+  const fraction=rows=>rows.length?`${count(rows,r=>r.capture)} / ${rows.length}`:'Not run';
+  const cache=new WeakMap();
+  function render(root,raw,onReplay){
+    if(!root)return;root.hidden=raw?.version!==VERSION;if(root.hidden)return;
+    const signature=JSON.stringify(raw);if(cache.get(root)===signature)return;cache.set(root,signature);
+    const find=k=>root.querySelector(`[data-driven-recovery="${k}"]`),doc=root.ownerDocument;
+    for(const k of ['targets','repeats','controls','attempts'])find(k).replaceChildren();
+    for(const k of ['status','summary','controls-summary','known-miss','scope','proof'])find(k).textContent='';
+    if(!ready(raw)){find('status').textContent='Recovery results await complete, independently audited evidence.';return;}
+    const el=(parent,tag,text)=>{const n=doc.createElement(tag);if(text!==undefined)n.textContent=String(text);parent.append(n);return n;};
+    const table=(slot,head,rows)=>{const t=el(find(slot),'table'),h=el(el(t,'thead'),'tr'),b=el(t,'tbody');head.forEach(s=>{el(h,'th',s).scope='col';});rows.forEach(row=>{const tr=el(b,'tr');row.forEach((s,i)=>{const c=el(tr,i?'td':'th');if(typeof s==='function')s(c);else c.textContent=String(s);if(!i)c.scope='row';});});};
+    const rows=raw.results,search=rows.filter(r=>r.kind==='search'),repeat=rows.filter(r=>r.kind==='confirmation'),controls=rows.filter(r=>r.kind==='preservation');
+    const groups=[...new Set(repeat.map(r=>r.parent_id))].map(id=>({id,rows:repeat.filter(r=>r.parent_id===id)}));
+    const passed=groups.filter(group=>group.rows.length===3&&group.rows.every(r=>r.capture));
+    const recovered=new Set(passed.map(group=>group.rows[0].case));
+    find('status').textContent=`${raw.phase==='search'?'Search audited · fresh confirmation pending':'Search and fresh confirmation audited'} · 64 substeps · no model training`;
+    find('summary').textContent=`${search.length} new settings were requested at the two known misses. ${count(search,r=>r.capture)} captured during search; ${count(search,r=>!r.admitted)} were declined at setup and ${count(search,r=>r.admitted&&!r.released)} were not released. ${passed.length} ${passed.length===1?'setting passed':'settings passed'} all three fresh repeats, covering ${recovered.size}/2 target positions. Search successes and fresh confirmation are shown separately.`;
+    table('targets',['Case · bucket X, Y (mm)','Original · initial','New settings: captures / requested','Corrected settings · fresh repeats','Original · fresh controls'],TARGETS.map(id=>{
+      const target=rows.find(r=>r.case===id),at=rows.filter(r=>r.case===id);
+      return [`${id} · ${target.bucket_xy_m.map(v=>(v*1000).toFixed(1)).join(', ')}`,fraction(at.filter(r=>r.kind==='original'&&r.stage==='search')),fraction(at.filter(r=>r.kind==='search')),fraction(at.filter(r=>r.kind==='confirmation')),fraction(at.filter(r=>r.kind==='original'&&r.stage==='confirmation'))];
+    }));
+    const settings=row=>cell=>{
+      const p=row.parameters;el(cell,'span',`${(p.board_center_m[2]*1000).toFixed(1)} mm board · ${p.board_tilt_deg.toFixed(2)}° tilt · ${(p.drop_gap_m*1000).toFixed(1)} mm gap`);
+      const details=el(cell,'details');el(details,'summary','Exact requested setup (SI units)');el(details,'pre',JSON.stringify({bucket_xy_m:row.bucket_xy_m,...p},null,2));
+    };
+    const firstRepeat=records=>[...records].sort((a,b)=>(a.repeat??0)-(b.repeat??0)||a.id.localeCompare(b.id))[0];
+    const replayChoice=(row,label)=>cell=>{
+      if(!row){el(cell,'span','No fresh control recorded');return;}
+      el(cell,'p',`Fresh repeat ${row.repeat} · ${outcome(row)}`);
+      if(typeof onReplay==='function'&&row.replay_url&&drivenReplayPointer(row)){
+        const button=el(cell,'button',label);button.type='button';button.onclick=()=>onReplay({...row,mode:'driven'});
+      }else el(cell,'span','Recording unavailable');
+    };
+    if(groups.length)table('repeats',['Case / source setting','Fresh captures / repeats','Requested setting','Before · unchanged original','After · corrected setting'],groups.map(group=>{
+      const corrected=firstRepeat(group.rows),original=firstRepeat(rows.filter(r=>r.case===corrected.case&&r.kind==='original'&&r.stage==='confirmation'));
+      return [`${corrected.case} / ${group.id}`,fraction(group.rows),settings(corrected),
+        replayChoice(original,original?.released&&!original.capture&&!original.invalid_physics?'Replay original miss':'Replay original control'),replayChoice(corrected,'Replay corrected shot')];
+    }));
+    else el(find('repeats'),'p','No fresh repeats are recorded yet. A search capture alone is not repeatability evidence.');
+    const preservedPositions=new Set(controls.map(r=>r.case));
+    find('controls-summary').textContent=`The seven previously successful positions are a separate preservation check: ${preservedPositions.size}/7 positions tested, ${fraction(controls)} captures across recorded stages. Initial checks: ${fraction(controls.filter(r=>r.stage==='search'))}; fresh checks: ${fraction(controls.filter(r=>r.stage==='confirmation'))}. These drops do not count toward recovery of cases 04 and 06.`;
+    table('controls',['Preserved case · bucket X, Y (mm)','Initial checks','Fresh checks','Setup declines','Release withheld','Invalid physics'],[...preservedPositions].sort().map(id=>{
+      const a=controls.filter(r=>r.case===id);return [`${id} · ${a[0].bucket_xy_m.map(v=>(v*1000).toFixed(1)).join(', ')}`,fraction(a.filter(r=>r.stage==='search')),fraction(a.filter(r=>r.stage==='confirmation')),count(a,r=>!r.admitted),count(a,r=>r.admitted&&!r.released),count(a,r=>r.invalid_physics)];
+    }));
+    const knownMiss=rows.filter(r=>r.case==='10'&&r.kind==='original');
+    if(knownMiss.length)find('known-miss').textContent=`Additional unchanged control at case 10 (${knownMiss[0].bucket_xy_m.map(v=>(v*1000).toFixed(1)).join(', ')} mm): ${fraction(knownMiss)} captures. This known miss is outside the two correction targets.`;
+    const recorded=row=>cell=>{
+      el(cell,'span',outcome(row));if(row.reason)el(cell,'p',row.reason.replaceAll('_',' '));
+      if(typeof onReplay==='function'&&row.replay_url&&drivenReplayPointer(row)){
+        const button=el(cell,'button','Replay full motion');button.type='button';button.className='quiet';button.onclick=()=>onReplay({...row,mode:'driven'});
+      }
+      const measured=motionMeasurementRows(row);if(measured.length){const d=el(cell,'details');el(d,'summary','Measured motion and settling');for(const [label,value] of measured)el(d,'p',`${label}: ${value}`);}
+    };
+    table('attempts',['Request','Stage / role','Requested setting','Observed result'],rows.map(row=>[
+      `${row.id} · case ${row.case}`,`${row.stage} / ${row.kind}${row.repeat!==null&&row.repeat!==undefined?` / repeat ${row.repeat}`:''}`,settings(row),recorded(row)]));
+    find('scope').textContent='This is targeted development search at two already inspected positions, followed by fresh repeats of selected settings and unchanged original controls. The seven previous successes are preserved and checked separately. All requested settings remain visible, including setup declines, withheld releases and invalid physics. Full-motion replay uses measured actuator/link, board and ball samples; the pre-release carry is idealized, not a simulated grasp. Historical 9/10 held versus 7/10 driven results are unchanged. No policy training, automatic promotion, camera perception or hardware validation.';
+    find('proof').textContent=`${raw.checks_count.toLocaleString()} independent checks. Report ${raw.provenance.report_sha256}; audit ${raw.provenance.audit_sha256}; frozen contract ${raw.provenance.contract_sha256}; replay manifest ${raw.provenance.replay_manifest_sha256}.`;
+  }
+  return {drivenRecoveryReady:ready,renderDrivenRecovery:render};
 })();

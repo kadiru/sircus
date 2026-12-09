@@ -69,7 +69,7 @@ const bucketBase = new THREE.Mesh(new THREE.CylinderGeometry(.079, .079, .008, 6
 bucketBase.rotation.x = Math.PI / 2; bucketBase.position.z = .004; bucketGroup.add(bucketBase);
 let sceneSpec = {}, report = {}, pending = false, activeRequest = null, currentTrajectory = [], playTime = 0, playing = false, pathLine;
 let drivenReplayEpoch = 0, drivenReplayAbort = null, loadDrivenReplay;
-let renderDrivenMotionComparison, measuredMotionTrace, measuredMotionFrame, measuredMotionMarkers, motionMeasurementRows, currentMotion = null, lastMotionFrame = null;
+let renderDrivenRecovery, renderDrivenMotionComparison, measuredMotionTrace, measuredMotionFrame, measuredMotionMarkers, motionMeasurementRows, currentMotion = null, lastMotionFrame = null;
 let renderRevisedRuleInteractive, renderRevisedRuleComparison, renderUncertainFlight, renderBoardRecontact, renderConfirmedSeedDiagnosis, renderConfirmedSeedComparison, renderPlacementAim, renderRemainingTwo, renderNearbyFour, renderCheckedAlternatives, renderPostikRanker, renderPreservedShot, renderApproachComparison, renderBucketApproach, renderExpandedSelectorReplays, expandedSelectorReplayAssets, renderExpandedSelector, renderBoardFirst, physics = null, physicsViewerResult, physicsProgress, physicsPlannerHelp, physicsPreviewExplanation, savedPhysicsRecordings, clearanceExpansionSummary, neuralShotSummary, planningBudgetSummary, fastPlanningSummary, interactiveFastAcceptanceSummary, armCheckSpeedSummary, directPathFirstSummary, stalledReferenceSummary, hybridMissCorrectionSummary, boardPoseRecoverySummary, boardFallbackSummary, guardedBoardFallbackSummary, parallelBoardSummary, nearbyShotTransferSummary, remainingLinkClearanceSummary, clearShotRangeSummary, physicsSceneActive = false, physicsViewKey = '';
 let savedReplayRows = [], savedReplaySignature = '';
 const physicsSelected = () => $('mode').value === 'physics' && physics?.available === true;
@@ -110,7 +110,7 @@ function setBucket(xy, updateInputs = true) {
 }
 setBucket(bucketXY); drawArms();
 function clearResult(message, preservePhysics = false) {
-  ++drivenReplayEpoch; if(drivenReplayAbort)$('drivenReplayStatus').textContent='Replay load cancelled because the scene changed.'; drivenReplayAbort?.abort(); drivenReplayAbort = null;
+  ++drivenReplayEpoch; if(drivenReplayAbort)(drivenReplayAbort.statusElement||$('drivenReplayStatus')).textContent='Replay load cancelled because the scene changed.'; drivenReplayAbort?.abort(); drivenReplayAbort = null;
   if (!preservePhysics && physics?.available) physics.invalidate('Scene changed. Plan a new shot.');
   if (physicsSceneActive) {
     board.position.fromArray(sceneSpec.board?.center || [.65, 0, .4]);
@@ -1095,6 +1095,7 @@ async function loadStatus() {
     showRemainingLinkClearance();
     showClearShotRange();
     if (renderBoardFirst) renderBoardFirst($('boardFirstStudy'), report?.board_first_study);
+    if (renderDrivenRecovery) renderDrivenRecovery($('drivenRecovery'), report?.driven_recovery, replayDrivenRecovery);
     if (renderDrivenMotionComparison) renderDrivenMotionComparison($('drivenMotionComparison'), report?.driven_motion_comparison, replayDrivenComparison);
     if (renderRevisedRuleInteractive) renderRevisedRuleInteractive($('revisedRuleInteractive'), report?.revised_rule_interactive);
     if (renderRevisedRuleComparison) renderRevisedRuleComparison($('revisedRuleComparison'), report?.revised_rule_comparison);
@@ -2022,22 +2023,26 @@ function showClearanceExpansion() {
   $('clearanceExpansionScope').textContent = view.scope;
   $('clearanceExpansionNext').textContent = view.next;
 }
-async function replayDrivenComparison(row) {
+function replayDrivenRecovery(row) {
+  return replayDrivenComparison(row,{statusId:'drivenRecoveryReplayStatus',prefix:'driven-recovery'});
+}
+async function replayDrivenComparison(row,{statusId='drivenReplayStatus',prefix='driven-comparison'}={}) {
   if(pending||physics?.busy||!row||!loadDrivenReplay)return;
   clearResult('Loading recorded simulation');
   const epoch=++drivenReplayEpoch, controller=new AbortController();drivenReplayAbort=controller;
-  $('drivenReplayStatus').textContent=`Loading and verifying ${row.case} ${row.mode} recording… This does not run a simulation.`;
+  const statusElement=$(statusId);controller.statusElement=statusElement;
+  statusElement.textContent=`Loading and verifying ${row.case} ${row.mode} recording… This does not run a simulation.`;
   try{
     const replay=await loadDrivenReplay(row,{signal:controller.signal});
     if(epoch!==drivenReplayEpoch||pending||physics?.busy)return;
     const full=row.mode==='driven';
-    replaySavedPhysics({id:`driven-comparison:${row.case}:${row.mode}`,result:replay,label:`${row.case} · ${full?'Driven motion':'Held endpoint control'}`,
+    replaySavedPhysics({id:`${prefix}:${row.id||row.case}:${row.mode}`,result:replay,label:`${row.case} · ${full?'Driven motion':'Held endpoint control'}`,
       explanation:full?'Measured arm motion, settling and ball flight. A blocked release means the ball was never dropped.':'Matched shot with both arms held at their checked final poses.',markers:[]});
-    $('drivenReplayStatus').textContent=`Verified ${row.case} ${row.mode} recording loaded. Playback uses saved measurements only.`;
+    statusElement.textContent=`Verified ${row.case} ${row.mode} recording loaded. Playback uses saved measurements only.`;
     $('workspaceHeading').scrollIntoView({behavior:'smooth',block:'start'});
   }catch(error){
     if(epoch!==drivenReplayEpoch||error.name==='AbortError')return;
-    $('drivenReplayStatus').textContent=`Replay unavailable: ${error.message}`;
+    statusElement.textContent=`Replay unavailable: ${error.message}`;
     $('resultTitle').textContent='Recorded replay unavailable';$('resultText').textContent=error.message;
     $('sceneOutcome').textContent='No replay loaded · no simulation run';
   }finally{if(drivenReplayAbort===controller)drivenReplayAbort=null;}
@@ -2125,6 +2130,7 @@ async function initializePhysics() {
     measuredMotionTrace = module.measuredMotionTrace; measuredMotionFrame = module.measuredMotionFrame;
     measuredMotionMarkers = module.measuredMotionMarkers;
     motionMeasurementRows = module.motionMeasurementRows;
+    renderDrivenRecovery = module.renderDrivenRecovery;
     renderDrivenMotionComparison = module.renderDrivenMotionComparison;
     loadDrivenReplay = module.loadDrivenReplay;
     physicsPlannerHelp = module.physicsPlannerHelp; physicsPreviewExplanation = module.physicsPreviewExplanation;
@@ -2182,6 +2188,7 @@ async function initializePhysics() {
     showRemainingLinkClearance();
     showClearShotRange();
     if (renderBoardFirst) renderBoardFirst($('boardFirstStudy'), report?.board_first_study);
+    if (renderDrivenRecovery) renderDrivenRecovery($('drivenRecovery'), report?.driven_recovery, replayDrivenRecovery);
     if (renderDrivenMotionComparison) renderDrivenMotionComparison($('drivenMotionComparison'), report?.driven_motion_comparison, replayDrivenComparison);
     if (renderRevisedRuleInteractive) renderRevisedRuleInteractive($('revisedRuleInteractive'), report?.revised_rule_interactive);
     if (renderRevisedRuleComparison) renderRevisedRuleComparison($('revisedRuleComparison'), report?.revised_rule_comparison);
