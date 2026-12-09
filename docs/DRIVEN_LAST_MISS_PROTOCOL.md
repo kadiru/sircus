@@ -140,6 +140,80 @@ which settings to test; only measured native flights and independent audits can
 establish capture. See [multi-pass publication](../sircus/mjlab/DRIVEN_LAST_MISS_PUBLICATION.md)
 for retaining every preceding failed search rather than replacing its results.
 
+## Audited third pass: alternative elbow configurations
+
+The third native search, `search-elbow`, completed **22 new drops with zero
+captures**, plus the unchanged original **0/1** and preserved successes **9/9**.
+All 32 attempts released; none was blocked or classified as invalid physics.
+The independent audit passed **46,797 checks**. These results remain alongside
+the earlier two failed searches; no candidate was promoted or retrained.
+
+Its CPU preparation contained **27 Cartesian proposals and 96 admitted joint
+branches**. A branch is one checked joint configuration and approach path for a
+requested board/release pose; several branches can put the elbow in nearly the
+same place. The frozen ranking selected 22 branches for native drops. The other
+74 branches are CPU preparation evidence, not unsuccessful simulated drops.
+The 48-proposal predecessor probe and its proof inventory also remain bound as
+the source of the alternative elbow seed. CPU predictions did not count as
+captures.
+
+## Separately frozen fourth pass: change aim around the raised elbow
+
+**The fourth pass captured at 6°; three fresh repeats confirmed it.** `search-aim`
+completed four new shots at the same Case 10 bucket, plus the unchanged original
+and nine preservation controls: **14 releases**. New settings captured **1/4**,
+the original remained **0/1**, and preservation remained **9/9**, with no blocked
+releases or invalid physics. Its independent audit passed **19,042 checks**.
+The capturing flight followed board → table → rim → bucket, without robot or
+floor contact, and retained the whole ball for one continuous second.
+Its four heading offsets were
+**4°, 5°, 5.5° and 6°** from the direction pointing toward the bucket. These are
+absolute heading-offset values, not increments added to the original +2.917°.
+
+All four request the same remaining Cartesian parameters:
+
+| Parameter | Frozen value |
+|---|---:|
+| Board-center X, Y | 610.241900, −126.790623 mm |
+| Board-center height | 466.1581646391104 mm |
+| Board tilt | 18.85681891664573° |
+| Vertical drop gap | 214.98261846991723 mm |
+| Board in-plane twist | 8.162138682517309° |
+
+The joint seed is the exact checked request
+`multi10-local-hp20-tp0-gp20-b1`, which places the board arm's elbow higher than
+the original joint configuration. Each changed heading received fresh IK,
+endpoint and complete approach-path checks; the seed itself is not a clearance
+guarantee. The conditional ballistic forecast motivated this test because
+turning the board's aim can direct the rebound beside the obstructing middle
+link. Predicted clearance and rim position are approximate selection evidence,
+not measured trajectories or proof of capture.
+
+The four requests are `multi10-aim-p4d0-b0`, `multi10-aim-p5d0-b0`,
+`multi10-aim-p5d5-b0` and `multi10-aim-p6d0-b0`. They use the unchanged native64
+engine, scoring and controls. The last request was frozen before three fresh
+exact repeats: **3/3 captured**, compared with **0/3 unchanged-original captures**
+and **9/9 preservation captures**. All 15 attempts released, with no blocked or
+invalid-physics outcome; the independent confirmation audit passed **21,599
+checks**. Each corrected repeat was table-assisted and retained the whole ball
+for one second. These exact repeats at native64 do not establish noise robustness.
+
+All four searches remain separately recorded: **95 native releases and 138,356
+audit checks**. Including confirmation gives **110 releases, 49 captures and
+159,955 checks**, with eleven additional setup declines. The corrected
+first-repeat ten-position snapshot is **10/10 versus 9/10** previous recipes,
+sharing nine preservation controls. This is known-position development, not an
+independent pair of fresh-position batches or a new model/generalization score.
+
+The complete search and confirmation export is published and browser-verified at
+`#drivenLastMiss`: **121 result rows and 110 measured replays**. Original/corrected
+replay buttons use the first fresh repeats; corrected playback shows measured
+motion phases, native64 and one-second retention. No browser console errors were
+observed. All **42 historical report fields and 17 videos** remain. Held execution
+and Revised planner stay the defaults; replay publication is not promotion or a
+new native run. The caption-only UI source is
+`d87cc8513bdf6759da5ff8e8a0bd6387ca5e7195`.
+
 Only native `run` phases acquire the existing exclusive GPU lease and use the
 4090. Other phases explicitly hide CUDA. Do not stop another workload to acquire
 the lease. The 4070 and Isaac sources, services and configuration remain unchanged.

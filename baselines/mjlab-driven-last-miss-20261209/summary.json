@@ -1,0 +1,300 @@
+{
+  "version": "sircus-driven-last-miss-baseline-summary-v1",
+  "date": "2026-12-09",
+  "status": "completed",
+  "audit_status": "passed",
+  "physics_substeps": 64,
+  "training_performed": false,
+  "defaults_changed": false,
+  "scope": "Development recovery at one inspected bucket position; not a model or unseen-position benchmark",
+  "target": {
+    "case": "10",
+    "bucket_xy_m": [
+      1.1648010763056866,
+      0.1342459146511199
+    ]
+  },
+  "preserved_success_cases": [
+    "01",
+    "02",
+    "03",
+    "04",
+    "05",
+    "06",
+    "07",
+    "08",
+    "09"
+  ],
+  "preservation_sources": {
+    "original_paired_study_cases": [
+      "01",
+      "02",
+      "03",
+      "05",
+      "07",
+      "08",
+      "09"
+    ],
+    "previously_confirmed_corrected_cases": [
+      "04",
+      "06"
+    ],
+    "rule": "Exact authenticated prior manifests; only trial IDs change"
+  },
+  "search_passes": [
+    {
+      "id": "search",
+      "change": "Tilt, drop gap and heading",
+      "cpu_proposals": 18,
+      "candidate_requests": 18,
+      "candidate_releases": 18,
+      "candidate_captures": 0,
+      "setup_declines": 0,
+      "original_captures": 0,
+      "original_releases": 1,
+      "preservation_captures": 9,
+      "preservation_releases": 9,
+      "total_releases": 28,
+      "total_captures": 9,
+      "audit_status": "passed",
+      "audit_checks": 42408,
+      "producer_commit": "5eab6f03557f7f339c0577ca0c62fcc235f7ce00",
+      "runtime_source_manifest_sha256": "854cfd811084cd9556221631d46ab75e9526f6bf3bbb720d7886898ee08f519e",
+      "contract_fingerprint": "a507532025223876d8d6ae2088f46015747f1e992f73d0ef3ad73d188e18be06",
+      "evidence_sha256": {
+        "contract": "5c328d57dad2d07cd9a786b63c2e9e842cda14a57e1675ba18e458e7a3ecd01a",
+        "report": "cebf83ea41d5099b35ddce695aaa7254400141bd357136bf4e27ce0d1718bf9c",
+        "audit": "95acefff3d4287fb4c70db77804264f22172382c108216bba4da0ab6c8fe57f6"
+      }
+    },
+    {
+      "id": "search-clearance",
+      "change": "Board placement, twist and joint seeds",
+      "cpu_proposals": 22,
+      "candidate_requests": 22,
+      "candidate_releases": 11,
+      "candidate_captures": 0,
+      "setup_declines": 11,
+      "original_captures": 0,
+      "original_releases": 1,
+      "preservation_captures": 9,
+      "preservation_releases": 9,
+      "total_releases": 21,
+      "total_captures": 9,
+      "audit_status": "passed",
+      "audit_checks": 30109,
+      "producer_commit": "89d51f61e765d6cd02591aac46d967d6c10b5a69",
+      "runtime_source_manifest_sha256": "737dbf732c56231e90957fa67b664dcbea0f3d2309f32e71745d1754ce715b9d",
+      "contract_fingerprint": "0a32e0987105d25245b6891c79cbb2d226349e71dd8933c94ce9f6bfbdcb9c61",
+      "evidence_sha256": {
+        "contract": "4b236682ff4aa61ebe9f8e1c947166a891f8e574958f8fd4d16542b003e3b9ca",
+        "report": "a7fd61575e9a514d6383294444f2b76fa74fafed29d34f7d914848e660dfc96c",
+        "audit": "91bb9d1be7b2be4167e1dc427f13098f3e8096cd20cbe17c736811f2d78c7ad6"
+      },
+      "requested_cartesian_geometries": 12
+    },
+    {
+      "id": "search-elbow",
+      "change": "Alternative elbow branches with local height, tilt and gap changes",
+      "cpu_proposals": 27,
+      "candidate_requests": 22,
+      "candidate_releases": 22,
+      "candidate_captures": 0,
+      "setup_declines": 0,
+      "original_captures": 0,
+      "original_releases": 1,
+      "preservation_captures": 9,
+      "preservation_releases": 9,
+      "total_releases": 32,
+      "total_captures": 9,
+      "audit_status": "passed",
+      "audit_checks": 46797,
+      "producer_commit": "99de63e286abf135a2924461cb4bf035975c7487",
+      "runtime_source_manifest_sha256": "5a13e20fbe1b52e90aab29f136e9b0df4eef16088ae2088d76f1188392e1f1c9",
+      "contract_fingerprint": "28afec2d87027d245746d51a7a946cc4a35c2964468aaed98a4f93799bfd3527",
+      "evidence_sha256": {
+        "contract": "2c84f599682a532915018d52d19e239675958c65f4afee62615941a456177dbd",
+        "report": "a4decf63d7f193ee00cfd0afdd57923e2da516fb504234935ef1886a8f71e373",
+        "audit": "022462b39623ebbe4a6f0f9693cf354346df05046ea1a7d07b32a5f7447751b4",
+        "cpu_evidence": "babf808c1a5ddfaab7b81cc94356a359c013612b934ebb8dd72419da4e6aa828",
+        "selection": "55a87c610a6a63ea397e844c40a42817a6e79b87b27f493471328c182404e370",
+        "cpu_inventory": "591b7f06d8d4f671ccd22cd16287e62d5de28451265aa421c2b198283258a174",
+        "predecessor_cpu_inventory": "78cb08b7a4857a382231c673722cf50b089f9eb3555be46b8cb907700237a233"
+      },
+      "cpu_admitted_branches": 96,
+      "cpu_unselected_branches": 74
+    },
+    {
+      "id": "search-aim",
+      "change": "Heading offsets 4, 5, 5.5 and 6 degrees with raised-elbow seed",
+      "cpu_proposals": 4,
+      "candidate_requests": 4,
+      "candidate_releases": 4,
+      "candidate_captures": 1,
+      "setup_declines": 0,
+      "original_captures": 0,
+      "original_releases": 1,
+      "preservation_captures": 9,
+      "preservation_releases": 9,
+      "total_releases": 14,
+      "total_captures": 10,
+      "audit_status": "passed",
+      "audit_checks": 19042,
+      "producer_commit": "9103a9963494261cc0159b85d97009a05935fe9f",
+      "runtime_source_manifest_sha256": "d970ef4aa551da404706604efda6ffd4ee810af8cb28db588bb1e6b09648418e",
+      "contract_fingerprint": "966d103fae502e6db05bd521917807024263010502acf2a0233f0a6fa8cc9dc3",
+      "evidence_sha256": {
+        "contract": "004a86366a6fe1d9c1727e0df19ae0fbad9f915d39ff3e685e51b833eb3f57ab",
+        "report": "894750fda98bc73f1afd348179a656c8905cdb1ec37d738293dfe347fe9a2289",
+        "audit": "cc0177488b45dac4c7b566fd31ae9793097de420e21ec88bbfe6f8a86f6bc460",
+        "cpu_evidence": "48e59af9fc52d050806f52dd27502fb526d4f87056cada02d778d43942d74a9b",
+        "selection": "97f27760f5128bb023d287bbda3562f0b98cf3ce3f86b91cbb21f073d7ebdb8b",
+        "cpu_inventory": "f7e4417a1ca259f5b5e641f7d249da57f346c400e973d507e9dc5e2d11daf8ef",
+        "seed_cpu_inventory": "591b7f06d8d4f671ccd22cd16287e62d5de28451265aa421c2b198283258a174"
+      },
+      "cpu_admitted_branches": 4,
+      "cpu_unselected_branches": 0
+    }
+  ],
+  "search_totals": {
+    "requests": 106,
+    "native_releases": 95,
+    "captures_including_controls": 37,
+    "candidate_releases": 55,
+    "candidate_captures": 1,
+    "original_releases": 4,
+    "original_captures": 0,
+    "preservation_releases": 36,
+    "preservation_captures": 36,
+    "setup_declines": 11,
+    "blocked_releases": 0,
+    "invalid_physics": 0,
+    "audit_checks": 138356
+  },
+  "capturing_setting": {
+    "id": "multi10-aim-p6d0-b0",
+    "search_captures": 1,
+    "search_releases": 1,
+    "board_center_m": [
+      0.6102418996528141,
+      -0.126790623265539,
+      0.4661581646391104
+    ],
+    "release_center_m": [
+      0.6102418996528141,
+      -0.126790623265539,
+      0.7186407831090276
+    ],
+    "board_tilt_deg": 18.85681891664573,
+    "drop_gap_m": 0.21498261846991723,
+    "heading_offset_deg": 6,
+    "board_twist_deg": 8.162138682517309,
+    "joint_seed_request_id": "multi10-local-hp20-tp0-gp20-b1",
+    "route": "table_assisted",
+    "contact_sequence": [
+      "board",
+      "table",
+      "rim",
+      "capture"
+    ],
+    "robot_contact": false,
+    "floor_contact": false,
+    "retention_s": 1,
+    "request_sha256": "7b15acdad3a4a5a76f46749ac47a9d4c7644b9309e450208b19d1057890ef384",
+    "manifest_fingerprint": "9e81fb013b90cde9af499f0088cb30ed0c95041968cbd395c96b5e821d0bfb6f",
+    "fresh_confirmation_captures": 3,
+    "fresh_confirmation_releases": 3
+  },
+  "confirmation": {
+    "status": "completed",
+    "audit_status": "passed",
+    "selected_winner": "multi10-aim-p6d0-b0",
+    "planned_attempts": 15,
+    "winner_repeats": 3,
+    "original_repeats": 3,
+    "preservation_drops": 9,
+    "selection_rule": [
+      "highest audited route_quality",
+      "smallest closest_opening_distance_m",
+      "lexicographic trial ID"
+    ],
+    "results": {
+      "requests": 15,
+      "native_releases": 15,
+      "winner_captures": 3,
+      "winner_releases": 3,
+      "original_captures": 0,
+      "original_releases": 3,
+      "preservation_captures": 9,
+      "preservation_releases": 9,
+      "total_captures": 12,
+      "blocked_releases": 0,
+      "invalid_physics": 0
+    },
+    "checks_count": 21599,
+    "evidence_sha256": {
+      "contract": "53e904e944f392bd0fd8f27234a5fc78086ae0a157599aec85cf704a4562e2e5",
+      "report": "e8a327fa0feef19a8125d671f4aedb4eb7a90858df865ff8e08183a12e880c08",
+      "audit": "0ac30e425983a485a7ab73392d2471b3dedbef46704648093a2e6e301e9a8896"
+    },
+    "contract_fingerprint": "ef77b80c8c2c03e7b603cd607e34ac1781b786d45a803f6ad675bacd4a0aaaa2",
+    "runtime_source_manifest_sha256": "d970ef4aa551da404706604efda6ffd4ee810af8cb28db588bb1e6b09648418e",
+    "producer_commit": "9103a9963494261cc0159b85d97009a05935fe9f",
+    "repeat_routes": [
+      "table_assisted",
+      "table_assisted",
+      "table_assisted"
+    ],
+    "exact_request_sha256": "7b15acdad3a4a5a76f46749ac47a9d4c7644b9309e450208b19d1057890ef384"
+  },
+  "ui_publication": {
+    "status": "completed",
+    "search_history_visual_verification": "passed",
+    "final_confirmation_visual_verification": "passed",
+    "caption_source_commit": "d87cc8513bdf6759da5ff8e8a0bd6387ca5e7195",
+    "panel": "#drivenLastMiss",
+    "result_rows": 121,
+    "measured_replays": 110,
+    "preserved_historical_report_fields": 42,
+    "preserved_historical_videos": 17,
+    "execution_default": "held",
+    "planner_default": "revised",
+    "replay_original_first_repeat_verified": true,
+    "replay_corrected_first_repeat_verified": true,
+    "browser_console_errors": 0,
+    "planner_promoted": false,
+    "validation_receipt_file": "ui-validation-final-121rows.json",
+    "validation_receipt_sha256": "e7fef54d559c46c3326bca49206de681b2aa565953b6c33ab87d66279e92ad8f"
+  },
+  "pull_request": "https://github.com/kadiru/sircus/pull/185",
+  "limitations": [
+    "Three exact repeats at one timestep; noise robustness and broader generalization are not established",
+    "Known development position, not policy training or generalization",
+    "CPU proposals, joint branches and simulated releases have different denominators",
+    "Idealized carried-ball attachment; no simulated grasp acquisition",
+    "Finite measured-path checks, not continuous clearance or physical validation",
+    "Privileged simulator geometry; no camera perception pipeline"
+  ],
+  "combined_totals": {
+    "requests": 121,
+    "native_releases": 110,
+    "captures_including_controls": 49,
+    "target_captures": 4,
+    "target_releases_including_failed_search_and_originals": 65,
+    "preservation_releases": 45,
+    "preservation_captures": 45,
+    "original_releases": 7,
+    "original_captures": 0,
+    "setup_declines": 11,
+    "blocked_releases": 0,
+    "invalid_physics": 0,
+    "audit_checks": 159955
+  },
+  "known_position_snapshot": {
+    "corrected_captures": 10,
+    "previous_recipe_captures": 9,
+    "positions": 10,
+    "shared_preservation_controls": 9,
+    "scope": "First corrected repeat plus the same nine preservation controls; known development positions, not independent fresh-position batches"
+  }
+}
