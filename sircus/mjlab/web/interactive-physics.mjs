@@ -2405,3 +2405,130 @@ export const {uncertainFlightReady, renderUncertainFlight} = (() => {
   }
   return {uncertainFlightReady:ready,renderUncertainFlight:render};
 })();
+
+
+// Revised rule comparison: audited fresh positions; never a live control.
+export const {revisedRuleComparisonReady, renderRevisedRuleComparison} = (() => {
+  const VERSION='sircus-revised-rule-comparison-display-v1', METHODS=['current','revised'];
+  const hash=h=>typeof h==='string' && /^[a-f0-9]{64}$/.test(h);
+  const integer=n=>Number.isInteger(n) && n>=0;
+  const nonnegative=n=>Number.isFinite(n) && n>=0;
+  const vector=v=>Array.isArray(v) && v.length===2 && v.every(Number.isFinite);
+  const routes=['direct','table_assisted','robot_assisted','mixed_assisted','other_assisted'];
+  const routeLabels={direct:'Direct (board / bucket only)',table_assisted:'Table contact',robot_assisted:'Robot contact',mixed_assisted:'Multiple contact types',other_assisted:'Other contact'};
+  const outcomes=['capture','flight miss','setup refused','invalid physics'];
+  const timingFields=['selection_s','current_decision_s','expanded_decision_s','current_request_s','expanded_request_s','revised_decision_s','revised_request_s','pair_wall_s','pair_planning_wall_s','revised_composite_request_s','lane_request_sum_s'];
+  const close=(a,b)=>Number.isFinite(a)&&Number.isFinite(b)&&Math.abs(a-b)<=1e-8;
+  const sourceText=s=>s==='current'?'current-planner shot':s==='expanded'?'expanded-library shot':'no shot selected';
+  const reasons={
+    only_current_checked:'Only the current search produced a checked shot; that shot was kept.',
+    only_expanded_checked:'Only the expanded search produced a checked shot; that shot was selected.',
+    neither_checked:'Neither search produced a checked shot, so no ball was released.',
+    supported_challenger_margin_exceeds_threshold_with_unknown_baseline:'The current shot’s predicted path was unresolved. The alternative had a supported forecast with more than 5 mm of predicted clearance.',
+    positive_corrected_margin_exceeds_checked_baseline:'Both forecasts were supported. The alternative’s predicted margin was positive and more than 5 mm better.',
+    preserved_baseline_unknown_prediction:'The comparison did not provide enough supported flight evidence to replace the current checked shot.',
+    preserved_baseline_nonpositive_challenger:'The alternative had zero or negative predicted clearance, so the current checked shot was retained.',
+    preserved_baseline_tie_or_insufficient_improvement:'The alternative did not improve predicted clearance by more than 5 mm, so the current checked shot was retained.',
+  };
+  const reasonText=code=>Object.hasOwn(reasons,code)?reasons[code]:'This is the saved choice made before the test drop; no additional explanation is available.';
+  const cache=new WeakMap();
+  function ready(x){
+    if(x?.version!==VERSION || x.status!=='completed' || x.audit_status!=='passed' || x.positions!==50
+      || x.physics_substeps!==64 || x.frozen_before_test!==true || x.attempts_per_position!==1
+      || x.training_performed!==false || x.live_default_changed!==false
+      || x.timing_cost?.shared_current_lane!==true || x.timing_cost?.equal_cpu_cost!==false
+      || x.timing_cost?.parallel_lanes!==2 || x.timing_cost?.decision_budget_per_lane_s!==30
+      || x.planning_budget_s!==30 || !integer(x.checks_count) || x.checks_count<1
+      || !['report_sha256','audit_sha256','contract_sha256','manifest_sha256','selection_sha256'].every(k=>hash(x.provenance?.[k]))
+      || !Array.isArray(x.methods) || x.methods.length!==2 || x.methods.map(m=>m.id).sort().join()!==[...METHODS].sort().join()
+      || !Array.isArray(x.results) || x.results.length!==50 || !integer(x.native_releases)
+      || !nonnegative(x.gpu_wait_s) || !nonnegative(x.gpu_lease_s) || x.gpu_lease_s<=0 || x.controls_passed!==18
+      || x.confirmed_settings_count!==22 || !hash(x.confirmed_sources_sha256) || x.methods[0].checkpoint_sha256!==x.methods[1].checkpoint_sha256
+      || typeof x.conclusion!=='string' || typeof x.protocol!=='string')return false;
+    for(const m of x.methods){
+      if(m.attempts!==50 || !hash(m.checkpoint_sha256) || !['captures','releases','setup_rejections','released_misses','invalid_physics'].every(k=>integer(m[k]))
+        || m.releases+m.setup_rejections!==50 || m.captures+m.released_misses+m.invalid_physics!==m.releases
+        || !['mean','median','p90'].every(k=>nonnegative(m.decision_s?.[k])&&nonnegative(m.request_s?.[k])&&m.request_s[k]>=m.decision_s[k])
+        || m.decision_s.p90<m.decision_s.median || m.request_s.p90<m.request_s.median)return false;
+    }
+    const ids=new Set(),coordinates=new Set(),paired={both:0,current_only:0,revised_only:0,neither:0};
+    for(const r of x.results){
+      if(typeof r.id!=='string' || ids.has(r.id) || !vector(r.bucket_xy_m) || coordinates.has(JSON.stringify(r.bucket_xy_m)))return false;
+      ids.add(r.id);coordinates.add(JSON.stringify(r.bucket_xy_m));
+      if(!timingFields.every(k=>nonnegative(r.timing?.[k])))return false;
+      for(const method of METHODS){
+        const a=r[method];if(!outcomes.includes(a?.outcome)||!nonnegative(a.decision_s)||!nonnegative(a.request_s)||a.request_s<a.decision_s)return false;
+        if(a.outcome==='setup refused'?a.source_method!==null:!['current','expanded'].includes(a.source_method))return false;
+        if(method==='current'&&a.source_method!==null&&a.source_method!=='current')return false;
+        if(!close(a.decision_s,r.timing[method+'_decision_s'])||!close(a.request_s,r.timing[method+'_request_s']))return false;
+      }
+      if(typeof r.revised.selection_reason!=='string')return false;
+      if(!close(r.revised.decision_s,Math.max(r.timing.current_decision_s,r.timing.expanded_decision_s)+r.timing.selection_s)
+        ||!close(r.timing.revised_composite_request_s,Math.max(r.timing.current_request_s,r.timing.expanded_request_s)+r.timing.selection_s)
+        ||!close(r.revised.request_s,r.timing.pair_wall_s)
+        ||!close(r.timing.pair_wall_s,r.timing.pair_planning_wall_s+r.timing.selection_s)
+        ||!close(r.timing.lane_request_sum_s,r.timing.current_request_s+r.timing.expanded_request_s)
+        ||r.timing.expanded_request_s<r.timing.expanded_decision_s)return false;
+      const old=r.current.outcome==='capture',changed=r.revised.outcome==='capture';paired[old&&changed?'both':old?'current_only':changed?'revised_only':'neither']++;
+    }
+    if(!x.results.every(r=>METHODS.every(k=>r[k].outcome==='capture'?routes.includes(r[k].route):r[k].route===null)))return false;
+    if(!x.methods.every(m=>routes.every(route=>integer(m.routes?.[route]) && m.routes[route]===x.results.filter(r=>r[m.id].route===route).length)))return false;
+    if(!Object.keys(paired).every(k=>x.paired?.[k]===paired[k]))return false;
+    if(!x.methods.every(m=>[['captures','capture'],['released_misses','flight miss'],['setup_rejections','setup refused'],['invalid_physics','invalid physics']].every(([k,o])=>x.results.filter(r=>r[m.id].outcome===o).length===m[k])))return false;
+    const stats=values=>{const sorted=[...values].sort((a,b)=>a-b);return {mean:values.reduce((a,b)=>a+b,0)/values.length,median:(sorted[24]+sorted[25])/2,p90:sorted[Math.ceil(.9*sorted.length)-1]};};
+    for(const m of x.methods){for(const field of ['decision_s','request_s']){const expected=stats(x.results.map(r=>r[m.id][field]));if(!['mean','median','p90'].every(k=>Math.abs(m[field][k]-expected[k])<=1e-8))return false;}}
+    for(const field of ['selection_s','pair_wall_s','revised_composite_request_s','lane_request_sum_s']){const expected=stats(x.results.map(r=>r.timing[field]));if(!['mean','median','p90'].every(k=>close(x.timing_cost[field]?.[k],expected[k])))return false;}
+    return x.native_releases===18+x.methods.reduce((n,m)=>n+m.releases,0);
+  }
+  function render(root,raw){
+    root.hidden=raw?.version!==VERSION;if(root.hidden)return;
+    const signature=JSON.stringify(raw);if(cache.get(root)===signature)return;cache.set(root,signature);
+    const doc=root.ownerDocument,find=k=>root.querySelector(`[data-revised-rule="${k}"]`),complete=ready(raw);
+    for(const k of ['outcomes','routes','times','costs','positions'])find(k).replaceChildren();
+    for(const k of ['status','progress','library','paired','timing-note','gpu','conclusion','protocol','proof'])find(k).textContent='';
+    const timestamp=Number.isFinite(raw.observed_at_unix)?new Date(raw.observed_at_unix*1000).toLocaleString():null;
+    if(!complete){
+      find('status').textContent=raw.status==='failed'?'Comparison stopped before an audited result.':raw.queue_expired===true?'GPU queue wait expired before simulation started; a retry is needed.':raw.phase==='waiting_for_4090'?'Last reported: waiting for the RTX 4090.':'Comparison in progress — final capture rates await the independent audit.';
+      find('progress').textContent=raw.progress_text??'No final capture counts are published yet.';
+      find('gpu').textContent=raw.phase==='waiting_for_4090'&&nonnegative(raw.gpu_wait_s)?`Cumulative GPU queue wait at the recorded update: ${(raw.gpu_wait_s/60).toFixed(1)} min. Existing workloads are not interrupted.`:'';
+      find('proof').textContent=timestamp?`Status snapshot recorded ${timestamp}. This is the last reported state, not a live process check.`:'';
+      return;
+    }
+    const element=(parent,tag,value)=>{const node=doc.createElement(tag);if(value!==undefined)node.textContent=String(value);parent.append(node);return node;};
+    const table=(slot,headings,rows)=>{const tab=element(find(slot),'table'),head=element(element(tab,'thead'),'tr'),body=element(tab,'tbody');headings.forEach(t=>{element(head,'th',t).scope='col';});for(const row of rows){const tr=element(body,'tr');row.forEach((value,i)=>{const cell=element(tr,i?'td':'th',value);if(!i)cell.scope='row';});}};
+    const ordered=METHODS.map(id=>raw.methods.find(m=>m.id===id)),fmt=n=>n.toFixed(2);
+    find('status').textContent='50-position comparison complete · native outcomes independently checked';
+    find('progress').textContent='Both methods were frozen before these drops. Each had at most one drop at the same 50 new bucket positions. Positions without a checked setup still count among the 50 attempts.';
+    find('library').textContent='The revised method keeps the current planner’s checked shot available and also searches the expanded library of 22 confirmed settings. It uses the second-board-contact forecast and revised selection rule. The neural model is unchanged; this is a planner comparison, not new training.';
+    table('outcomes',['Result','Current planner','Revised selection rule'],[
+      ['Captured and retained',...ordered.map(m=>`${m.captures} / 50 (${(2*m.captures).toFixed(0)}%)`)],
+      ['Released balls',...ordered.map(m=>m.releases)],['No checked setup',...ordered.map(m=>m.setup_rejections)],
+      ['Released but missed',...ordered.map(m=>m.released_misses)],['Invalid physics',...ordered.map(m=>m.invalid_physics)],
+    ]);
+    table('routes',['Contacts observed on captured drops','Current planner','Revised selection rule'],routes.map(route=>[routeLabels[route],...ordered.map(m=>m.routes[route])]));
+    find('paired').textContent=`Both captured ${raw.paired.both} positions. Revised rule gained ${raw.paired.revised_only}, lost ${raw.paired.current_only}; neither captured ${raw.paired.neither}.`;
+    table('times',['Planning time (seconds)','Current planner','Revised selection rule'],[
+      ...[['mean','Mean'],['median','Median'],['p90','90th percentile']].map(([key,label])=>[`${label} full request`,...ordered.map(m=>fmt(m.request_s[key]))]),
+      ...[['mean','Mean'],['median','Median'],['p90','90th percentile']].map(([key,label])=>[`${label} decision (revised: composite)`,...ordered.map(m=>fmt(m.decision_s[key]))]),
+    ]);
+    find('timing-note').textContent='The current column measures the current-planner search shared by both methods. The revised method runs two searches concurrently, each with a 30-second decision budget, then chooses between their checked shots. Revised full-request time is the actual elapsed time from starting both searches to finishing selection. Its decision time is a separate composite: the slower search decision plus selection overhead. This uses more CPU work and is not an equal-CPU-cost or independent timing comparison. Timings exclude one-time worker initialization, browser/HTTP, native drops and GPU queue wait. All 50 requests, including setup declines, are counted. The 90th percentile is the time within which 90% of requests finished.';
+    table('costs',['Measured revised-method overhead (seconds)','Mean','Median','90th percentile'],[
+      ['Flight forecast and selection',...['mean','median','p90'].map(k=>fmt(raw.timing_cost.selection_s[k]))],
+      ['Complete pair elapsed time',...['mean','median','p90'].map(k=>fmt(raw.timing_cost.pair_wall_s[k]))],
+      ['Slower search request + selection (composite)',...['mean','median','p90'].map(k=>fmt(raw.timing_cost.revised_composite_request_s[k]))],
+      ['Sum of both search request durations',...['mean','median','p90'].map(k=>fmt(raw.timing_cost.lane_request_sum_s[k]))],
+    ]);
+    find('gpu').textContent=`GPU queue wait: ${(raw.gpu_wait_s/60).toFixed(1)} min, separate from planning. Native execution lease: ${(raw.gpu_lease_s/60).toFixed(1)} min. ${raw.native_releases} native releases including all 18 passed controls; ${raw.checks_count.toLocaleString()} evidence checks.`;
+    find('conclusion').textContent=raw.conclusion;
+    find('protocol').textContent=raw.protocol;
+    for(const r of raw.results){
+      const coordinate=r.bucket_xy_m.map(n=>(n*1000).toFixed(1)).join(', ');
+      const detail=element(find('positions'),'details');
+      element(detail,'summary',`${coordinate} mm — current: ${r.current.outcome}; revised: ${r.revised.outcome}`);
+      for(const method of METHODS){const a=r[method];element(detail,'p',`${method==='current'?'Current planner':'Revised selection rule'}: ${a.outcome}${a.route?`; ${routeLabels[a.route]}`:''}. Source: ${sourceText(a.source_method)}. Decision ${fmt(a.decision_s)} s; full request ${fmt(a.request_s)} s.`);}
+      element(detail,'p',reasonText(r.revised.selection_reason));
+    }
+    find('proof').textContent=`Report ${raw.provenance.report_sha256}. Independent audit ${raw.provenance.audit_sha256}. Frozen contract ${raw.provenance.contract_sha256}. Evidence manifest ${raw.provenance.manifest_sha256}. Frozen selections ${raw.provenance.selection_sha256}. Confirmed sources ${raw.confirmed_sources_sha256}.`;
+  }
+  return {revisedRuleComparisonReady:ready,renderRevisedRuleComparison:render};
+})();
