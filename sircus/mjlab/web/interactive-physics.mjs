@@ -2714,7 +2714,7 @@ export function motionMeasurementRows(value) {
 
 export function drivenReplayPointer(row) {
   return !!row && typeof row.replay_url==='string' && (/^\/api\/driven-replays\/[a-zA-Z0-9_-]{1,120}$/.test(row.replay_url)
-    || /^\/api\/driven-recovery-replays\/[a-z0-9][a-z0-9-]{0,79}$/.test(row.replay_url))
+    || /^\/api\/driven-(?:recovery|last-miss)-replays\/[a-z0-9][a-z0-9-]{0,79}$/.test(row.replay_url))
     && typeof row.replay_sha256==='string' && /^[a-f0-9]{64}$/.test(row.replay_sha256);
 }
 
@@ -2813,10 +2813,9 @@ export const {drivenMotionComparisonReady,renderDrivenMotionComparison}=(()=>{
 })();
 
 // Audited correction search at two known targets. Never starts planning or a new drop.
-export const {drivenRecoveryReady,renderDrivenRecovery}=(()=>{
-  const VERSION='sircus-driven-recovery-display-v1',TARGETS=['04','06'];
-  const CONTROL_CASES=new Set(['01','02','03','05','07','08','09']);
-  const KINDS=new Set(['search','original','preservation','confirmation']);
+function createDrivenRecoveryPanel(config){
+  const VERSION=config.version,TARGETS=config.targets;
+  const CONTROL_CASES=new Set(config.controls),KINDS=new Set(['search','original','preservation','confirmation']);
   const hash=value=>typeof value==='string'&&/^[a-f0-9]{64}$/.test(value);
   const safeId=value=>typeof value==='string'&&/^[a-z0-9][a-z0-9-]{0,79}$/.test(value);
   const finite=value=>Number.isFinite(value);
@@ -2836,6 +2835,7 @@ export const {drivenRecoveryReady,renderDrivenRecovery}=(()=>{
       ||raw.physics_substeps!==64||raw.training_performed!==false||raw.promoted!==false
       ||!Number.isInteger(raw.checks_count)||raw.checks_count<1||!Array.isArray(raw.results)||!raw.results.length
       ||!['report_sha256','audit_sha256','contract_sha256','replay_manifest_sha256'].every(k=>hash(raw.provenance?.[k])))return false;
+    if(config.requireMetadata&&(JSON.stringify(raw.target_cases)!==JSON.stringify(TARGETS)||JSON.stringify(raw.preservation_cases)!==JSON.stringify(config.controls)))return false;
     const ids=new Set(),targets=new Map();
     for(const row of raw.results){
       if(!safeId(row.id)||ids.has(row.id)||!KINDS.has(row.kind)||!['search','confirmation'].includes(row.stage)
@@ -2848,12 +2848,12 @@ export const {drivenRecoveryReady,renderDrivenRecovery}=(()=>{
         ||!row.released&&(row.capture||row.retention_s!==0||row.invalid_physics))return false;
       if(row.kind==='preservation'){
         if(!CONTROL_CASES.has(row.case))return false;
-      }else if(!TARGETS.includes(row.case)&&!(row.case==='10'&&row.kind==='original'))return false;
+      }else if(!TARGETS.includes(row.case)&&!(config.knownMissCases.includes(row.case)&&row.kind==='original'))return false;
       if(row.kind==='search'&&row.stage!=='search'||row.kind==='confirmation'&&row.stage!=='confirmation')return false;
       const prior=targets.get(row.case);if(prior&&!sameXY(prior,row.bucket_xy_m))return false;
       targets.set(row.case,row.bucket_xy_m);ids.add(row.id);
       if(row.replay_url!==undefined&&row.replay_url!==null
-        &&(!row.admitted||!drivenReplayPointer(row)||!row.replay_url.startsWith('/api/driven-recovery-replays/')))return false;
+        &&(!row.admitted||!drivenReplayPointer(row)||!row.replay_url.startsWith(config.replayPrefix)))return false;
     }
     const repeatIndices=new Map();
     for(const row of raw.results.filter(r=>r.kind==='confirmation')){
@@ -2876,7 +2876,7 @@ export const {drivenRecoveryReady,renderDrivenRecovery}=(()=>{
   function render(root,raw,onReplay){
     if(!root)return;root.hidden=raw?.version!==VERSION;if(root.hidden)return;
     const signature=JSON.stringify(raw);if(cache.get(root)===signature)return;cache.set(root,signature);
-    const find=k=>root.querySelector(`[data-driven-recovery="${k}"]`),doc=root.ownerDocument;
+    const find=k=>root.querySelector(`[${config.attribute}="${k}"]`),doc=root.ownerDocument;
     for(const k of ['targets','repeats','controls','attempts'])find(k).replaceChildren();
     for(const k of ['status','summary','controls-summary','known-miss','scope','proof'])find(k).textContent='';
     if(!ready(raw)){find('status').textContent='Recovery results await complete, independently audited evidence.';return;}
@@ -2887,7 +2887,7 @@ export const {drivenRecoveryReady,renderDrivenRecovery}=(()=>{
     const passed=groups.filter(group=>group.rows.length===3&&group.rows.every(r=>r.capture));
     const recovered=new Set(passed.map(group=>group.rows[0].case));
     find('status').textContent=`${raw.phase==='search'?'Search audited · fresh confirmation pending':'Search and fresh confirmation audited'} · 64 substeps · no model training`;
-    find('summary').textContent=`${search.length} new settings were requested at the two known misses. ${count(search,r=>r.capture)} captured during search; ${count(search,r=>!r.admitted)} were declined at setup and ${count(search,r=>r.admitted&&!r.released)} were not released. ${passed.length} ${passed.length===1?'setting passed':'settings passed'} all three fresh repeats, covering ${recovered.size}/2 target positions. Search successes and fresh confirmation are shown separately.`;
+    find('summary').textContent=`${search.length} new settings were requested at ${config.targetDescription}. ${count(search,r=>r.capture)} captured during search; ${count(search,r=>!r.admitted)} were declined at setup and ${count(search,r=>r.admitted&&!r.released)} were not released. ${passed.length} ${passed.length===1?'setting passed':'settings passed'} all three fresh repeats, covering ${recovered.size}/${TARGETS.length} target positions. Search successes and fresh confirmation are shown separately.`;
     table('targets',['Case · bucket X, Y (mm)','Original · initial','New settings: captures / requested','Corrected settings · fresh repeats','Original · fresh controls'],TARGETS.map(id=>{
       const target=rows.find(r=>r.case===id),at=rows.filter(r=>r.case===id);
       return [`${id} · ${target.bucket_xy_m.map(v=>(v*1000).toFixed(1)).join(', ')}`,fraction(at.filter(r=>r.kind==='original'&&r.stage==='search')),fraction(at.filter(r=>r.kind==='search')),fraction(at.filter(r=>r.kind==='confirmation')),fraction(at.filter(r=>r.kind==='original'&&r.stage==='confirmation'))];
@@ -2911,11 +2911,11 @@ export const {drivenRecoveryReady,renderDrivenRecovery}=(()=>{
     }));
     else el(find('repeats'),'p','No fresh repeats are recorded yet. A search capture alone is not repeatability evidence.');
     const preservedPositions=new Set(controls.map(r=>r.case));
-    find('controls-summary').textContent=`The seven previously successful positions are a separate preservation check: ${preservedPositions.size}/7 positions tested, ${fraction(controls)} captures across recorded stages. Initial checks: ${fraction(controls.filter(r=>r.stage==='search'))}; fresh checks: ${fraction(controls.filter(r=>r.stage==='confirmation'))}. These drops do not count toward recovery of cases 04 and 06.`;
+    find('controls-summary').textContent=`The ${config.controlWord} previously successful positions are a separate preservation check: ${preservedPositions.size}/${CONTROL_CASES.size} positions tested, ${fraction(controls)} captures across recorded stages. Initial checks: ${fraction(controls.filter(r=>r.stage==='search'))}; fresh checks: ${fraction(controls.filter(r=>r.stage==='confirmation'))}. These drops do not count toward ${config.recoveryDescription}.`;
     table('controls',['Preserved case · bucket X, Y (mm)','Initial checks','Fresh checks','Setup declines','Release withheld','Invalid physics'],[...preservedPositions].sort().map(id=>{
       const a=controls.filter(r=>r.case===id);return [`${id} · ${a[0].bucket_xy_m.map(v=>(v*1000).toFixed(1)).join(', ')}`,fraction(a.filter(r=>r.stage==='search')),fraction(a.filter(r=>r.stage==='confirmation')),count(a,r=>!r.admitted),count(a,r=>r.admitted&&!r.released),count(a,r=>r.invalid_physics)];
     }));
-    const knownMiss=rows.filter(r=>r.case==='10'&&r.kind==='original');
+    const knownMiss=rows.filter(r=>config.knownMissCases.includes(r.case)&&r.kind==='original');
     if(knownMiss.length)find('known-miss').textContent=`Additional unchanged control at case 10 (${knownMiss[0].bucket_xy_m.map(v=>(v*1000).toFixed(1)).join(', ')} mm): ${fraction(knownMiss)} captures. This known miss is outside the two correction targets.`;
     const recorded=row=>cell=>{
       el(cell,'span',outcome(row));if(row.reason)el(cell,'p',row.reason.replaceAll('_',' '));
@@ -2926,8 +2926,20 @@ export const {drivenRecoveryReady,renderDrivenRecovery}=(()=>{
     };
     table('attempts',['Request','Stage / role','Requested setting','Observed result'],rows.map(row=>[
       `${row.id} · case ${row.case}`,`${row.stage} / ${row.kind}${row.repeat!==null&&row.repeat!==undefined?` / repeat ${row.repeat}`:''}`,settings(row),recorded(row)]));
-    find('scope').textContent='This is targeted development search at two already inspected positions, followed by fresh repeats of selected settings and unchanged original controls. The seven previous successes are preserved and checked separately. All requested settings remain visible, including setup declines, withheld releases and invalid physics. Full-motion replay uses measured actuator/link, board and ball samples; the pre-release carry is idealized, not a simulated grasp. Historical 9/10 held versus 7/10 driven results are unchanged. No policy training, automatic promotion, camera perception or hardware validation.';
+    find('scope').textContent=config.scope;
     find('proof').textContent=`${raw.checks_count.toLocaleString()} independent checks. Report ${raw.provenance.report_sha256}; audit ${raw.provenance.audit_sha256}; frozen contract ${raw.provenance.contract_sha256}; replay manifest ${raw.provenance.replay_manifest_sha256}.`;
   }
-  return {drivenRecoveryReady:ready,renderDrivenRecovery:render};
-})();
+  return {ready,render};
+}
+const priorDrivenRecovery=createDrivenRecoveryPanel({
+  version:'sircus-driven-recovery-display-v1',targets:['04','06'],controls:['01','02','03','05','07','08','09'],knownMissCases:['10'],
+  attribute:'data-driven-recovery',replayPrefix:'/api/driven-recovery-replays/',targetDescription:'the two known misses',controlWord:'seven',recoveryDescription:'recovery of cases 04 and 06',
+  scope:'This is targeted development search at two already inspected positions, followed by fresh repeats of selected settings and unchanged original controls. The seven previous successes are preserved and checked separately. All requested settings remain visible, including setup declines, withheld releases and invalid physics. Full-motion replay uses measured actuator/link, board and ball samples; the pre-release carry is idealized, not a simulated grasp. Historical 9/10 held versus 7/10 driven results are unchanged. No policy training, automatic promotion, camera perception or hardware validation.'
+});
+export const drivenRecoveryReady=priorDrivenRecovery.ready,renderDrivenRecovery=priorDrivenRecovery.render;
+const lastDrivenMiss=createDrivenRecoveryPanel({
+  version:'sircus-driven-last-miss-display-v1',targets:['10'],controls:['01','02','03','04','05','06','07','08','09'],knownMissCases:[],requireMetadata:true,
+  attribute:'data-driven-last-miss',replayPrefix:'/api/driven-last-miss-replays/',targetDescription:'the last unresolved position',controlWord:'nine',recoveryDescription:'recovery of case 10',
+  scope:'This is targeted development search at case 10, a known missed position, followed by fresh repeats of a selected setting and unchanged original controls. The nine preserved successes use the seven original settings and the separately confirmed corrections at cases 04 and 06. All requested settings remain visible, including setup declines, withheld releases and invalid physics. Full-motion replay uses measured actuator/link, board and ball samples; the pre-release carry is idealized, not a simulated grasp. Earlier recovery and ten-position comparisons are unchanged. No policy training, automatic promotion, camera perception or hardware validation.'
+});
+export const drivenLastMissReady=lastDrivenMiss.ready,renderDrivenLastMiss=lastDrivenMiss.render;
