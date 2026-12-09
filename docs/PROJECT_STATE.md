@@ -1,5 +1,13 @@
 # Project state
 
+## Five losses and three gains explained from recorded flights — December 8, 2026
+
+- [Diagnosis and exact settings](../baselines/mjlab-confirmed-seed-diagnosis-20261208/README.md): the parent score remains **41/50 current vs 39/50 expanded**. All eight changed outcomes used added settings. At all five losses the expanded planner stopped before checking the current planner's successful candidate, still available in the full proposal menu. None of those five reached the deadline.
+- All five losing flights cleared the robots but never fully entered the bucket. Each contacted the board twice, while the analytic forecast models one rebound. At **(379.5, 144.5) mm**, the second contact changed horizontal speed **0.527 → 1.010 m/s**, and the ball passed rim height **146.7 mm beyond center** before any bucket contact. Some successful shots also hit the board twice; do not ban that route.
+- **5,117 CPU evidence checks passed**; independent review verified choice accounting and contact traces. No new drops or training. The additive **`#confirmedSeedDiagnosis`** panel is published and visually verified, with eight paired recorded-flight plots, exact settings and contact timing. All prior report fields and 17 videos remain; no restart, live-planner promotion, GPU use, 4070 or Isaac change.
+- Computational/UI source **`540ae43f22d456c031b82b298fffb2287accf8af`**; [protocol](../sircus/mjlab/CONFIRMED_SEED_DIAGNOSIS.md), [draft PR #178](https://github.com/kadiru/sircus/pull/178), stacked on #177. [Sanitized evidence identities](../baselines/mjlab-confirmed-seed-diagnosis-20261208/summary.json). Mock/simulation CI and focused Python/JavaScript tests passed.
+- Proposed next test: account for second-board contact and preserve the checked baseline candidate before choosing a replacement. The benefit is untested. Keep the current live planner and all successful source settings. Endpoint-held simulation remains separate from driven-arm motion, perception and hardware validation.
+
 ## Confirmed-shot library tested on fresh positions — December 8, 2026
 
 - [Audited results](../baselines/mjlab-confirmed-seed-comparison-20261208/README.md): **current planner 41/50 (82%); current plus 22 confirmed settings 39/50 (78%)**. Same 50 fresh positions, one attempted drop each at native64, identical frozen neural model and 30-second planning deadline. No retraining. Keep the current live default.

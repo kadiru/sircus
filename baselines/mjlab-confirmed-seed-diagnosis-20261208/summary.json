@@ -1,0 +1,3791 @@
+{
+  "status": "completed",
+  "audit_status": "passed",
+  "physics_substeps": 64,
+  "cpu_only": true,
+  "native_steps_added": 0,
+  "training_performed": false,
+  "live_default_changed": false,
+  "parent_summary": {
+    "positions": 50,
+    "current_captures": 41,
+    "expanded_captures": 39
+  },
+  "selection_summary": "All eight changed outcomes used an added setting. At all five lost positions, the expanded planner stopped before checking the current planner\u2019s successful candidate. The added settings helped three positions, but the choice and stopping rules also displaced five successful shots. Next proposed test: preserve a checked baseline candidate before selecting a replacement; the benefit of that change has not yet been tested.",
+  "checks_count": 5117,
+  "provenance": {
+    "report_sha256": "de618259f4a36cb5328d61dd01b1b606c13dff3f5122236cbcc86eaedd8e14d1",
+    "audit_sha256": "832e76b8949ac5dbfd53a7c745cb2a271927b4482ba2c4c4d76160bbbae31ce2",
+    "diagnosis_sha256": "80819eb25dfc28083ebf382ad845fede361959eee19e77b5b3a681d6db19117d",
+    "contract_sha256": "32f95ad30811f924eaf4c7d290fd3ca5ffb562378cc222be294c4cee9f8467df",
+    "manifest_sha256": "1b55ae1c72068b7a5ba156e4c6a97a9f4d241dab66e03d32d818ae5b4ecc8cc0",
+    "diagnostic_source_sha256": "85e68d1749c9971b9692a586898e49c778df49920bb0fe87f81995e5168487da"
+  },
+  "scope": "Saved native64 flights, not new drops. Arms held at checked endpoints. Measured contacts and inferred link identity remain distinct; multiple settings changed together. Later table, robot and other rebounds are permitted after board-first rebound. No new training, planner promotion or GPU use.",
+  "version": "sircus-confirmed-seed-diagnosis-summary-v1",
+  "source_commit": "540ae43f22d456c031b82b298fffb2287accf8af",
+  "publication": {
+    "receipt_sha256": "4d7e9dcc67fd5cc347878ea57f6cadaf777edd87efafa3a57ecfa17045aed7b6",
+    "section_sha256": "f6a35544c93d08c119b9d613f7607f905fad97ca575c2845c9313041168a5280",
+    "archive_sha256": "dfdc52b855d6c7e4d86a60369b3871ad1579ed5ee4fa101af699191603d5a085",
+    "ui_anchor": "confirmedSeedDiagnosis",
+    "visually_verified": true,
+    "prior_report_fields_preserved": true,
+    "preserved_video_count": 17,
+    "services_restarted": false
+  },
+  "cases": [
+    {
+      "id": "confirmed-seed-test-03",
+      "bucket_xy_m": [
+        0.3984926441058245,
+        -0.5983382963496479
+      ],
+      "change": "expanded_lost",
+      "selection_comparison": {
+        "current_proposal_id": "confirmed-seed-test-03-neural-menu-034",
+        "present_in_expanded_menu": true,
+        "rank_in_expanded": 10,
+        "checked_by_expanded": false,
+        "expanded_completed_candidates": 7,
+        "expanded_completed_proposal_ids_count": 7,
+        "present_in_expanded_prepared_stage": false,
+        "expanded_return_reason": "early_good_shot",
+        "facts": [
+          "The current planner's chosen candidate was still available in the expanded menu at rank 10, but the expanded planner stopped after checking 7 candidates (early_good_shot) without checking that candidate."
+        ],
+        "scope": "Saved availability/order/completion only; this does not prove another checking order would produce the same joint solution or outcome."
+      },
+      "expanded_minus_current": {
+        "command_board_center_m": [
+          -0.04212860117894324,
+          -0.028497826074028065,
+          0.1625752389953276
+        ],
+        "board_center_m": [
+          -0.042128682136535645,
+          -0.02849768102169037,
+          0.16257533431053162
+        ],
+        "release_ball_center_m": [
+          -0.04212860117894324,
+          -0.028497826074028065,
+          -0.03524012281654998
+        ],
+        "q10_rad": [
+          -0.0687054991722107,
+          0.1356545388698578,
+          0.27399277687072754,
+          1.4999911854829406e-06,
+          0.13833820819854736,
+          -0.13355517387390137
+        ],
+        "q14_rad": [
+          0.07728862762451172,
+          -0.028559088706970215,
+          0.3191545009613037,
+          0.23714131116867065,
+          0.1479705572128296,
+          0.08812808990478516
+        ],
+        "board_height_m": 0.1625752389953276,
+        "tilt_deg": -17.141241877622424,
+        "drop_gap_m": -0.19781536181187756,
+        "heading_offset_deg": 0.0,
+        "twist_deg": 0.0,
+        "board_bucket_distance_m": -0.04334642492782759,
+        "joint_delta_scope": "Literal held-joint subtraction in radians, without wrapping revolute joints"
+      },
+      "findings": [
+        "Current planner: captured by direct route at 1.555 s.",
+        "Current planner: before any bucket contact, the first descending rim-height passage was 14.2 mm beyond bucket center, with signed sideways error 2.8 mm.",
+        "Current planner: first bucket contact at 0.556 s, far side; ball-center radial offset 47.9 mm and height -39.5 mm relative to rim. This does not identify a particular bucket collider.",
+        "Planner with added settings: no whole-ball entry.",
+        "Planner with added settings: second board contact at 0.418 s changed horizontal speed from 0.536 to 0.837 m/s. The saved analytic forecast models one board rebound.",
+        "Planner with added settings: first bucket contact at 0.567 s, near side; ball-center radial offset 135.3 mm and height +12.5 mm relative to rim. This does not identify a particular bucket collider.",
+        "The current planner's chosen candidate was still available in the expanded menu at rank 10, but the expanded planner stopped after checking 7 candidates (early_good_shot) without checking that candidate."
+      ],
+      "hypotheses": [
+        "A second board contact can change the path after the initial forecast. Test a forecast that accounts for recontact or a separately checked fallback; do not reject all second-board paths because some captured.",
+        "Multiple geometry and joint settings changed together. These historical pairs show where selection and predictions differed; they do not isolate a causal parameter or prove a correction."
+      ],
+      "methods": {
+        "current": {
+          "id": "confirmed-seed-test-03-current",
+          "settings": {
+            "command_board_center_m": [
+              0.5894256819437184,
+              -0.21010735550912807,
+              0.2820069076117191
+            ],
+            "board_center_m": [
+              0.5894256234169006,
+              -0.2101074755191803,
+              0.2820068299770355
+            ],
+            "board_height_m": 0.2820069076117191,
+            "tilt_deg": 29.23749041011882,
+            "drop_gap_m": 0.35286172432252216,
+            "heading_offset_deg": 0.0,
+            "twist_deg": 0.0,
+            "release_ball_center_m": [
+              0.5894256819437184,
+              -0.21010735550912807,
+              0.6723686319342412
+            ],
+            "q10_rad": [
+              -0.3424265682697296,
+              -0.549595057964325,
+              -2.145862340927124,
+              2.4050384581641993e-06,
+              -1.5962673425674438,
+              1.6854382753372192
+            ],
+            "q14_rad": [
+              3.319114923477173,
+              1.4219650030136108,
+              -3.695119619369507,
+              -0.40555620193481445,
+              -1.648276686668396,
+              2.4075725078582764
+            ],
+            "board_normal": [
+              -0.21555373072624207,
+              -0.43829345703125,
+              0.8726029396057129
+            ],
+            "board_quaternion_wxyz": [
+              -0.821434497833252,
+              -0.13339270651340485,
+              0.21425458788871765,
+              -0.5114166140556335
+            ],
+            "board_bucket_distance_m": 0.4326415240865372
+          },
+          "selection": {
+            "proposal_id": "confirmed-seed-test-03-neural-menu-034",
+            "proposal_rank": 2,
+            "checked_proposals": 2,
+            "candidate_pool": "neural_checked",
+            "source_id": "fixed35-bouncer-v1:fixed35-bouncer-preserved-fixed35-dev-grid-00-01",
+            "source_teacher_id": "fixed35-bouncer-v1:fixed35-bouncer-preserved-fixed35-dev-grid-00-02",
+            "source_setting_key": null,
+            "source_bucket_xy_m": [
+              0.29,
+              -0.65
+            ],
+            "source_distance_m": 0.1201648261727612,
+            "source_observed_route": null,
+            "intended_route": "direct",
+            "probabilities": {
+              "setup_probability": 0.9827689212357739,
+              "capture_given_setup_probability": 0.9005521104091688,
+              "capture_probability": 0.8850346260634183
+            },
+            "probability_use": "used_for_neural_proposal_order",
+            "probability_scope": "Recomputed from frozen checkpoint and authenticated original pre-IK proposal; not calibrated guarantees",
+            "prediction": {
+              "board_launch_m": [
+                0.5894256819437184,
+                -0.21010735550912807,
+                0.32784678575612286
+              ],
+              "board_velocity_m_s": [
+                -0.7192061873888351,
+                -1.4623875361645475,
+                0.7803817459778902
+              ],
+              "direct": {
+                "arm_clearance_m": 0.024901096919003315,
+                "rim_clearance_m": 0.01398905904258492,
+                "rim_xy_m": [
+                  0.39602162450672485,
+                  -0.6033627084231041
+                ]
+              },
+              "predicted_route": "direct",
+              "score_m": 0.01398905904258492,
+              "table": null,
+              "table_contact_m": null
+            },
+            "predicted_flight_risk": false,
+            "decision_s": 3.5103810460000204,
+            "request_s": 3.5121475280002414,
+            "return_reason": "early_good_shot",
+            "adapter": "reference",
+            "added_setting": false,
+            "transfer_fraction": null
+          },
+          "outcome": {
+            "capture": true,
+            "route_success": true,
+            "route_class": "direct",
+            "board_first_confirmed": true,
+            "board_first_status": "board_first_confirmed",
+            "first_board_contact_start_s": 0.2650390625,
+            "first_board_rebound_s": 0.26686197916666665,
+            "whole_ball_entry": true,
+            "first_mouth_passage_time_s": 0.5545572916666667,
+            "whole_ball_entry_time_s": 0.5545572916666667,
+            "capture_time_s": 1.5545572916666666,
+            "max_retention_s": 0.9999999999999999,
+            "retention_resets": 0,
+            "exited_after_entry": false,
+            "closest_opening_distance_m": 0.01917004092810665,
+            "minimum_mouth_clearance_mm": 24.45730190102548,
+            "rim_band_contact": true,
+            "bucket_contact_before_entry": false,
+            "invalid_physics": false,
+            "route_failure_reason": null,
+            "board_contact_episodes": 1,
+            "table_contact_steps": 0,
+            "robot_contact_steps": 0,
+            "floor_contact_steps": 0,
+            "unattributed_contact_steps": 0,
+            "physics_steps": 23878,
+            "scoring_version": "sircus-board-first-native-capture-v4"
+          },
+          "trace": {
+            "relative_file": "native-current/native-0000.npz",
+            "sha256": "6730440bd1a2d1d999188925ec0404b4e3f754e2a83fd0afcec3f41909eb1ca5",
+            "column": 24,
+            "terminal_tick": 23878,
+            "duration_s": 1.5545572916666666,
+            "time_step_s": 6.510416666666667e-05
+          },
+          "flight_measurements": {
+            "first_descending_center_rim_before_nonboard_contact": {
+              "time_s": 0.5352933676608386,
+              "interval_start_tick": 8222,
+              "alpha": 0.10612727048069544,
+              "position_m": [
+                0.3947273790836334,
+                -0.6123367547988892,
+                0.18299999833106995
+              ],
+              "along_error_m": 0.014223202903993155,
+              "lateral_error_m": 0.00279902818748072,
+              "radial_error_m": 0.014496001505327977,
+              "aperture_clearance_m": 0.03639956998910183,
+              "previous_nonboard_contact": null
+            },
+            "first_bucket_contact_geometry": {
+              "radial_center_distance_m": 0.04787481178805852,
+              "along_center_error_m": 0.047780147266778455,
+              "ball_center_above_rim_m": -0.03949830102920532,
+              "ball_top_above_rim_m": -0.0019983010292053127,
+              "vertical_velocity_before_m_s": -2.0504188537597656,
+              "ascending": false,
+              "near_side": false,
+              "scope": "Observed ball center and velocity at first measured bucket-force interval; does not identify a specific bucket wall/rim collider"
+            },
+            "first_robot_contact": null,
+            "board_velocity_comparison": {
+              "predicted_first": [
+                -0.7192061873888351,
+                -1.4623875361645475,
+                0.7803817459778902
+              ],
+              "measured_first": [
+                -0.7221418023109436,
+                -1.4921705722808838,
+                0.7821618318557739
+              ],
+              "measured_after_second": null,
+              "scope": "Measured velocities come from original contact interval ends; prediction was frozen before release and models one board rebound."
+            },
+            "first_rebound_prediction_error_m_s": [
+              -0.002935614922108476,
+              -0.02978303611633626,
+              0.0011414221091153864
+            ]
+          }
+        },
+        "expanded": {
+          "id": "confirmed-seed-test-03-expanded",
+          "settings": {
+            "command_board_center_m": [
+              0.5472970807647751,
+              -0.23860518158315613,
+              0.4445821466070467
+            ],
+            "board_center_m": [
+              0.547296941280365,
+              -0.23860515654087067,
+              0.44458216428756714
+            ],
+            "board_height_m": 0.4445821466070467,
+            "tilt_deg": 12.096248532496396,
+            "drop_gap_m": 0.1550463625106446,
+            "heading_offset_deg": 0.0,
+            "twist_deg": 0.0,
+            "release_ball_center_m": [
+              0.5472970807647751,
+              -0.23860518158315613,
+              0.6371285091176913
+            ],
+            "q10_rad": [
+              -0.4111320674419403,
+              -0.41394051909446716,
+              -1.8718695640563965,
+              3.90502964364714e-06,
+              -1.4579291343688965,
+              1.5518831014633179
+            ],
+            "q14_rad": [
+              3.3964035511016846,
+              1.3934059143066406,
+              -3.375965118408203,
+              -0.1684148907661438,
+              -1.5003061294555664,
+              2.4957005977630615
+            ],
+            "board_normal": [
+              -0.08010013401508331,
+              -0.19364149868488312,
+              0.9777970910072327
+            ],
+            "board_quaternion_wxyz": [
+              -0.8267090916633606,
+              -0.058557964861392975,
+              0.08759265393018723,
+              -0.5526759028434753
+            ],
+            "board_bucket_distance_m": 0.38929509915870963
+          },
+          "selection": {
+            "proposal_id": "confirmed-seed-test-03-confirmed-seed-menu-034",
+            "proposal_rank": 7,
+            "checked_proposals": 7,
+            "candidate_pool": "neural_checked",
+            "source_id": "placement-aim:postik-test-17-transfer-0062-b0",
+            "source_teacher_id": "fixed35-bouncer-v1:fixed35-bouncer-preserved-fixed35-dev-grid-00-02",
+            "source_setting_key": "9fc74713f2535f085b6c1dcda308919bebdebcbce2d68cf2e351b2b15f75fb40",
+            "source_bucket_xy_m": [
+              0.5266835067764979,
+              -0.24588413372649112
+            ],
+            "source_distance_m": 0.37504244296164946,
+            "source_observed_route": [
+              "direct",
+              "direct",
+              "direct"
+            ],
+            "intended_route": "direct",
+            "probabilities": {
+              "setup_probability": 0.9791485409220542,
+              "capture_given_setup_probability": 0.9159392967805448,
+              "capture_probability": 0.8968406260158427
+            },
+            "probability_use": "used_for_neural_proposal_order",
+            "probability_scope": "Recomputed from frozen checkpoint and authenticated original pre-IK proposal; not calibrated guarantees",
+            "prediction": {
+              "board_launch_m": [
+                0.5472970807647751,
+                -0.23860518158315613,
+                0.4854904349916028
+              ],
+              "board_velocity_m_s": [
+                -0.19868242983425052,
+                -0.48031262281290266,
+                1.0115105237836124
+              ],
+              "direct": {
+                "arm_clearance_m": 0.016672121513392917,
+                "rim_clearance_m": -0.15239789310568436,
+                "rim_xy_m": [
+                  0.4733873050041874,
+                  -0.41728126419749123
+                ]
+              },
+              "predicted_route": "table",
+              "score_m": 0.010867899299152932,
+              "table": {
+                "arm_clearance_m": 0.016327225080447285,
+                "rim_clearance_m": 0.010867899299152932,
+                "rim_xy_m": [
+                  0.4066725631526664,
+                  -0.5785634302436897
+                ]
+              },
+              "table_contact_m": [
+                0.463367676136021,
+                -0.44150360849484926,
+                0.03750000000000009
+              ]
+            },
+            "predicted_flight_risk": false,
+            "decision_s": 8.685327267000048,
+            "request_s": 8.692779119000079,
+            "return_reason": "early_good_shot",
+            "adapter": "reference",
+            "added_setting": true,
+            "transfer_fraction": 0.5
+          },
+          "outcome": {
+            "capture": false,
+            "route_success": false,
+            "route_class": "not_captured",
+            "board_first_confirmed": true,
+            "board_first_status": "board_first_confirmed",
+            "first_board_contact_start_s": 0.17584635416666666,
+            "first_board_rebound_s": 0.17766927083333334,
+            "whole_ball_entry": false,
+            "first_mouth_passage_time_s": null,
+            "whole_ball_entry_time_s": null,
+            "capture_time_s": null,
+            "max_retention_s": 0.0,
+            "retention_resets": 0,
+            "exited_after_entry": false,
+            "closest_opening_distance_m": 0.14346251608447294,
+            "minimum_mouth_clearance_mm": null,
+            "rim_band_contact": true,
+            "bucket_contact_before_entry": true,
+            "invalid_physics": false,
+            "route_failure_reason": "not_retained",
+            "board_contact_episodes": 2,
+            "table_contact_steps": 133,
+            "robot_contact_steps": 0,
+            "floor_contact_steps": 0,
+            "unattributed_contact_steps": 0,
+            "physics_steps": 24282,
+            "scoring_version": "sircus-board-first-native-capture-v4"
+          },
+          "trace": {
+            "relative_file": "native-expanded/native-0000.npz",
+            "sha256": "033ef9203f4e65b61fea7ce1d465e9073ddf7495ac1624a053a48843869aae55",
+            "column": 24,
+            "terminal_tick": 24282,
+            "duration_s": 1.580859375,
+            "time_step_s": 6.510416666666667e-05
+          },
+          "flight_measurements": {
+            "first_descending_center_rim_before_nonboard_contact": null,
+            "first_bucket_contact_geometry": {
+              "radial_center_distance_m": 0.13526275452407438,
+              "along_center_error_m": -0.13523662120733793,
+              "ball_center_above_rim_m": 0.012548206567764286,
+              "ball_top_above_rim_m": 0.05004820656776429,
+              "vertical_velocity_before_m_s": -2.4153730869293213,
+              "ascending": false,
+              "near_side": true,
+              "scope": "Observed ball center and velocity at first measured bucket-force interval; does not identify a specific bucket wall/rim collider"
+            },
+            "first_robot_contact": null,
+            "board_velocity_comparison": {
+              "predicted_first": [
+                -0.19868242983425052,
+                -0.48031262281290266,
+                1.0115105237836124
+              ],
+              "measured_first": [
+                -0.19865769147872925,
+                -0.4979560375213623,
+                1.0195883512496948
+              ],
+              "measured_after_second": [
+                -0.31359997391700745,
+                -0.775827944278717,
+                -0.967390239238739
+              ],
+              "scope": "Measured velocities come from original contact interval ends; prediction was frozen before release and models one board rebound."
+            },
+            "first_rebound_prediction_error_m_s": [
+              2.4738355521275457e-05,
+              -0.017643414708459648,
+              0.007439104092669346
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "confirmed-seed-test-25",
+      "bucket_xy_m": [
+        0.15994943260836106,
+        -0.1799322816619615
+      ],
+      "change": "expanded_lost",
+      "selection_comparison": {
+        "current_proposal_id": "confirmed-seed-test-25-neural-menu-018",
+        "present_in_expanded_menu": true,
+        "rank_in_expanded": 7,
+        "checked_by_expanded": false,
+        "expanded_completed_candidates": 3,
+        "expanded_completed_proposal_ids_count": 3,
+        "present_in_expanded_prepared_stage": false,
+        "expanded_return_reason": "early_good_shot",
+        "facts": [
+          "The current planner's chosen candidate was still available in the expanded menu at rank 7, but the expanded planner stopped after checking 3 candidates (early_good_shot) without checking that candidate."
+        ],
+        "scope": "Saved availability/order/completion only; this does not prove another checking order would produce the same joint solution or outcome."
+      },
+      "expanded_minus_current": {
+        "command_board_center_m": [
+          -0.03280869467678482,
+          0.06218799396648597,
+          0.14998730638333757
+        ],
+        "board_center_m": [
+          -0.03280860185623169,
+          0.06218786537647247,
+          0.14998716115951538
+        ],
+        "release_ball_center_m": [
+          -0.03280869467678482,
+          0.06218799396648597,
+          0.017937689161576675
+        ],
+        "q10_rad": [
+          0.09797967970371246,
+          0.11621364951133728,
+          0.10953044891357422,
+          2.330266397621017e-07,
+          -0.006683230400085449,
+          6.213737964630127
+        ],
+        "q14_rad": [
+          -0.10241174697875977,
+          -0.015637516975402832,
+          0.3149724006652832,
+          -0.07938815653324127,
+          -0.027109861373901367,
+          0.2609802484512329
+        ],
+        "board_height_m": 0.14998730638333757,
+        "tilt_deg": -20.32611526042414,
+        "drop_gap_m": -0.13204961722176092,
+        "heading_offset_deg": 0.0,
+        "twist_deg": 0.0,
+        "board_bucket_distance_m": -0.020167620650189677,
+        "joint_delta_scope": "Literal held-joint subtraction in radians, without wrapping revolute joints"
+      },
+      "findings": [
+        "Current planner: captured by direct route at 1.517 s.",
+        "Current planner: before any bucket contact, the first descending rim-height passage was 8.3 mm short of bucket center, with signed sideways error 3.6 mm.",
+        "Current planner: first bucket contact at 0.534 s, far side; ball-center radial offset 45.1 mm and height -75.7 mm relative to rim. This does not identify a particular bucket collider.",
+        "Planner with added settings: no whole-ball entry.",
+        "Planner with added settings: second board contact at 0.415 s changed horizontal speed from 0.529 to 0.988 m/s. The saved analytic forecast models one board rebound.",
+        "Planner with added settings: first bucket contact at 0.591 s, near side; ball-center radial offset 93.2 mm and height +37.4 mm relative to rim. This does not identify a particular bucket collider.",
+        "The current planner's chosen candidate was still available in the expanded menu at rank 7, but the expanded planner stopped after checking 3 candidates (early_good_shot) without checking that candidate."
+      ],
+      "hypotheses": [
+        "A second board contact can change the path after the initial forecast. Test a forecast that accounts for recontact or a separately checked fallback; do not reject all second-board paths because some captured.",
+        "Multiple geometry and joint settings changed together. These historical pairs show where selection and predictions differed; they do not isolate a causal parameter or prove a correction."
+      ],
+      "methods": {
+        "current": {
+          "id": "confirmed-seed-test-25-current",
+          "settings": {
+            "command_board_center_m": [
+              0.5703584554488658,
+              -0.1338232931749887,
+              0.3345948402237091
+            ],
+            "board_center_m": [
+              0.5703583359718323,
+              -0.1338232457637787,
+              0.3345949053764343
+            ],
+            "board_height_m": 0.3345948402237091,
+            "tilt_deg": 32.422363792920535,
+            "drop_gap_m": 0.2870959797324055,
+            "heading_offset_deg": 0.0,
+            "twist_deg": 0.0,
+            "release_ball_center_m": [
+              0.5703584554488658,
+              -0.1338232931749887,
+              0.6591908199561146
+            ],
+            "q10_rad": [
+              -0.2304680496454239,
+              -0.3963559865951538,
+              -1.8985038995742798,
+              3.6161191019346006e-06,
+              -1.502147912979126,
+              -3.4839415550231934
+            ],
+            "q14_rad": [
+              3.323493480682373,
+              1.2118430137634277,
+              -3.9709513187408447,
+              0.03768104314804077,
+              -1.476501226425171,
+              1.5081068277359009
+            ],
+            "board_normal": [
+              -0.5328041911125183,
+              -0.059859998524188995,
+              0.8441187739372253
+            ],
+            "board_quaternion_wxyz": [
+              -0.9587371945381165,
+              -0.015609093941748142,
+              0.2787417769432068,
+              -0.05368760973215103
+            ],
+            "board_bucket_distance_m": 0.4129910469346639
+          },
+          "selection": {
+            "proposal_id": "confirmed-seed-test-25-neural-menu-018",
+            "proposal_rank": 3,
+            "checked_proposals": 3,
+            "candidate_pool": "neural_checked",
+            "source_id": "intergrid-route-policies-v1:intergrid-route-train-12-direct-00-b0",
+            "source_teacher_id": "fixed35-bouncer-v1:fixed35-bouncer-preserved-fixed35-dev-grid-02-00",
+            "source_setting_key": null,
+            "source_bucket_xy_m": [
+              0.19166511443014125,
+              -0.12133674197027244
+            ],
+            "source_distance_m": 0.06662823534493997,
+            "source_observed_route": null,
+            "intended_route": "direct",
+            "probabilities": {
+              "setup_probability": 0.9904363702104875,
+              "capture_given_setup_probability": 0.9268904469103009,
+              "capture_probability": 0.9180260098206149
+            },
+            "probability_use": "used_for_neural_proposal_order",
+            "probability_scope": "Recomputed from frozen checkpoint and authenticated original pre-IK proposal; not calibrated guarantees",
+            "prediction": {
+              "board_launch_m": [
+                0.5703584554488658,
+                -0.1338232931749887,
+                0.38198153978086363
+              ],
+              "board_velocity_m_s": [
+                -1.5425801147170848,
+                -0.17330712725727432,
+                0.5322905484705348
+              ],
+              "direct": {
+                "arm_clearance_m": 0.024807104975586684,
+                "rim_clearance_m": 0.016127692022710152,
+                "rim_xy_m": [
+                  0.16488595046869226,
+                  -0.17937766947577016
+                ]
+              },
+              "predicted_route": "direct",
+              "score_m": 0.016127692022710152,
+              "table": null,
+              "table_contact_m": null
+            },
+            "predicted_flight_risk": false,
+            "decision_s": 4.719508062999921,
+            "request_s": 4.7225568230001045,
+            "return_reason": "early_good_shot",
+            "adapter": "reference",
+            "added_setting": false,
+            "transfer_fraction": null
+          },
+          "outcome": {
+            "capture": true,
+            "route_success": true,
+            "route_class": "direct",
+            "board_first_confirmed": true,
+            "board_first_status": "board_first_confirmed",
+            "first_board_contact_start_s": 0.2376953125,
+            "first_board_rebound_s": 0.23958333333333334,
+            "whole_ball_entry": true,
+            "first_mouth_passage_time_s": 0.5174479166666667,
+            "whole_ball_entry_time_s": 0.5174479166666667,
+            "capture_time_s": 1.5174479166666666,
+            "max_retention_s": 0.9999999999999999,
+            "retention_resets": 0,
+            "exited_after_entry": false,
+            "closest_opening_distance_m": 0.010791045453089733,
+            "minimum_mouth_clearance_mm": 32.2706888958717,
+            "rim_band_contact": false,
+            "bucket_contact_before_entry": false,
+            "invalid_physics": false,
+            "route_failure_reason": null,
+            "board_contact_episodes": 1,
+            "table_contact_steps": 0,
+            "robot_contact_steps": 0,
+            "floor_contact_steps": 0,
+            "unattributed_contact_steps": 0,
+            "physics_steps": 23308,
+            "scoring_version": "sircus-board-first-native-capture-v4"
+          },
+          "trace": {
+            "relative_file": "native-current/native-0002.npz",
+            "sha256": "80aa2c421a80fb82e547ead3bc62c35c606e12de9925c6606cac8faaa4853e1a",
+            "column": 4,
+            "terminal_tick": 23308,
+            "duration_s": 1.5174479166666666,
+            "time_step_s": 6.510416666666667e-05
+          },
+          "flight_measurements": {
+            "first_descending_center_rim_before_nonboard_contact": {
+              "time_s": 0.49976674949192706,
+              "interval_start_tick": 7676,
+              "alpha": 0.41727219599913107,
+              "position_m": [
+                0.16859674453735352,
+                -0.18256977200508118,
+                0.18299999833106995
+              ],
+              "along_error_m": -0.008298781863997186,
+              "lateral_error_m": 0.0035864437094615185,
+              "radial_error_m": 0.009040595052724391,
+              "aperture_clearance_m": 0.041863031528691745,
+              "previous_nonboard_contact": null
+            },
+            "first_bucket_contact_geometry": {
+              "radial_center_distance_m": 0.0450757757875432,
+              "along_center_error_m": 0.04489274654396951,
+              "ball_center_above_rim_m": -0.07573710548877716,
+              "ball_top_above_rim_m": -0.03823710548877715,
+              "vertical_velocity_before_m_s": -2.3731741905212402,
+              "ascending": false,
+              "near_side": false,
+              "scope": "Observed ball center and velocity at first measured bucket-force interval; does not identify a specific bucket wall/rim collider"
+            },
+            "first_robot_contact": null,
+            "board_velocity_comparison": {
+              "predicted_first": [
+                -1.5425801147170848,
+                -0.17330712725727432,
+                0.5322905484705348
+              ],
+              "measured_first": [
+                -1.537411093711853,
+                -0.1865239292383194,
+                0.5169162154197693
+              ],
+              "measured_after_second": null,
+              "scope": "Measured velocities come from original contact interval ends; prediction was frozen before release and models one board rebound."
+            },
+            "first_rebound_prediction_error_m_s": [
+              0.005169021005231755,
+              -0.013216801981045079,
+              -0.01601299681953383
+            ]
+          }
+        },
+        "expanded": {
+          "id": "confirmed-seed-test-25-expanded",
+          "settings": {
+            "command_board_center_m": [
+              0.5375497607720809,
+              -0.07163529920850273,
+              0.4845821466070467
+            ],
+            "board_center_m": [
+              0.5375497341156006,
+              -0.07163538038730621,
+              0.4845820665359497
+            ],
+            "board_height_m": 0.4845821466070467,
+            "tilt_deg": 12.096248532496396,
+            "drop_gap_m": 0.1550463625106446,
+            "heading_offset_deg": 0.0,
+            "twist_deg": 0.0,
+            "release_ball_center_m": [
+              0.5375497607720809,
+              -0.07163529920850273,
+              0.6771285091176913
+            ],
+            "q10_rad": [
+              -0.13248836994171143,
+              -0.28014233708381653,
+              -1.7889734506607056,
+              3.849145741696702e-06,
+              -1.5088311433792114,
+              2.7297964096069336
+            ],
+            "q14_rad": [
+              3.2210817337036133,
+              1.196205496788025,
+              -3.6559789180755615,
+              -0.0417071133852005,
+              -1.5036110877990723,
+              1.7690870761871338
+            ],
+            "board_normal": [
+              -0.20143379271030426,
+              -0.05777181684970856,
+              0.9777969717979431
+            ],
+            "board_quaternion_wxyz": [
+              -0.9847522974014282,
+              -0.014666573144495487,
+              0.10433802753686905,
+              -0.13842476904392242
+            ],
+            "board_bucket_distance_m": 0.3928234262844742
+          },
+          "selection": {
+            "proposal_id": "confirmed-seed-test-25-confirmed-seed-menu-019",
+            "proposal_rank": 3,
+            "checked_proposals": 3,
+            "candidate_pool": "neural_checked",
+            "source_id": "placement-aim:postik-test-17-transfer-0075-b0",
+            "source_teacher_id": "fixed35-bouncer-v1:fixed35-bouncer-preserved-fixed35-dev-grid-02-00",
+            "source_setting_key": "99ecd310dcda474fb6caa58e667d5bcd6bac98a747a57f48505763dfe2549435",
+            "source_bucket_xy_m": [
+              0.5266835067764979,
+              -0.24588413372649112
+            ],
+            "source_distance_m": 0.37261713318995693,
+            "source_observed_route": [
+              "robot_assisted",
+              "robot_assisted",
+              "robot_assisted"
+            ],
+            "intended_route": "direct",
+            "probabilities": {
+              "setup_probability": 0.9953312495278658,
+              "capture_given_setup_probability": 0.9415487825516404,
+              "capture_probability": 0.937152926228565
+            },
+            "probability_use": "used_for_neural_proposal_order",
+            "probability_scope": "Recomputed from frozen checkpoint and authenticated original pre-IK proposal; not calibrated guarantees",
+            "prediction": {
+              "board_launch_m": [
+                0.5375497607720809,
+                -0.07163529920850273,
+                0.5254904349571857
+              ],
+              "board_velocity_m_s": [
+                -0.49964034819995984,
+                -0.14329845092405707,
+                1.011510523912648
+              ],
+              "direct": {
+                "arm_clearance_m": 0.016535995296496613,
+                "rim_clearance_m": -0.1479649072826932,
+                "rim_xy_m": [
+                  0.3443095473307518,
+                  -0.12705721087384017
+                ]
+              },
+              "predicted_route": "table",
+              "score_m": 0.016202878381842215,
+              "table": {
+                "arm_clearance_m": 0.016202878381842215,
+                "rim_clearance_m": 0.026922067760021602,
+                "rim_xy_m": [
+                  0.1678193911095123,
+                  -0.17767515252119268
+                ]
+              },
+              "table_contact_m": [
+                0.32022940055981464,
+                -0.13396347403439313,
+                0.03749999999999987
+              ]
+            },
+            "predicted_flight_risk": false,
+            "decision_s": 3.823335158000191,
+            "request_s": 3.8261787040000854,
+            "return_reason": "early_good_shot",
+            "adapter": "reference",
+            "added_setting": true,
+            "transfer_fraction": 0.0
+          },
+          "outcome": {
+            "capture": false,
+            "route_success": false,
+            "route_class": "not_captured",
+            "board_first_confirmed": true,
+            "board_first_status": "board_first_confirmed",
+            "first_board_contact_start_s": 0.17584635416666666,
+            "first_board_rebound_s": 0.17766927083333334,
+            "whole_ball_entry": false,
+            "first_mouth_passage_time_s": null,
+            "whole_ball_entry_time_s": null,
+            "capture_time_s": null,
+            "max_retention_s": 0.0,
+            "retention_resets": 0,
+            "exited_after_entry": false,
+            "closest_opening_distance_m": 0.11817836667508634,
+            "minimum_mouth_clearance_mm": null,
+            "rim_band_contact": true,
+            "bucket_contact_before_entry": true,
+            "invalid_physics": false,
+            "route_failure_reason": "not_retained",
+            "board_contact_episodes": 2,
+            "table_contact_steps": 26,
+            "robot_contact_steps": 0,
+            "floor_contact_steps": 0,
+            "unattributed_contact_steps": 0,
+            "physics_steps": 22034,
+            "scoring_version": "sircus-board-first-native-capture-v4"
+          },
+          "trace": {
+            "relative_file": "native-expanded/native-0002.npz",
+            "sha256": "0e4e973ade3502ca1fffa5579579bf63bb684f8d06a012a63b7e505e9174778d",
+            "column": 4,
+            "terminal_tick": 22034,
+            "duration_s": 1.4345052083333334,
+            "time_step_s": 6.510416666666667e-05
+          },
+          "flight_measurements": {
+            "first_descending_center_rim_before_nonboard_contact": null,
+            "first_bucket_contact_geometry": {
+              "radial_center_distance_m": 0.09323955218582329,
+              "along_center_error_m": -0.09308083234260134,
+              "ball_center_above_rim_m": 0.03744673562049866,
+              "ball_top_above_rim_m": 0.07494673562049864,
+              "vertical_velocity_before_m_s": -2.3991189002990723,
+              "ascending": false,
+              "near_side": true,
+              "scope": "Observed ball center and velocity at first measured bucket-force interval; does not identify a specific bucket wall/rim collider"
+            },
+            "first_robot_contact": null,
+            "board_velocity_comparison": {
+              "predicted_first": [
+                -0.49964034819995984,
+                -0.14329845092405707,
+                1.011510523912648
+              ],
+              "measured_first": [
+                -0.504855751991272,
+                -0.15698114037513733,
+                1.0214225053787231
+              ],
+              "measured_after_second": [
+                -0.9456910490989685,
+                -0.2867371737957001,
+                -0.6880081295967102
+              ],
+              "scope": "Measured velocities come from original contact interval ends; prediction was frozen before release and models one board rebound."
+            },
+            "first_rebound_prediction_error_m_s": [
+              -0.005215403791312134,
+              -0.013682689451080254,
+              0.009273258092661996
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "confirmed-seed-test-27",
+      "bucket_xy_m": [
+        0.41200786208781737,
+        0.016966753076004204
+      ],
+      "change": "expanded_lost",
+      "selection_comparison": {
+        "current_proposal_id": "confirmed-seed-test-27-neural-menu-006",
+        "present_in_expanded_menu": true,
+        "rank_in_expanded": 5,
+        "checked_by_expanded": false,
+        "expanded_completed_candidates": 4,
+        "expanded_completed_proposal_ids_count": 4,
+        "present_in_expanded_prepared_stage": false,
+        "expanded_return_reason": "completed",
+        "facts": [
+          "The current planner's chosen candidate was still available in the expanded menu at rank 5, but the expanded planner stopped after checking 4 candidates (completed) without checking that candidate."
+        ],
+        "scope": "Saved availability/order/completion only; this does not prove another checking order would produce the same joint solution or outcome."
+      },
+      "expanded_minus_current": {
+        "command_board_center_m": [
+          -0.027608700411855924,
+          -0.01386178806520455,
+          0.17079083011940793
+        ],
+        "board_center_m": [
+          -0.02760869264602661,
+          -0.01386166363954544,
+          0.1707909107208252
+        ],
+        "release_ball_center_m": [
+          -0.027608700411855924,
+          -0.01386178806520455,
+          0.24683668288038163
+        ],
+        "q10_rad": [
+          -0.03061296045780182,
+          0.1207907497882843,
+          -0.4011489152908325,
+          -5.36491234015557e-06,
+          -0.5219396352767944,
+          6.413138389587402
+        ],
+        "q14_rad": [
+          -0.014926910400390625,
+          -0.11506223678588867,
+          0.19078302383422852,
+          -0.11813142895698547,
+          0.05581068992614746,
+          -0.20227491855621338
+        ],
+        "board_height_m": 0.17079083011940793,
+        "tilt_deg": -15.255843312557843,
+        "drop_gap_m": 0.07604585276097373,
+        "heading_offset_deg": 0.0,
+        "twist_deg": 0.0,
+        "board_bucket_distance_m": -0.01675581444076152,
+        "joint_delta_scope": "Literal held-joint subtraction in radians, without wrapping revolute joints"
+      },
+      "findings": [
+        "Current planner: captured by direct route at 1.396 s.",
+        "Current planner: second board contact at 0.280 s changed horizontal speed from 0.713 to 1.073 m/s. The saved analytic forecast models one board rebound.",
+        "Current planner: before any bucket contact, the first descending rim-height passage was 33.6 mm beyond bucket center, with signed sideways error 1.2 mm.",
+        "Current planner: first bucket contact at 0.380 s, far side; ball-center radial offset 49.3 mm and height -20.2 mm relative to rim. This does not identify a particular bucket collider.",
+        "Planner with added settings: no whole-ball entry.",
+        "Planner with added settings: second board contact at 0.413 s changed horizontal speed from 0.519 to 1.080 m/s. The saved analytic forecast models one board rebound.",
+        "Planner with added settings: before any bucket contact, the first descending rim-height passage was 182.2 mm beyond bucket center, with signed sideways error 3.4 mm.",
+        "The current planner's chosen candidate was still available in the expanded menu at rank 5, but the expanded planner stopped after checking 4 candidates (completed) without checking that candidate."
+      ],
+      "hypotheses": [
+        "A second board contact can change the path after the initial forecast. Test a forecast that accounts for recontact or a separately checked fallback; do not reject all second-board paths because some captured.",
+        "Multiple geometry and joint settings changed together. These historical pairs show where selection and predictions differed; they do not isolate a causal parameter or prove a correction."
+      ],
+      "methods": {
+        "current": {
+          "id": "confirmed-seed-test-27-current",
+          "settings": {
+            "command_board_center_m": [
+              0.5651584611839369,
+              -0.05777351114329818,
+              0.27379131648763877
+            ],
+            "board_center_m": [
+              0.5651583075523376,
+              -0.05777362734079361,
+              0.27379125356674194
+            ],
+            "board_height_m": 0.27379131648763877,
+            "tilt_deg": 27.35209184505424,
+            "drop_gap_m": 0.07900050974967088,
+            "heading_offset_deg": 0.0,
+            "twist_deg": 0.0,
+            "release_ball_center_m": [
+              0.5651584611839369,
+              -0.05777351114329818,
+              0.3902918262373096
+            ],
+            "q10_rad": [
+              -0.10187473893165588,
+              -0.3745841979980469,
+              -1.2643555402755737,
+              1.0025437404692639e-05,
+              -0.8897713422775269,
+              -2.789456844329834
+            ],
+            "q14_rad": [
+              3.279191493988037,
+              1.4057297706604004,
+              -3.7651357650756836,
+              0.2594711482524872,
+              -1.6219369173049927,
+              1.046312928199768
+            ],
+            "board_normal": [
+              -0.41291120648384094,
+              0.2015080749988556,
+              0.888200044631958
+            ],
+            "board_quaternion_wxyz": [
+              -0.9467197060585022,
+              0.05321219190955162,
+              0.23036614060401917,
+              0.21868233382701874
+            ],
+            "board_bucket_distance_m": 0.17041482652360812
+          },
+          "selection": {
+            "proposal_id": "confirmed-seed-test-27-neural-menu-006",
+            "proposal_rank": 2,
+            "checked_proposals": 2,
+            "candidate_pool": "neural_checked",
+            "source_id": "fixed35-bouncer-v1:fixed35-bouncer-preserved-fixed35-dev-grid-03-02",
+            "source_teacher_id": "fixed35-bouncer-v1:fixed35-bouncer-preserved-fixed35-dev-grid-03-02",
+            "source_setting_key": null,
+            "source_bucket_xy_m": [
+              0.48,
+              0.025000000000000022
+            ],
+            "source_distance_m": 0.06846505586071736,
+            "source_observed_route": null,
+            "intended_route": "direct",
+            "probabilities": {
+              "setup_probability": 0.9897737836662938,
+              "capture_given_setup_probability": 0.995849471076371,
+              "capture_probability": 0.9856656989493371
+            },
+            "probability_use": "used_for_neural_proposal_order",
+            "probability_scope": "Recomputed from frozen checkpoint and authenticated original pre-IK proposal; not calibrated guarantees",
+            "prediction": {
+              "board_launch_m": [
+                0.5651584611839369,
+                -0.05777351114329818,
+                0.31882622496927987
+              ],
+              "board_velocity_m_s": [
+                -0.6386873501988932,
+                0.31169098640022974,
+                0.4032520037106827
+              ],
+              "direct": {
+                "arm_clearance_m": 0.0077077585888835325,
+                "rim_clearance_m": 0.014471682607226664,
+                "rim_xy_m": [
+                  0.42942757290102873,
+                  0.008465618911030454
+                ]
+              },
+              "predicted_route": "direct",
+              "score_m": 0.0077077585888835325,
+              "table": null,
+              "table_contact_m": null
+            },
+            "predicted_flight_risk": false,
+            "decision_s": 3.872601209000095,
+            "request_s": 3.8742433399997935,
+            "return_reason": "early_good_shot",
+            "adapter": "reference",
+            "added_setting": false,
+            "transfer_fraction": null
+          },
+          "outcome": {
+            "capture": true,
+            "route_success": true,
+            "route_class": "direct",
+            "board_first_confirmed": true,
+            "board_first_status": "board_first_confirmed",
+            "first_board_contact_start_s": 0.120703125,
+            "first_board_rebound_s": 0.12259114583333333,
+            "whole_ball_entry": true,
+            "first_mouth_passage_time_s": 0.3956380208333333,
+            "whole_ball_entry_time_s": 0.3956380208333333,
+            "capture_time_s": 1.3956380208333332,
+            "max_retention_s": 0.9999999999999999,
+            "retention_resets": 0,
+            "exited_after_entry": false,
+            "closest_opening_distance_m": 0.02992423760473328,
+            "minimum_mouth_clearance_mm": 7.478275374952298,
+            "rim_band_contact": true,
+            "bucket_contact_before_entry": true,
+            "invalid_physics": false,
+            "route_failure_reason": null,
+            "board_contact_episodes": 2,
+            "table_contact_steps": 0,
+            "robot_contact_steps": 0,
+            "floor_contact_steps": 0,
+            "unattributed_contact_steps": 0,
+            "physics_steps": 21437,
+            "scoring_version": "sircus-board-first-native-capture-v4"
+          },
+          "trace": {
+            "relative_file": "native-current/native-0002.npz",
+            "sha256": "80aa2c421a80fb82e547ead3bc62c35c606e12de9925c6606cac8faaa4853e1a",
+            "column": 7,
+            "terminal_tick": 21437,
+            "duration_s": 1.3956380208333332,
+            "time_step_s": 6.510416666666667e-05
+          },
+          "flight_measurements": {
+            "first_descending_center_rim_before_nonboard_contact": {
+              "time_s": 0.3650410354580574,
+              "interval_start_tick": 5607,
+              "alpha": 0.03030463576163615,
+              "position_m": [
+                0.38123562932014465,
+                0.030621979385614395,
+                0.18299999833106995
+              ],
+              "along_error_m": 0.033643674161946635,
+              "lateral_error_m": 0.0012242156506370207,
+              "radial_error_m": 0.03366593998501305,
+              "aperture_clearance_m": 0.01723726854765651,
+              "previous_nonboard_contact": null
+            },
+            "first_bucket_contact_geometry": {
+              "radial_center_distance_m": 0.049307401232312774,
+              "along_center_error_m": 0.04929052483181437,
+              "ball_center_above_rim_m": -0.02018723058700561,
+              "ball_top_above_rim_m": 0.017312769412994394,
+              "vertical_velocity_before_m_s": -1.4556626081466675,
+              "ascending": false,
+              "near_side": false,
+              "scope": "Observed ball center and velocity at first measured bucket-force interval; does not identify a specific bucket wall/rim collider"
+            },
+            "first_robot_contact": null,
+            "board_velocity_comparison": {
+              "predicted_first": [
+                -0.6386873501988932,
+                0.31169098640022974,
+                0.4032520037106827
+              ],
+              "measured_first": [
+                -0.6427667737007141,
+                0.30777406692504883,
+                0.3989771008491516
+              ],
+              "measured_after_second": [
+                -0.9661645889282227,
+                0.46656370162963867,
+                -0.4937923848628998
+              ],
+              "scope": "Measured velocities come from original contact interval ends; prediction was frozen before release and models one board rebound."
+            },
+            "first_rebound_prediction_error_m_s": [
+              -0.004079423501820889,
+              -0.003916919475180913,
+              -0.004913566630299404
+            ]
+          }
+        },
+        "expanded": {
+          "id": "confirmed-seed-test-27-expanded",
+          "settings": {
+            "command_board_center_m": [
+              0.5375497607720809,
+              -0.07163529920850273,
+              0.4445821466070467
+            ],
+            "board_center_m": [
+              0.537549614906311,
+              -0.07163529098033905,
+              0.44458216428756714
+            ],
+            "board_height_m": 0.4445821466070467,
+            "tilt_deg": 12.096248532496396,
+            "drop_gap_m": 0.1550463625106446,
+            "heading_offset_deg": 0.0,
+            "twist_deg": 0.0,
+            "release_ball_center_m": [
+              0.5375497607720809,
+              -0.07163529920850273,
+              0.6371285091176913
+            ],
+            "q10_rad": [
+              -0.1324876993894577,
+              -0.2537934482097626,
+              -1.6655044555664062,
+              4.660525064537069e-06,
+              -1.4117109775543213,
+              3.6236815452575684
+            ],
+            "q14_rad": [
+              3.2642645835876465,
+              1.2906675338745117,
+              -3.574352741241455,
+              0.1413397192955017,
+              -1.5661262273788452,
+              0.8440380096435547
+            ],
+            "board_normal": [
+              -0.171209454536438,
+              0.12083223462104797,
+              0.9777970314025879
+            ],
+            "board_quaternion_wxyz": [
+              -0.9478514194488525,
+              0.0318700335919857,
+              0.10042818635702133,
+              0.3007926344871521
+            ],
+            "board_bucket_distance_m": 0.1536590120828466
+          },
+          "selection": {
+            "proposal_id": "confirmed-seed-test-27-confirmed-seed-menu-020",
+            "proposal_rank": 1,
+            "checked_proposals": 4,
+            "candidate_pool": "neural_checked",
+            "source_id": "placement-aim:postik-test-17-transfer-0076-b0",
+            "source_teacher_id": "fixed35-bouncer-v1:fixed35-bouncer-preserved-fixed35-dev-grid-03-02",
+            "source_setting_key": "bd71277df11597632125db89f68b5291af50cc95b010ac4fcfc5a6d5609f46bd",
+            "source_bucket_xy_m": [
+              0.5266835067764979,
+              -0.24588413372649112
+            ],
+            "source_distance_m": 0.2867770774968298,
+            "source_observed_route": [
+              "robot_assisted",
+              "robot_assisted",
+              "robot_assisted"
+            ],
+            "intended_route": "direct",
+            "probabilities": {
+              "setup_probability": 0.9997493522833124,
+              "capture_given_setup_probability": 0.9953035589591737,
+              "capture_probability": 0.9950540883947095
+            },
+            "probability_use": "used_for_neural_proposal_order",
+            "probability_scope": "Recomputed from frozen checkpoint and authenticated original pre-IK proposal; not calibrated guarantees",
+            "prediction": {
+              "board_launch_m": [
+                0.5375497607720809,
+                -0.07163529920850273,
+                0.4854904349893831
+              ],
+              "board_velocity_m_s": [
+                -0.4246715570039633,
+                0.29971485130966957,
+                1.0115105238508526
+              ],
+              "direct": {
+                "arm_clearance_m": 0.016672121597283786,
+                "rim_clearance_m": 0.004002396061223296,
+                "rim_xy_m": [
+                  0.379572129952001,
+                  0.03985849252441581
+                ]
+              },
+              "predicted_route": "direct",
+              "score_m": 0.004002396061223296,
+              "table": null,
+              "table_contact_m": null
+            },
+            "predicted_flight_risk": false,
+            "decision_s": 6.78105804300003,
+            "request_s": 6.786305419999735,
+            "return_reason": "completed",
+            "adapter": "reference",
+            "added_setting": true,
+            "transfer_fraction": 0.0
+          },
+          "outcome": {
+            "capture": false,
+            "route_success": false,
+            "route_class": "not_captured",
+            "board_first_confirmed": true,
+            "board_first_status": "board_first_confirmed",
+            "first_board_contact_start_s": 0.17584635416666666,
+            "first_board_rebound_s": 0.17766927083333334,
+            "whole_ball_entry": false,
+            "first_mouth_passage_time_s": null,
+            "whole_ball_entry_time_s": null,
+            "capture_time_s": null,
+            "max_retention_s": 0.0,
+            "retention_resets": 0,
+            "exited_after_entry": false,
+            "closest_opening_distance_m": 0.18046906321998213,
+            "minimum_mouth_clearance_mm": null,
+            "rim_band_contact": false,
+            "bucket_contact_before_entry": false,
+            "invalid_physics": false,
+            "route_failure_reason": "not_retained",
+            "board_contact_episodes": 2,
+            "table_contact_steps": 52,
+            "robot_contact_steps": 0,
+            "floor_contact_steps": 0,
+            "unattributed_contact_steps": 0,
+            "physics_steps": 21859,
+            "scoring_version": "sircus-board-first-native-capture-v4"
+          },
+          "trace": {
+            "relative_file": "native-expanded/native-0002.npz",
+            "sha256": "0e4e973ade3502ca1fffa5579579bf63bb684f8d06a012a63b7e505e9174778d",
+            "column": 7,
+            "terminal_tick": 21859,
+            "duration_s": 1.4231119791666667,
+            "time_step_s": 6.510416666666667e-05
+          },
+          "flight_measurements": {
+            "first_descending_center_rim_before_nonboard_contact": {
+              "time_s": 0.6105922059356768,
+              "interval_start_tick": 9378,
+              "alpha": 0.6962831719957239,
+              "position_m": [
+                0.2612453103065491,
+                0.11925814300775528,
+                0.18299999833106995
+              ],
+              "along_error_m": 0.18215816593381262,
+              "lateral_error_m": 0.0033582819117427,
+              "radial_error_m": 0.18218912007518218,
+              "aperture_clearance_m": -0.13113512980025233,
+              "previous_nonboard_contact": null
+            },
+            "first_bucket_contact_geometry": null,
+            "first_robot_contact": null,
+            "board_velocity_comparison": {
+              "predicted_first": [
+                -0.4246715570039633,
+                0.29971485130966957,
+                1.0115105238508526
+              ],
+              "measured_first": [
+                -0.42819395661354065,
+                0.29242151975631714,
+                1.0233335494995117
+              ],
+              "measured_after_second": [
+                -0.8867893815040588,
+                0.6166960000991821,
+                -0.41563278436660767
+              ],
+              "scope": "Measured velocities come from original contact interval ends; prediction was frozen before release and models one board rebound."
+            },
+            "first_rebound_prediction_error_m_s": [
+              -0.0035223996095773424,
+              -0.0072933315533524334,
+              0.011184302275246027
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "confirmed-seed-test-28",
+      "bucket_xy_m": [
+        0.5922105420995815,
+        -0.06158185385043388
+      ],
+      "change": "expanded_lost",
+      "selection_comparison": {
+        "current_proposal_id": "confirmed-seed-test-28-neural-menu-020",
+        "present_in_expanded_menu": true,
+        "rank_in_expanded": 9,
+        "checked_by_expanded": false,
+        "expanded_completed_candidates": 1,
+        "expanded_completed_proposal_ids_count": 1,
+        "present_in_expanded_prepared_stage": false,
+        "expanded_return_reason": "early_good_shot",
+        "facts": [
+          "The current planner's chosen candidate was still available in the expanded menu at rank 9, but the expanded planner stopped after checking 1 candidates (early_good_shot) without checking that candidate."
+        ],
+        "scope": "Saved availability/order/completion only; this does not prove another checking order would produce the same joint solution or outcome."
+      },
+      "expanded_minus_current": {
+        "command_board_center_m": [
+          -0.04787328294022031,
+          0.36923889587684133,
+          0.2744363254285115
+        ],
+        "board_center_m": [
+          -0.04787325859069824,
+          0.369238942861557,
+          0.27443620562553406
+        ],
+        "release_ball_center_m": [
+          -0.04787328294022031,
+          0.36923889587684133,
+          0.2909136199054926
+        ],
+        "q10_rad": [
+          0.5950214266777039,
+          0.15959176421165466,
+          -0.4264054298400879,
+          -4.629165687219938e-06,
+          -0.5859969854354858,
+          3.779371976852417
+        ],
+        "q14_rad": [
+          -0.6665480136871338,
+          -0.4174433946609497,
+          -0.1716921329498291,
+          -0.7578288018703461,
+          0.24937856197357178,
+          3.628190740942955
+        ],
+        "board_height_m": 0.2744363254285115,
+        "tilt_deg": -11.20091663701994,
+        "drop_gap_m": 0.01647729447698114,
+        "heading_offset_deg": -0.07813326035756063,
+        "twist_deg": -0.16340115207518124,
+        "board_bucket_distance_m": 0.027346994555642934,
+        "joint_delta_scope": "Literal held-joint subtraction in radians, without wrapping revolute joints"
+      },
+      "findings": [
+        "Current planner: captured by direct route at 1.370 s.",
+        "Current planner: before any bucket contact, the first descending rim-height passage was 4.4 mm short of bucket center, with signed sideways error -0.1 mm.",
+        "Current planner: first bucket contact at 0.408 s, far side; ball-center radial offset 41.7 mm and height -117.7 mm relative to rim. This does not identify a particular bucket collider.",
+        "Planner with added settings: no whole-ball entry.",
+        "Planner with added settings: second board contact at 0.335 s changed horizontal speed from 0.581 to 0.985 m/s. The saved analytic forecast models one board rebound.",
+        "Planner with added settings: before any bucket contact, the first descending rim-height passage was 201.4 mm beyond bucket center, with signed sideways error -1.5 mm.",
+        "The current planner's chosen candidate was still available in the expanded menu at rank 9, but the expanded planner stopped after checking 1 candidates (early_good_shot) without checking that candidate."
+      ],
+      "hypotheses": [
+        "A second board contact can change the path after the initial forecast. Test a forecast that accounts for recontact or a separately checked fallback; do not reject all second-board paths because some captured.",
+        "Multiple geometry and joint settings changed together. These historical pairs show where selection and predictions differed; they do not isolate a causal parameter or prove a correction."
+      ],
+      "methods": {
+        "current": {
+          "id": "confirmed-seed-test-28-current",
+          "settings": {
+            "command_board_center_m": [
+              0.6183147768263193,
+              -0.23212918540830793,
+              0.2744928829292632
+            ],
+            "board_center_m": [
+              0.6183147430419922,
+              -0.23212917149066925,
+              0.27449288964271545
+            ],
+            "board_height_m": 0.2744928829292632,
+            "tilt_deg": 27.621659987423406,
+            "drop_gap_m": 0.09206538514398972,
+            "heading_offset_deg": 0.0,
+            "twist_deg": 0.0,
+            "release_ball_center_m": [
+              0.6183147768263193,
+              -0.23212918540830793,
+              0.40405826807325296
+            ],
+            "q10_rad": [
+              -0.3591459393501282,
+              -0.5975887179374695,
+              -1.6125671863555908,
+              7.3884884841390885e-06,
+              -1.0149785280227661,
+              -2.081827402114868
+            ],
+            "q14_rad": [
+              3.566394567489624,
+              1.627068281173706,
+              -3.2963802814483643,
+              0.4884418845176697,
+              -1.8836921453475952,
+              -0.14385603368282318
+            ],
+            "board_normal": [
+              -0.07014703750610352,
+              0.45829370617866516,
+              0.8860284090042114
+            ],
+            "board_quaternion_wxyz": [
+              -0.7367808222770691,
+              0.1555054932832718,
+              0.18111833930015564,
+              0.6325885653495789
+            ],
+            "board_bucket_distance_m": 0.1725335427451139
+          },
+          "selection": {
+            "proposal_id": "confirmed-seed-test-28-neural-menu-020",
+            "proposal_rank": 1,
+            "checked_proposals": 1,
+            "candidate_pool": "neural_checked",
+            "source_id": "intergrid-route-policies-v1:intergrid-route-train-14-direct-08-b0",
+            "source_teacher_id": "fixed35-bouncer-v1:fixed35-bouncer-preserved-fixed35-dev-grid-03-03",
+            "source_setting_key": null,
+            "source_bucket_xy_m": [
+              0.581668647302109,
+              -0.0745531809324881
+            ],
+            "source_distance_m": 0.016714869792810543,
+            "source_observed_route": null,
+            "intended_route": "direct",
+            "probabilities": {
+              "setup_probability": 0.8327110256447604,
+              "capture_given_setup_probability": 0.992082298506745,
+              "capture_probability": 0.826117868313563
+            },
+            "probability_use": "used_for_neural_proposal_order",
+            "probability_scope": "Recomputed from frozen checkpoint and authenticated original pre-IK proposal; not calibrated guarantees",
+            "prediction": {
+              "board_launch_m": [
+                0.6183147768263193,
+                -0.23212918540830793,
+                0.3196381641053574
+              ],
+              "board_velocity_m_s": [
+                -0.11763948395416694,
+                0.7685764506855757,
+                0.4309869813282874
+              ],
+              "direct": {
+                "arm_clearance_m": 0.014838910205728698,
+                "rim_clearance_m": 0.0282165565919923,
+                "rim_xy_m": [
+                  0.5928431561568962,
+                  -0.06571492423268246
+                ]
+              },
+              "predicted_route": "direct",
+              "score_m": 0.014838910205728698,
+              "table": null,
+              "table_contact_m": null
+            },
+            "predicted_flight_risk": false,
+            "decision_s": 25.49364936200027,
+            "request_s": 26.614926796999953,
+            "return_reason": "early_good_shot",
+            "adapter": "direct_first",
+            "added_setting": false,
+            "transfer_fraction": null
+          },
+          "outcome": {
+            "capture": true,
+            "route_success": true,
+            "route_class": "direct",
+            "board_first_confirmed": true,
+            "board_first_status": "board_first_confirmed",
+            "first_board_contact_start_s": 0.13118489583333334,
+            "first_board_rebound_s": 0.1330078125,
+            "whole_ball_entry": true,
+            "first_mouth_passage_time_s": 0.36953125,
+            "whole_ball_entry_time_s": 0.36953125,
+            "capture_time_s": 1.36953125,
+            "max_retention_s": 1.0,
+            "retention_resets": 0,
+            "exited_after_entry": false,
+            "closest_opening_distance_m": 0.010967311011454527,
+            "minimum_mouth_clearance_mm": 42.52456014582209,
+            "rim_band_contact": false,
+            "bucket_contact_before_entry": false,
+            "invalid_physics": false,
+            "route_failure_reason": null,
+            "board_contact_episodes": 1,
+            "table_contact_steps": 0,
+            "robot_contact_steps": 0,
+            "floor_contact_steps": 0,
+            "unattributed_contact_steps": 0,
+            "physics_steps": 21036,
+            "scoring_version": "sircus-board-first-native-capture-v4"
+          },
+          "trace": {
+            "relative_file": "native-current/native-0001.npz",
+            "sha256": "bab3057fbb2621f178164f315d0bffd6273cbe747e88414daf4070c7c2be598e",
+            "column": 0,
+            "terminal_tick": 21036,
+            "duration_s": 1.36953125,
+            "time_step_s": 6.510416666666667e-05
+          },
+          "flight_measurements": {
+            "first_descending_center_rim_before_nonboard_contact": {
+              "time_s": 0.34858543254788366,
+              "interval_start_tick": 5354,
+              "alpha": 0.2722439354926505,
+              "position_m": [
+                0.5929252505302429,
+                -0.06590697914361954,
+                0.18299999833106995
+              ],
+              "along_error_m": -0.00438346932647638,
+              "lateral_error_m": -5.20922878512835e-05,
+              "radial_error_m": 0.004383778842803646,
+              "aperture_clearance_m": 0.04651021345140036,
+              "previous_nonboard_contact": null
+            },
+            "first_bucket_contact_geometry": {
+              "radial_center_distance_m": 0.041734492210466934,
+              "along_center_error_m": 0.04173443952857452,
+              "ball_center_above_rim_m": -0.1176780925989151,
+              "ball_top_above_rim_m": -0.08017809259891509,
+              "vertical_velocity_before_m_s": -2.2715370655059814,
+              "ascending": false,
+              "near_side": false,
+              "scope": "Observed ball center and velocity at first measured bucket-force interval; does not identify a specific bucket wall/rim collider"
+            },
+            "first_robot_contact": null,
+            "board_velocity_comparison": {
+              "predicted_first": [
+                -0.11763948395416694,
+                0.7685764506855757,
+                0.4309869813282874
+              ],
+              "measured_first": [
+                -0.11729471385478973,
+                0.7671844959259033,
+                0.42694464325904846
+              ],
+              "measured_after_second": null,
+              "scope": "Measured velocities come from original contact interval ends; prediction was frozen before release and models one board rebound."
+            },
+            "first_rebound_prediction_error_m_s": [
+              0.00034477009937720904,
+              -0.0013919547596723536,
+              -0.004681001838007237
+            ]
+          }
+        },
+        "expanded": {
+          "id": "confirmed-seed-test-28-expanded",
+          "settings": {
+            "command_board_center_m": [
+              0.570441493886099,
+              0.13710971046853343,
+              0.5489292083577747
+            ],
+            "board_center_m": [
+              0.570441484451294,
+              0.13710977137088776,
+              0.5489290952682495
+            ],
+            "board_height_m": 0.5489292083577747,
+            "tilt_deg": 16.420743350403466,
+            "drop_gap_m": 0.10854267962097086,
+            "heading_offset_deg": -0.07813326035756063,
+            "twist_deg": -0.16340115207518124,
+            "release_ball_center_m": [
+              0.570441493886099,
+              0.13710971046853343,
+              0.6949718879787455
+            ],
+            "q10_rad": [
+              0.23587548732757568,
+              -0.4379969537258148,
+              -2.0389726161956787,
+              2.7593227969191503e-06,
+              -1.600975513458252,
+              1.6975445747375488
+            ],
+            "q14_rad": [
+              2.8998465538024902,
+              1.2096248865127563,
+              -3.4680724143981934,
+              -0.2693869173526764,
+              -1.6343135833740234,
+              3.484334707260132
+            ],
+            "board_normal": [
+              0.03040435165166855,
+              -0.28104889392852783,
+              0.9592117071151733
+            ],
+            "board_quaternion_wxyz": [
+              -0.6622019410133362,
+              -0.1064082458615303,
+              0.09524405747652054,
+              -0.7355912327766418
+            ],
+            "board_bucket_distance_m": 0.19988053730075683
+          },
+          "selection": {
+            "proposal_id": "confirmed-seed-test-28-confirmed-seed-menu-001",
+            "proposal_rank": 1,
+            "checked_proposals": 1,
+            "candidate_pool": "neural_checked",
+            "source_id": "placement-aim:postik-test-32-remaining-0171-b0",
+            "source_teacher_id": "fixed35-bouncer-v1:fixed35-bouncer-preserved-fixed35-dev-grid-03-03",
+            "source_setting_key": "591ee385bed8ca1cf155cc53418438434646f9e44eae754ecefdb0e005f4a162",
+            "source_bucket_xy_m": [
+              0.9898860961303662,
+              -0.045840286610146844
+            ],
+            "source_distance_m": 0.39798698874821525,
+            "source_observed_route": [
+              "direct",
+              "direct",
+              "direct"
+            ],
+            "intended_route": "direct",
+            "probabilities": {
+              "setup_probability": 0.987228781270868,
+              "capture_given_setup_probability": 0.9947219437440331,
+              "capture_probability": 0.9820181322258107
+            },
+            "probability_use": "used_for_neural_proposal_order",
+            "probability_scope": "Recomputed from frozen checkpoint and authenticated original pre-IK proposal; not calibrated guarantees",
+            "prediction": {
+              "board_launch_m": [
+                0.570441493886099,
+                0.13710971046853343,
+                0.5906301177745362
+              ],
+              "board_velocity_m_s": [
+                0.06136967307253115,
+                -0.5672808392886481,
+                0.7633111628514392
+              ],
+              "direct": {
+                "arm_clearance_m": 0.017271058426393367,
+                "rim_clearance_m": 0.028867938299078903,
+                "rim_xy_m": [
+                  0.5935413520623722,
+                  -0.07641769285000227
+                ]
+              },
+              "predicted_route": "direct",
+              "score_m": 0.017271058426393367,
+              "table": null,
+              "table_contact_m": null
+            },
+            "predicted_flight_risk": false,
+            "decision_s": 7.545676430000185,
+            "request_s": 7.547263960999771,
+            "return_reason": "early_good_shot",
+            "adapter": "direct_first",
+            "added_setting": true,
+            "transfer_fraction": 0.0
+          },
+          "outcome": {
+            "capture": false,
+            "route_success": false,
+            "route_class": "not_captured",
+            "board_first_confirmed": true,
+            "board_first_status": "board_first_confirmed",
+            "first_board_contact_start_s": 0.14583333333333334,
+            "first_board_rebound_s": 0.14765625,
+            "whole_ball_entry": false,
+            "first_mouth_passage_time_s": null,
+            "whole_ball_entry_time_s": null,
+            "capture_time_s": null,
+            "max_retention_s": 0.0,
+            "retention_resets": 0,
+            "exited_after_entry": false,
+            "closest_opening_distance_m": 0.20188742770086565,
+            "minimum_mouth_clearance_mm": null,
+            "rim_band_contact": false,
+            "bucket_contact_before_entry": false,
+            "invalid_physics": false,
+            "route_failure_reason": "not_retained",
+            "board_contact_episodes": 2,
+            "table_contact_steps": 52,
+            "robot_contact_steps": 0,
+            "floor_contact_steps": 0,
+            "unattributed_contact_steps": 0,
+            "physics_steps": 23181,
+            "scoring_version": "sircus-board-first-native-capture-v4"
+          },
+          "trace": {
+            "relative_file": "native-expanded/native-0001.npz",
+            "sha256": "273eeec8b5088e44f958a776a5272dcf3bbc8e55aa16f4cfbb740a26f96c6b36",
+            "column": 0,
+            "terminal_tick": 23181,
+            "duration_s": 1.5091796875,
+            "time_step_s": 6.510416666666667e-05
+          },
+          "flight_measurements": {
+            "first_descending_center_rim_before_nonboard_contact": {
+              "time_s": 0.6318633301124077,
+              "interval_start_tick": 9705,
+              "alpha": 0.4207505265818745,
+              "position_m": [
+                0.6126798987388611,
+                -0.26195934414863586,
+                0.18299999833106995
+              ],
+              "along_error_m": 0.20141488487500595,
+              "lateral_error_m": -0.0014755779275087075,
+              "radial_error_m": 0.20142028989014998,
+              "aperture_clearance_m": -0.15031879024447742,
+              "previous_nonboard_contact": null
+            },
+            "first_bucket_contact_geometry": null,
+            "first_robot_contact": null,
+            "board_velocity_comparison": {
+              "predicted_first": [
+                0.06136967307253115,
+                -0.5672808392886481,
+                0.7633111628514392
+              ],
+              "measured_first": [
+                0.05873936042189598,
+                -0.5778687596321106,
+                0.7507078051567078
+              ],
+              "measured_after_second": [
+                0.10504350811243057,
+                -0.9791815876960754,
+                0.1736253947019577
+              ],
+              "scope": "Measured velocities come from original contact interval ends; prediction was frozen before release and models one board rebound."
+            },
+            "first_rebound_prediction_error_m_s": [
+              -0.0026303126506351665,
+              -0.010587920343462454,
+              -0.013242021463499731
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "confirmed-seed-test-32",
+      "bucket_xy_m": [
+        0.9594816150802981,
+        -0.034277976982636724
+      ],
+      "change": "expanded_gained",
+      "selection_comparison": {
+        "current_proposal_id": "confirmed-seed-test-32-neural-menu-012",
+        "present_in_expanded_menu": true,
+        "rank_in_expanded": 3,
+        "checked_by_expanded": true,
+        "expanded_completed_candidates": 16,
+        "expanded_completed_proposal_ids_count": 19,
+        "present_in_expanded_prepared_stage": true,
+        "expanded_return_reason": "deadline",
+        "facts": [
+          "The current planner's chosen candidate was checked by the expanded planner but was not its final selection; fresh IK branches can also differ."
+        ],
+        "scope": "Saved availability/order/completion only; this does not prove another checking order would produce the same joint solution or outcome."
+      },
+      "expanded_minus_current": {
+        "command_board_center_m": [
+          -0.046459956050151185,
+          0.07139836125118096,
+          -0.003679915608851392
+        ],
+        "board_center_m": [
+          -0.046459972858428955,
+          0.07139840722084045,
+          -0.0036798715591430664
+        ],
+        "release_ball_center_m": [
+          -0.046459956050151185,
+          0.07139836125118096,
+          -0.03714093931324125
+        ],
+        "q10_rad": [
+          0.12976545840501785,
+          0.23455896973609924,
+          0.4472370147705078,
+          2.444666023393438e-06,
+          0.2126781940460205,
+          0.26074016094207764
+        ],
+        "q14_rad": [
+          -0.08591556549072266,
+          0.2372124195098877,
+          0.42371153831481934,
+          -0.0013638325035572052,
+          0.23873746395111084,
+          -0.03594541549682617
+        ],
+        "board_height_m": -0.003679915608851392,
+        "tilt_deg": -2.9093384051944113,
+        "drop_gap_m": -0.03346102370438986,
+        "heading_offset_deg": -0.07813326035756063,
+        "twist_deg": -0.16340115207518124,
+        "board_bucket_distance_m": 0.06824477813869945,
+        "joint_delta_scope": "Literal held-joint subtraction in radians, without wrapping revolute joints"
+      },
+      "findings": [
+        "Current planner: no whole-ball entry.",
+        "Current planner: robot contact recorded at 0.444 s; link identity is reconstructed separately.",
+        "Current planner: before any bucket contact, the first descending rim-height passage was 122.6 mm short of bucket center, with signed sideways error -293.3 mm.",
+        "Planner with added settings: captured by direct route at 2.031 s.",
+        "Planner with added settings: second board contact at 0.335 s changed horizontal speed from 0.573 to 0.963 m/s. The saved analytic forecast models one board rebound.",
+        "Planner with added settings: before any bucket contact, the first descending rim-height passage was 23.0 mm short of bucket center, with signed sideways error -4.6 mm.",
+        "Planner with added settings: first bucket contact at 0.688 s, far side; ball-center radial offset 22.5 mm and height -137.6 mm relative to rim. This does not identify a particular bucket collider.",
+        "Planner with added settings: forecast route was table; observed capture route was direct.",
+        "The current planner's chosen candidate was checked by the expanded planner but was not its final selection; fresh IK branches can also differ."
+      ],
+      "hypotheses": [
+        "A second board contact can change the path after the initial forecast. Test a forecast that accounts for recontact or a separately checked fallback; do not reject all second-board paths because some captured.",
+        "Multiple geometry and joint settings changed together. These historical pairs show where selection and predictions differed; they do not isolate a causal parameter or prove a correction."
+      ],
+      "methods": {
+        "current": {
+          "id": "confirmed-seed-test-32-current",
+          "settings": {
+            "command_board_center_m": [
+              0.6169014499362502,
+              0.06571134921735247,
+              0.5526091239666261
+            ],
+            "board_center_m": [
+              0.6169013977050781,
+              0.06571124494075775,
+              0.5526090860366821
+            ],
+            "board_height_m": 0.5526091239666261,
+            "tilt_deg": 19.330081755597877,
+            "drop_gap_m": 0.14200370332536072,
+            "heading_offset_deg": 0.0,
+            "twist_deg": 0.0,
+            "release_ball_center_m": [
+              0.6169014499362502,
+              0.06571134921735247,
+              0.7321128272919868
+            ],
+            "q10_rad": [
+              0.10611002892255783,
+              -0.6725559234619141,
+              -2.4862096309661865,
+              3.160353401199245e-07,
+              -1.8136537075042725,
+              0.39009392261505127
+            ],
+            "q14_rad": [
+              3.035264730453491,
+              1.1615073680877686,
+              -3.541231155395508,
+              -0.06171796843409538,
+              -1.893022060394287,
+              4.524986743927002
+            ],
+            "board_normal": [
+              0.31775200366973877,
+              -0.09274273365736008,
+              0.9436274766921997
+            ],
+            "board_quaternion_wxyz": [
+              -0.1395058035850525,
+              -0.16619831323623657,
+              0.023758674040436745,
+              -0.9758852124214172
+            ],
+            "board_bucket_distance_m": 0.35687397622137
+          },
+          "selection": {
+            "proposal_id": "confirmed-seed-test-32-neural-menu-012",
+            "proposal_rank": 2,
+            "checked_proposals": 16,
+            "candidate_pool": "neural_checked",
+            "source_id": "intergrid-route-policies-v1:intergrid-route-train-16-direct-00-b0",
+            "source_teacher_id": "cell1050-followup-v1:cell1050-followup-00067-b0",
+            "source_setting_key": null,
+            "source_bucket_xy_m": [
+              0.9099265491371795,
+              -0.10326777573041682
+            ],
+            "source_distance_m": 0.08494290371706177,
+            "source_observed_route": null,
+            "intended_route": "direct",
+            "probabilities": {
+              "setup_probability": 0.36977051008601797,
+              "capture_given_setup_probability": 0.5646055533027736,
+              "capture_probability": 0.208774483442165
+            },
+            "probability_use": "used_for_neural_proposal_order",
+            "probability_scope": "Recomputed from frozen checkpoint and authenticated original pre-IK proposal; not calibrated guarantees",
+            "prediction": {
+              "board_launch_m": [
+                0.6169014499362502,
+                0.06571134921735247,
+                0.5949987416344537
+              ],
+              "board_velocity_m_s": [
+                0.7232732977796674,
+                -0.21110273487355097,
+                0.8034781821814202
+              ],
+              "direct": {
+                "arm_clearance_m": -0.03306321455684224,
+                "rim_clearance_m": -0.02706809239682103,
+                "rim_xy_m": [
+                  0.8939693149768917,
+                  -0.01515681532737713
+                ]
+              },
+              "predicted_route": "direct",
+              "score_m": -0.03306321455684224,
+              "table": {
+                "arm_clearance_m": -0.0334033842142096,
+                "rim_clearance_m": -0.17838908960511884,
+                "rim_xy_m": [
+                  1.164085540152489,
+                  -0.09399599554229411
+                ]
+              },
+              "table_contact_m": [
+                0.9270730424014471,
+                -0.024818844072645507,
+                0.0375000000000002
+              ]
+            },
+            "predicted_flight_risk": true,
+            "decision_s": 30.0,
+            "request_s": 31.15116045800005,
+            "return_reason": "deadline",
+            "adapter": "reference",
+            "added_setting": false,
+            "transfer_fraction": null
+          },
+          "outcome": {
+            "capture": false,
+            "route_success": false,
+            "route_class": "not_captured",
+            "board_first_confirmed": true,
+            "board_first_status": "board_first_confirmed",
+            "first_board_contact_start_s": 0.1671875,
+            "first_board_rebound_s": 0.16901041666666666,
+            "whole_ball_entry": false,
+            "first_mouth_passage_time_s": null,
+            "whole_ball_entry_time_s": null,
+            "capture_time_s": null,
+            "max_retention_s": 0.0,
+            "retention_resets": 0,
+            "exited_after_entry": false,
+            "closest_opening_distance_m": 0.2876941841221416,
+            "minimum_mouth_clearance_mm": null,
+            "rim_band_contact": false,
+            "bucket_contact_before_entry": false,
+            "invalid_physics": false,
+            "route_failure_reason": "not_retained",
+            "board_contact_episodes": 1,
+            "table_contact_steps": 54,
+            "robot_contact_steps": 27,
+            "floor_contact_steps": 0,
+            "unattributed_contact_steps": 0,
+            "physics_steps": 22057,
+            "scoring_version": "sircus-board-first-native-capture-v4"
+          },
+          "trace": {
+            "relative_file": "native-current/native-0002.npz",
+            "sha256": "80aa2c421a80fb82e547ead3bc62c35c606e12de9925c6606cac8faaa4853e1a",
+            "column": 11,
+            "terminal_tick": 22057,
+            "duration_s": 1.4360026041666667,
+            "time_step_s": 6.510416666666667e-05
+          },
+          "flight_measurements": {
+            "first_descending_center_rim_before_nonboard_contact": null,
+            "first_bucket_contact_geometry": null,
+            "first_robot_contact": {
+              "channel": "robot",
+              "start_tick": 6822,
+              "end_tick": 6849,
+              "start_s": 0.444140625,
+              "end_s": 0.44589843749999997,
+              "position_m": [
+                0.8166787028312683,
+                0.004321488551795483,
+                0.4425239562988281
+              ],
+              "velocity_before_m_s": [
+                0.7236250638961792,
+                -0.2222522497177124,
+                -1.9020740985870361
+              ],
+              "velocity_after_m_s": [
+                -0.2975866198539734,
+                -1.4750354290008545,
+                -0.3931983709335327
+              ],
+              "peak_force_N": 380.3013610839844
+            },
+            "board_velocity_comparison": {
+              "predicted_first": [
+                0.7232732977796674,
+                -0.21110273487355097,
+                0.8034781821814202
+              ],
+              "measured_first": [
+                0.7236250638961792,
+                -0.2222522497177124,
+                0.7976506352424622
+              ],
+              "measured_after_second": null,
+              "scope": "Measured velocities come from original contact interval ends; prediction was frozen before release and models one board rebound."
+            },
+            "first_rebound_prediction_error_m_s": [
+              0.0003517661165117758,
+              -0.011149514844161434,
+              -0.00646621070772635
+            ]
+          }
+        },
+        "expanded": {
+          "id": "confirmed-seed-test-32-expanded",
+          "settings": {
+            "command_board_center_m": [
+              0.570441493886099,
+              0.13710971046853343,
+              0.5489292083577747
+            ],
+            "board_center_m": [
+              0.5704414248466492,
+              0.1371096521615982,
+              0.5489292144775391
+            ],
+            "board_height_m": 0.5489292083577747,
+            "tilt_deg": 16.420743350403466,
+            "drop_gap_m": 0.10854267962097086,
+            "heading_offset_deg": -0.07813326035756063,
+            "twist_deg": -0.16340115207518124,
+            "release_ball_center_m": [
+              0.570441493886099,
+              0.13710971046853343,
+              0.6949718879787455
+            ],
+            "q10_rad": [
+              0.23587548732757568,
+              -0.4379969537258148,
+              -2.0389726161956787,
+              2.7607013635133626e-06,
+              -1.600975513458252,
+              0.6508340835571289
+            ],
+            "q14_rad": [
+              2.9493491649627686,
+              1.3987197875976562,
+              -3.1175196170806885,
+              -0.06308180093765259,
+              -1.6542845964431763,
+              4.489041328430176
+            ],
+            "board_normal": [
+              0.2585422098636627,
+              -0.11431926488876343,
+              0.9592118263244629
+            ],
+            "board_quaternion_wxyz": [
+              -0.20592378079891205,
+              -0.13976722955703735,
+              0.0293135829269886,
+              -0.968091607093811
+            ],
+            "board_bucket_distance_m": 0.42511875436006946
+          },
+          "selection": {
+            "proposal_id": "confirmed-seed-test-32-confirmed-seed-menu-000",
+            "proposal_rank": 4,
+            "checked_proposals": 16,
+            "candidate_pool": "neural_checked",
+            "source_id": "placement-aim:postik-test-32-remaining-0171-b0",
+            "source_teacher_id": "cell1050-followup-v1:cell1050-followup-00067-b0",
+            "source_setting_key": "591ee385bed8ca1cf155cc53418438434646f9e44eae754ecefdb0e005f4a162",
+            "source_bucket_xy_m": [
+              0.9898860961303662,
+              -0.045840286610146844
+            ],
+            "source_distance_m": 0.03252874839040634,
+            "source_observed_route": [
+              "direct",
+              "direct",
+              "direct"
+            ],
+            "intended_route": "direct",
+            "probabilities": {
+              "setup_probability": 0.8033497903694525,
+              "capture_given_setup_probability": 0.255213671499355,
+              "capture_probability": 0.20502584949842514
+            },
+            "probability_use": "used_for_neural_proposal_order",
+            "probability_scope": "Recomputed from frozen checkpoint and authenticated original pre-IK proposal; not calibrated guarantees",
+            "prediction": {
+              "board_launch_m": [
+                0.570441493886099,
+                0.13710971046853343,
+                0.5906301177935152
+              ],
+              "board_velocity_m_s": [
+                0.5218521239303033,
+                -0.23074693471562574,
+                0.7633111628988878
+              ],
+              "direct": {
+                "arm_clearance_m": -0.03203325669586154,
+                "rim_clearance_m": -0.16683473027222098,
+                "rim_xy_m": [
+                  0.766869296881442,
+                  0.050255386502701185
+                ]
+              },
+              "predicted_route": "table",
+              "score_m": -0.03235444290603888,
+              "table": {
+                "arm_clearance_m": -0.03235444290603888,
+                "rim_clearance_m": 0.03673846130282706,
+                "rim_xy_m": [
+                  0.960222998781782,
+                  -0.035239664649722655
+                ]
+              },
+              "table_contact_m": [
+                0.7909326473631192,
+                0.03961531413734207,
+                0.03750000000000009
+              ]
+            },
+            "predicted_flight_risk": true,
+            "decision_s": 30.0,
+            "request_s": 30.036407803000657,
+            "return_reason": "deadline",
+            "adapter": "reference",
+            "added_setting": true,
+            "transfer_fraction": 0.0
+          },
+          "outcome": {
+            "capture": true,
+            "route_success": true,
+            "route_class": "direct",
+            "board_first_confirmed": true,
+            "board_first_status": "board_first_confirmed",
+            "first_board_contact_start_s": 0.14583333333333334,
+            "first_board_rebound_s": 0.14765625,
+            "whole_ball_entry": true,
+            "first_mouth_passage_time_s": 0.6543619791666666,
+            "whole_ball_entry_time_s": 0.6543619791666666,
+            "capture_time_s": 2.0305338541666664,
+            "max_retention_s": 0.9999999999999998,
+            "retention_resets": 1,
+            "exited_after_entry": true,
+            "closest_opening_distance_m": 0.010646835220272096,
+            "minimum_mouth_clearance_mm": 25.20992622039367,
+            "rim_band_contact": true,
+            "bucket_contact_before_entry": false,
+            "invalid_physics": false,
+            "route_failure_reason": null,
+            "board_contact_episodes": 2,
+            "table_contact_steps": 0,
+            "robot_contact_steps": 0,
+            "floor_contact_steps": 0,
+            "unattributed_contact_steps": 0,
+            "physics_steps": 31189,
+            "scoring_version": "sircus-board-first-native-capture-v4"
+          },
+          "trace": {
+            "relative_file": "native-expanded/native-0002.npz",
+            "sha256": "0e4e973ade3502ca1fffa5579579bf63bb684f8d06a012a63b7e505e9174778d",
+            "column": 11,
+            "terminal_tick": 31189,
+            "duration_s": 2.0305338541666664,
+            "time_step_s": 6.510416666666667e-05
+          },
+          "flight_measurements": {
+            "first_descending_center_rim_before_nonboard_contact": {
+              "time_s": 0.6409227559323813,
+              "interval_start_tick": 9844,
+              "alpha": 0.573531121377595,
+              "position_m": [
+                0.9365737438201904,
+                -0.029251035302877426,
+                0.18299999833106995
+              ],
+              "along_error_m": -0.022990369624647594,
+              "lateral_error_m": -0.0046350418383707724,
+              "radial_error_m": 0.02345294668738592,
+              "aperture_clearance_m": 0.027450598404520972,
+              "previous_nonboard_contact": null
+            },
+            "first_bucket_contact_geometry": {
+              "radial_center_distance_m": 0.022456459182041817,
+              "along_center_error_m": 0.0218805826092974,
+              "ball_center_above_rim_m": -0.13756202328205108,
+              "ball_top_above_rim_m": -0.10006202328205108,
+              "vertical_velocity_before_m_s": -3.18157696723938,
+              "ascending": false,
+              "near_side": false,
+              "scope": "Observed ball center and velocity at first measured bucket-force interval; does not identify a specific bucket wall/rim collider"
+            },
+            "first_robot_contact": null,
+            "board_velocity_comparison": {
+              "predicted_first": [
+                0.5218521239303033,
+                -0.23074693471562574,
+                0.7633111628988878
+              ],
+              "measured_first": [
+                0.5200050473213196,
+                -0.2400164157152176,
+                0.7537240982055664
+              ],
+              "measured_after_second": [
+                0.8777506351470947,
+                -0.3965986371040344,
+                0.2540076971054077
+              ],
+              "scope": "Measured velocities come from original contact interval ends; prediction was frozen before release and models one board rebound."
+            },
+            "first_rebound_prediction_error_m_s": [
+              -0.0018470766089837554,
+              -0.00926948099959185,
+              -0.01022572846208969
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "confirmed-seed-test-34",
+      "bucket_xy_m": [
+        1.1171437788300418,
+        -0.11874874406457636
+      ],
+      "change": "expanded_gained",
+      "selection_comparison": {
+        "current_proposal_id": "confirmed-seed-test-34-neural-menu-044",
+        "present_in_expanded_menu": true,
+        "rank_in_expanded": 9,
+        "checked_by_expanded": false,
+        "expanded_completed_candidates": 3,
+        "expanded_completed_proposal_ids_count": 3,
+        "present_in_expanded_prepared_stage": false,
+        "expanded_return_reason": "early_good_shot",
+        "facts": [
+          "The current planner's chosen candidate was still available in the expanded menu at rank 9, but the expanded planner stopped after checking 3 candidates (early_good_shot) without checking that candidate."
+        ],
+        "scope": "Saved availability/order/completion only; this does not prove another checking order would produce the same joint solution or outcome."
+      },
+      "expanded_minus_current": {
+        "command_board_center_m": [
+          -0.02827926815594284,
+          -0.009174213370056528,
+          0.07866217763506528
+        ],
+        "board_center_m": [
+          -0.028279125690460205,
+          -0.009174153208732605,
+          0.07866227626800537
+        ],
+        "release_ball_center_m": [
+          -0.02827926815594284,
+          -0.009174213370056528,
+          0.0901130278096759
+        ],
+        "q10_rad": [
+          -0.007372841238975525,
+          0.009795010089874268,
+          -0.19477319717407227,
+          -1.5151124443946173e-06,
+          -0.2045682668685913,
+          -0.04089784622192383
+        ],
+        "q14_rad": [
+          0.01680588722229004,
+          0.01489567756652832,
+          0.19227123260498047,
+          0.0025614872574806213,
+          0.2506880760192871,
+          -0.01674795150756836
+        ],
+        "board_height_m": 0.07866217763506528,
+        "tilt_deg": -4.0810169568263746,
+        "drop_gap_m": 0.011450850174610533,
+        "heading_offset_deg": -3.9642833108081845,
+        "twist_deg": 0.6677240664022293,
+        "board_bucket_distance_m": 0.022696691060176133,
+        "joint_delta_scope": "Literal held-joint subtraction in radians, without wrapping revolute joints"
+      },
+      "findings": [
+        "Current planner: no whole-ball entry.",
+        "Current planner: robot contact recorded at 0.415 s; link identity is reconstructed separately.",
+        "Current planner: before any bucket contact, the first descending rim-height passage was 269.9 mm short of bucket center, with signed sideways error -49.5 mm.",
+        "Planner with added settings: captured by table assisted route at 1.959 s.",
+        "Planner with added settings: before any bucket contact, the first descending rim-height passage was 293.9 mm short of bucket center, with signed sideways error -22.4 mm.",
+        "Planner with added settings: first bucket contact at 0.955 s, far side; ball-center radial offset 48.4 mm and height -31.0 mm relative to rim. This does not identify a particular bucket collider.",
+        "Planner with added settings: forecast route was table; observed capture route was table assisted.",
+        "The current planner's chosen candidate was still available in the expanded menu at rank 9, but the expanded planner stopped after checking 3 candidates (early_good_shot) without checking that candidate."
+      ],
+      "hypotheses": [
+        "A second board contact can change the path after the initial forecast. Test a forecast that accounts for recontact or a separately checked fallback; do not reject all second-board paths because some captured.",
+        "Multiple geometry and joint settings changed together. These historical pairs show where selection and predictions differed; they do not isolate a causal parameter or prove a correction."
+      ],
+      "methods": {
+        "current": {
+          "id": "confirmed-seed-test-34-current",
+          "settings": {
+            "command_board_center_m": [
+              0.6011001137038919,
+              0.10273968897059257,
+              0.4586761180561619
+            ],
+            "board_center_m": [
+              0.601099967956543,
+              0.10273963958024979,
+              0.45867598056793213
+            ],
+            "board_height_m": 0.4586761180561619,
+            "tilt_deg": 26.310533458609314,
+            "drop_gap_m": 0.11797263461825319,
+            "heading_offset_deg": 0.2631579396532686,
+            "twist_deg": -0.9339102461054551,
+            "release_ball_center_m": [
+              0.6011001137038919,
+              0.10273968897059257,
+              0.614148752674415
+            ],
+            "q10_rad": [
+              0.16927732527256012,
+              -0.43883898854255676,
+              -1.8538844585418701,
+              4.167149654676905e-06,
+              -1.4150454998016357,
+              0.5747029781341553
+            ],
+            "q14_rad": [
+              2.9764745235443115,
+              1.471193552017212,
+              -3.1587769985198975,
+              -0.11099062860012054,
+              -1.9344803094863892,
+              4.444400310516357
+            ],
+            "board_normal": [
+              0.408103346824646,
+              -0.1729445606470108,
+              0.8964051604270935
+            ],
+            "board_quaternion_wxyz": [
+              -0.20162399113178253,
+              -0.22339698672294617,
+              0.043489109724760056,
+              -0.9526544213294983
+            ],
+            "board_bucket_distance_m": 0.5615676186223743
+          },
+          "selection": {
+            "proposal_id": "confirmed-seed-test-34-neural-menu-044",
+            "proposal_rank": 1,
+            "checked_proposals": 16,
+            "candidate_pool": "neural_checked",
+            "source_id": "fixed35-bouncer-v1:fixed35-bouncer-preserved-fixed35-dev-grid-02-06",
+            "source_teacher_id": "fixed35-bouncer-v1:fixed35-bouncer-preserved-fixed35-dev-grid-02-05",
+            "source_setting_key": null,
+            "source_bucket_xy_m": [
+              1.24,
+              -0.2
+            ],
+            "source_distance_m": 0.14729364436813083,
+            "source_observed_route": null,
+            "intended_route": "table",
+            "probabilities": {
+              "setup_probability": 0.7696600156235786,
+              "capture_given_setup_probability": 0.3550708861813078,
+              "capture_probability": 0.27328386380578323
+            },
+            "probability_use": "used_for_neural_proposal_order",
+            "probability_scope": "Recomputed from frozen checkpoint and authenticated original pre-IK proposal; not calibrated guarantees",
+            "prediction": {
+              "board_launch_m": [
+                0.6011001137038919,
+                0.10273968897059257,
+                0.5032988073891009
+              ],
+              "board_velocity_m_s": [
+                0.7934412154115984,
+                -0.3362416752705052,
+                0.5339809291877338
+              ],
+              "direct": {
+                "arm_clearance_m": -0.00917922653186405,
+                "rim_clearance_m": -0.25144498555053807,
+                "rim_xy_m": [
+                  0.8515933605469049,
+                  -0.0034134416286924762
+                ]
+              },
+              "predicted_route": "table",
+              "score_m": -0.00949680136361377,
+              "table": {
+                "arm_clearance_m": -0.00949680136361377,
+                "rim_clearance_m": 0.008077958345976861,
+                "rim_xy_m": [
+                  1.1106966828158786,
+                  -0.11321531914104103
+                ]
+              },
+              "table_contact_m": [
+                0.8925827529153015,
+                -0.02078377945658076,
+                0.03749999999999987
+              ]
+            },
+            "predicted_flight_risk": true,
+            "decision_s": 30.0,
+            "request_s": 31.269990845999928,
+            "return_reason": "deadline",
+            "adapter": "reference",
+            "added_setting": false,
+            "transfer_fraction": null
+          },
+          "outcome": {
+            "capture": false,
+            "route_success": false,
+            "route_class": "not_captured",
+            "board_first_confirmed": true,
+            "board_first_status": "board_first_confirmed",
+            "first_board_contact_start_s": 0.15032552083333334,
+            "first_board_rebound_s": 0.1521484375,
+            "whole_ball_entry": false,
+            "first_mouth_passage_time_s": null,
+            "whole_ball_entry_time_s": null,
+            "capture_time_s": null,
+            "max_retention_s": 0.0,
+            "retention_resets": 0,
+            "exited_after_entry": false,
+            "closest_opening_distance_m": 0.2072439312315779,
+            "minimum_mouth_clearance_mm": null,
+            "rim_band_contact": false,
+            "bucket_contact_before_entry": false,
+            "invalid_physics": false,
+            "route_failure_reason": "not_retained",
+            "board_contact_episodes": 1,
+            "table_contact_steps": 105,
+            "robot_contact_steps": 27,
+            "floor_contact_steps": 0,
+            "unattributed_contact_steps": 0,
+            "physics_steps": 23901,
+            "scoring_version": "sircus-board-first-native-capture-v4"
+          },
+          "trace": {
+            "relative_file": "native-current/native-0002.npz",
+            "sha256": "80aa2c421a80fb82e547ead3bc62c35c606e12de9925c6606cac8faaa4853e1a",
+            "column": 1,
+            "terminal_tick": 23901,
+            "duration_s": 1.5560546875,
+            "time_step_s": 6.510416666666667e-05
+          },
+          "flight_measurements": {
+            "first_descending_center_rim_before_nonboard_contact": null,
+            "first_bucket_contact_geometry": null,
+            "first_robot_contact": {
+              "channel": "robot",
+              "start_tick": 6380,
+              "end_tick": 6407,
+              "start_s": 0.4153645833333333,
+              "end_s": 0.4171223958333333,
+              "position_m": [
+                0.8111330270767212,
+                0.01115090399980545,
+                0.30141404271125793
+              ],
+              "velocity_before_m_s": [
+                0.7944236993789673,
+                -0.3465290367603302,
+                -2.0557355880737305
+              ],
+              "velocity_after_m_s": [
+                0.5923543572425842,
+                -1.0711498260498047,
+                -1.521213173866272
+              ],
+              "peak_force_N": 157.5800018310547
+            },
+            "board_velocity_comparison": {
+              "predicted_first": [
+                0.7934412154115984,
+                -0.3362416752705052,
+                0.5339809291877338
+              ],
+              "measured_first": [
+                0.7944236993789673,
+                -0.3465290367603302,
+                0.5271278619766235
+              ],
+              "measured_after_second": null,
+              "scope": "Measured velocities come from original contact interval ends; prediction was frozen before release and models one board rebound."
+            },
+            "first_rebound_prediction_error_m_s": [
+              0.0009824839673688857,
+              -0.010287361489825009,
+              -0.007491730979878541
+            ]
+          }
+        },
+        "expanded": {
+          "id": "confirmed-seed-test-34-expanded",
+          "settings": {
+            "command_board_center_m": [
+              0.5728208455479491,
+              0.09356547560053605,
+              0.5373382956912272
+            ],
+            "board_center_m": [
+              0.5728208422660828,
+              0.09356548637151718,
+              0.5373382568359375
+            ],
+            "board_height_m": 0.5373382956912272,
+            "tilt_deg": 22.22951650178294,
+            "drop_gap_m": 0.12942348479286372,
+            "heading_offset_deg": -3.701125371154916,
+            "twist_deg": -0.2661861797032259,
+            "release_ball_center_m": [
+              0.5728208455479491,
+              0.09356547560053605,
+              0.7042617804840909
+            ],
+            "q10_rad": [
+              0.1619044840335846,
+              -0.4290439784526825,
+              -2.0486576557159424,
+              2.6520372102822876e-06,
+              -1.619613766670227,
+              0.5338051319122314
+            ],
+            "q14_rad": [
+              2.9932804107666016,
+              1.4860892295837402,
+              -2.966505765914917,
+              -0.10842914134263992,
+              -1.683792233467102,
+              4.427652359008789
+            ],
+            "board_normal": [
+              0.3428456783294678,
+              -0.15994085371494293,
+              0.9256759285926819
+            ],
+            "board_quaternion_wxyz": [
+              -0.2146839201450348,
+              -0.18829812109470367,
+              0.04130244255065918,
+              -0.9574699997901917
+            ],
+            "board_bucket_distance_m": 0.5842643096825504
+          },
+          "selection": {
+            "proposal_id": "confirmed-seed-test-34-confirmed-seed-menu-006",
+            "proposal_rank": 3,
+            "checked_proposals": 3,
+            "candidate_pool": "neural_checked",
+            "source_id": "placement-aim:postik-test-34-placement-aim-0586-b0",
+            "source_teacher_id": "fixed35-bouncer-v1:fixed35-bouncer-preserved-fixed35-dev-grid-02-05",
+            "source_setting_key": "784a207005d22f4f3313f349fb325fb1f9064cd67f21c1b60ba6c5bbf0a66803",
+            "source_bucket_xy_m": [
+              1.0982012648939763,
+              -0.10314602811097344
+            ],
+            "source_distance_m": 0.02454105905104445,
+            "source_observed_route": [
+              "table_assisted",
+              "table_assisted",
+              "table_assisted"
+            ],
+            "intended_route": "table",
+            "probabilities": {
+              "setup_probability": 0.7950272116464584,
+              "capture_given_setup_probability": 0.5510488686611917,
+              "capture_probability": 0.4380988455326427
+            },
+            "probability_use": "used_for_neural_proposal_order",
+            "probability_scope": "Recomputed from frozen checkpoint and authenticated original pre-IK proposal; not calibrated guarantees",
+            "prediction": {
+              "board_launch_m": [
+                0.5728208455479491,
+                0.09356547560053605,
+                0.580549968131047
+              ],
+              "board_velocity_m_s": [
+                0.7271699986015597,
+                -0.3392316182888574,
+                0.6863125500302227
+              ],
+              "direct": {
+                "arm_clearance_m": 0.009120623910978466,
+                "rim_clearance_m": -0.2536814085523008,
+                "rim_xy_m": [
+                  0.8368732028532917,
+                  -0.029617423383116903
+                ]
+              },
+              "predicted_route": "table",
+              "score_m": 0.00737129750635384,
+              "table": {
+                "arm_clearance_m": 0.008799557191084566,
+                "rim_clearance_m": 0.00737129750635384,
+                "rim_xy_m": [
+                  1.1017582397661891,
+                  -0.1531887752063124
+                ]
+              },
+              "table_contact_m": [
+                0.8709404048056293,
+                -0.04551009232035266,
+                0.03749999999999987
+              ]
+            },
+            "predicted_flight_risk": false,
+            "decision_s": 6.454138766999677,
+            "request_s": 7.706167266999728,
+            "return_reason": "early_good_shot",
+            "adapter": "reference",
+            "added_setting": true,
+            "transfer_fraction": 0.0
+          },
+          "outcome": {
+            "capture": true,
+            "route_success": true,
+            "route_class": "table_assisted",
+            "board_first_confirmed": true,
+            "board_first_status": "board_first_confirmed",
+            "first_board_contact_start_s": 0.1587890625,
+            "first_board_rebound_s": 0.16067708333333333,
+            "whole_ball_entry": true,
+            "first_mouth_passage_time_s": 0.9593098958333334,
+            "whole_ball_entry_time_s": 0.9593098958333334,
+            "capture_time_s": 1.9593098958333333,
+            "max_retention_s": 0.9999999999999999,
+            "retention_resets": 0,
+            "exited_after_entry": false,
+            "closest_opening_distance_m": 0.04548183734766982,
+            "minimum_mouth_clearance_mm": 6.847393341665238,
+            "rim_band_contact": true,
+            "bucket_contact_before_entry": true,
+            "invalid_physics": false,
+            "route_failure_reason": null,
+            "board_contact_episodes": 1,
+            "table_contact_steps": 26,
+            "robot_contact_steps": 0,
+            "floor_contact_steps": 0,
+            "unattributed_contact_steps": 0,
+            "physics_steps": 30095,
+            "scoring_version": "sircus-board-first-native-capture-v4"
+          },
+          "trace": {
+            "relative_file": "native-expanded/native-0002.npz",
+            "sha256": "0e4e973ade3502ca1fffa5579579bf63bb684f8d06a012a63b7e505e9174778d",
+            "column": 1,
+            "terminal_tick": 30095,
+            "duration_s": 1.9593098958333333,
+            "time_step_s": 6.510416666666667e-05
+          },
+          "flight_measurements": {
+            "first_descending_center_rim_before_nonboard_contact": {
+              "time_s": 0.5218428858609008,
+              "interval_start_tick": 8015,
+              "alpha": 0.5067268234356531,
+              "position_m": [
+                0.8351904153823853,
+                -0.03284895420074463,
+                0.18299999833106995
+              ],
+              "along_error_m": -0.29389340688956184,
+              "lateral_error_m": -0.022430747757111943,
+              "radial_error_m": 0.29474815191633813,
+              "aperture_clearance_m": -0.2435168829155849,
+              "previous_nonboard_contact": null
+            },
+            "first_bucket_contact_geometry": {
+              "radial_center_distance_m": 0.04842009690396096,
+              "along_center_error_m": 0.018283067940414174,
+              "ball_center_above_rim_m": -0.031026603460311886,
+              "ball_top_above_rim_m": 0.00647339653968812,
+              "vertical_velocity_before_m_s": -1.584686279296875,
+              "ascending": false,
+              "near_side": false,
+              "scope": "Observed ball center and velocity at first measured bucket-force interval; does not identify a specific bucket wall/rim collider"
+            },
+            "first_robot_contact": null,
+            "board_velocity_comparison": {
+              "predicted_first": [
+                0.7271699986015597,
+                -0.3392316182888574,
+                0.6863125500302227
+              ],
+              "measured_first": [
+                0.7245067358016968,
+                -0.3489091396331787,
+                0.6729163527488708
+              ],
+              "measured_after_second": null,
+              "scope": "Measured velocities come from original contact interval ends; prediction was frozen before release and models one board rebound."
+            },
+            "first_rebound_prediction_error_m_s": [
+              -0.0026632627998629532,
+              -0.009677521344321316,
+              -0.014034861050120195
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "confirmed-seed-test-38",
+      "bucket_xy_m": [
+        0.3794859872472064,
+        0.14445036492559096
+      ],
+      "change": "expanded_lost",
+      "selection_comparison": {
+        "current_proposal_id": "confirmed-seed-test-38-neural-menu-003",
+        "present_in_expanded_menu": true,
+        "rank_in_expanded": 6,
+        "checked_by_expanded": false,
+        "expanded_completed_candidates": 5,
+        "expanded_completed_proposal_ids_count": 5,
+        "present_in_expanded_prepared_stage": false,
+        "expanded_return_reason": "early_good_shot",
+        "facts": [
+          "The current planner's chosen candidate was still available in the expanded menu at rank 6, but the expanded planner stopped after checking 5 candidates (early_good_shot) without checking that candidate."
+        ],
+        "scope": "Saved availability/order/completion only; this does not prove another checking order would produce the same joint solution or outcome."
+      },
+      "expanded_minus_current": {
+        "command_board_center_m": [
+          -0.012355240468409079,
+          0.012993749501580956,
+          0.16923050864610428
+        ],
+        "board_center_m": [
+          -0.012355148792266846,
+          0.01299375295639038,
+          0.16923034191131592
+        ],
+        "release_ball_center_m": [
+          -0.012355240468409079,
+          0.012993749501580956,
+          0.23448446078149487
+        ],
+        "q10_rad": [
+          0.027666181325912476,
+          0.06553623080253601,
+          -0.4424632787704468,
+          -5.238654921413399e-06,
+          -0.5079995393753052,
+          -0.04227471351623535
+        ],
+        "q14_rad": [
+          -0.01714468002319336,
+          -0.1383751630783081,
+          0.13653326034545898,
+          -0.015411729458719492,
+          0.00836479663848877,
+          0.08650839328765869
+        ],
+        "board_height_m": 0.16923050864610428,
+        "tilt_deg": -15.218685337698535,
+        "drop_gap_m": 0.06525395213539063,
+        "heading_offset_deg": -0.08370652005712031,
+        "twist_deg": 0.059734673951396644,
+        "board_bucket_distance_m": -0.013698032328066712,
+        "joint_delta_scope": "Literal held-joint subtraction in radians, without wrapping revolute joints"
+      },
+      "findings": [
+        "Current planner: captured by direct route at 1.368 s.",
+        "Current planner: before any bucket contact, the first descending rim-height passage was 6.9 mm short of bucket center, with signed sideways error 1.9 mm.",
+        "Current planner: first bucket contact at 0.410 s, far side; ball-center radial offset 41.2 mm and height -125.7 mm relative to rim. This does not identify a particular bucket collider.",
+        "Planner with added settings: no whole-ball entry.",
+        "Planner with added settings: second board contact at 0.415 s changed horizontal speed from 0.527 to 1.010 m/s. The saved analytic forecast models one board rebound.",
+        "Planner with added settings: before any bucket contact, the first descending rim-height passage was 146.7 mm beyond bucket center, with signed sideways error 4.6 mm.",
+        "The current planner's chosen candidate was still available in the expanded menu at rank 6, but the expanded planner stopped after checking 5 candidates (early_good_shot) without checking that candidate."
+      ],
+      "hypotheses": [
+        "A second board contact can change the path after the initial forecast. Test a forecast that accounts for recontact or a separately checked fallback; do not reject all second-board paths because some captured.",
+        "Multiple geometry and joint settings changed together. These historical pairs show where selection and predictions differed; they do not isolate a causal parameter or prove a correction."
+      ],
+      "methods": {
+        "current": {
+          "id": "confirmed-seed-test-38-current",
+          "settings": {
+            "command_board_center_m": [
+              0.5501489928038752,
+              0.11979539955288233,
+              0.2753516379609424
+            ],
+            "board_center_m": [
+              0.5501488447189331,
+              0.11979536712169647,
+              0.27535170316696167
+            ],
+            "board_height_m": 0.2753516379609424,
+            "tilt_deg": 27.31493387019493,
+            "drop_gap_m": 0.08979241037525397,
+            "heading_offset_deg": 0.08370652005712031,
+            "twist_deg": -0.059734673951396644,
+            "release_ball_center_m": [
+              0.5501489928038752,
+              0.11979539955288233,
+              0.4026440483361964
+            ],
+            "q10_rad": [
+              0.21440069377422333,
+              -0.35198453068733215,
+              -1.2633484601974487,
+              9.772660632734187e-06,
+              -0.911363959312439,
+              -2.783724308013916
+            ],
+            "q14_rad": [
+              2.989454984664917,
+              1.421927571296692,
+              -3.7247025966644287,
+              -0.004656506236642599,
+              -1.5283234119415283,
+              1.5789433717727661
+            ],
+            "board_normal": [
+              -0.4542616307735443,
+              0.06494797766208649,
+              0.8884977102279663
+            ],
+            "board_quaternion_wxyz": [
+              -0.9692400097846985,
+              0.0166289322078228,
+              0.2355305403470993,
+              0.06944561749696732
+            ],
+            "board_bucket_distance_m": 0.17243470875425582
+          },
+          "selection": {
+            "proposal_id": "confirmed-seed-test-38-neural-menu-003",
+            "proposal_rank": 2,
+            "checked_proposals": 2,
+            "candidate_pool": "neural_checked",
+            "source_id": "intergrid-route-policies-v1:intergrid-route-train-19-direct-01-b0",
+            "source_teacher_id": "fixed35-bouncer-v1:fixed35-bouncer-preserved-fixed35-dev-grid-04-01",
+            "source_setting_key": null,
+            "source_bucket_xy_m": [
+              0.3832989225247952,
+              0.11757618626468894
+            ],
+            "source_distance_m": 0.02714332245929306,
+            "source_observed_route": null,
+            "intended_route": "direct",
+            "probabilities": {
+              "setup_probability": 0.9896163015236443,
+              "capture_given_setup_probability": 0.9982701003208525,
+              "capture_probability": 0.9879043646011595
+            },
+            "probability_use": "used_for_neural_proposal_order",
+            "probability_scope": "Recomputed from frozen checkpoint and authenticated original pre-IK proposal; not calibrated guarantees",
+            "prediction": {
+              "board_launch_m": [
+                0.5501489928038752,
+                0.11979539955288233,
+                0.3203714527627518
+              ],
+              "board_velocity_m_s": [
+                -0.7541584920554445,
+                0.10782555052570936,
+                0.433657417569533
+              ],
+              "direct": {
+                "arm_clearance_m": 0.013391147915922214,
+                "rim_clearance_m": 0.025939107532786866,
+                "rim_xy_m": [
+                  0.3862727542938672,
+                  0.14322554828364142
+                ]
+              },
+              "predicted_route": "direct",
+              "score_m": 0.013391147915922214,
+              "table": null,
+              "table_contact_m": null
+            },
+            "predicted_flight_risk": false,
+            "decision_s": 3.9159479400000237,
+            "request_s": 3.917471158999888,
+            "return_reason": "early_good_shot",
+            "adapter": "reference",
+            "added_setting": false,
+            "transfer_fraction": null
+          },
+          "outcome": {
+            "capture": true,
+            "route_success": true,
+            "route_class": "direct",
+            "board_first_confirmed": true,
+            "board_first_status": "board_first_confirmed",
+            "first_board_contact_start_s": 0.1294921875,
+            "first_board_rebound_s": 0.13138020833333333,
+            "whole_ball_entry": true,
+            "first_mouth_passage_time_s": 0.36796875,
+            "whole_ball_entry_time_s": 0.36796875,
+            "capture_time_s": 1.36796875,
+            "max_retention_s": 1.0,
+            "retention_resets": 0,
+            "exited_after_entry": false,
+            "closest_opening_distance_m": 0.008660822598516447,
+            "minimum_mouth_clearance_mm": 40.06788203541313,
+            "rim_band_contact": false,
+            "bucket_contact_before_entry": false,
+            "invalid_physics": false,
+            "route_failure_reason": null,
+            "board_contact_episodes": 1,
+            "table_contact_steps": 0,
+            "robot_contact_steps": 0,
+            "floor_contact_steps": 0,
+            "unattributed_contact_steps": 0,
+            "physics_steps": 21012,
+            "scoring_version": "sircus-board-first-native-capture-v4"
+          },
+          "trace": {
+            "relative_file": "native-current/native-0002.npz",
+            "sha256": "80aa2c421a80fb82e547ead3bc62c35c606e12de9925c6606cac8faaa4853e1a",
+            "column": 10,
+            "terminal_tick": 21012,
+            "duration_s": 1.36796875,
+            "time_step_s": 6.510416666666667e-05
+          },
+          "flight_measurements": {
+            "first_descending_center_rim_before_nonboard_contact": {
+              "time_s": 0.3470185873276095,
+              "interval_start_tick": 5330,
+              "alpha": 0.20550135208224288,
+              "position_m": [
+                0.38602280616760254,
+                0.14162427186965942,
+                0.18299999833106995
+              ],
+              "along_error_m": -0.0068737349802991,
+              "lateral_error_m": 0.0018624099923072943,
+              "radial_error_m": 0.007121573109842623,
+              "aperture_clearance_m": 0.043775874123127397,
+              "previous_nonboard_contact": null
+            },
+            "first_bucket_contact_geometry": {
+              "radial_center_distance_m": 0.04116984258659469,
+              "along_center_error_m": 0.0410997361015957,
+              "ball_center_above_rim_m": -0.1256654651761055,
+              "ball_top_above_rim_m": -0.08816546517610549,
+              "vertical_velocity_before_m_s": -2.308454751968384,
+              "ascending": false,
+              "near_side": false,
+              "scope": "Observed ball center and velocity at first measured bucket-force interval; does not identify a specific bucket wall/rim collider"
+            },
+            "first_robot_contact": null,
+            "board_velocity_comparison": {
+              "predicted_first": [
+                -0.7541584920554445,
+                0.10782555052570936,
+                0.433657417569533
+              ],
+              "measured_first": [
+                -0.757330060005188,
+                0.10066726803779602,
+                0.42387980222702026
+              ],
+              "measured_after_second": null,
+              "scope": "Measured velocities come from original contact interval ends; prediction was frozen before release and models one board rebound."
+            },
+            "first_rebound_prediction_error_m_s": [
+              -0.0031715679497434923,
+              -0.007158282487913337,
+              -0.010416279111281068
+            ]
+          }
+        },
+        "expanded": {
+          "id": "confirmed-seed-test-38-expanded",
+          "settings": {
+            "command_board_center_m": [
+              0.5377937523354661,
+              0.1327891490544633,
+              0.4445821466070467
+            ],
+            "board_center_m": [
+              0.5377936959266663,
+              0.13278912007808685,
+              0.4445820450782776
+            ],
+            "board_height_m": 0.4445821466070467,
+            "tilt_deg": 12.096248532496396,
+            "drop_gap_m": 0.1550463625106446,
+            "heading_offset_deg": 0.0,
+            "twist_deg": 0.0,
+            "release_ball_center_m": [
+              0.5377937523354661,
+              0.1327891490544633,
+              0.6371285091176913
+            ],
+            "q10_rad": [
+              0.2420668751001358,
+              -0.28644829988479614,
+              -1.7058117389678955,
+              4.534005711320788e-06,
+              -1.4193634986877441,
+              -2.8259990215301514
+            ],
+            "q14_rad": [
+              2.9723103046417236,
+              1.2835524082183838,
+              -3.5881693363189697,
+              -0.02006823569536209,
+              -1.5199586153030396,
+              1.6654517650604248
+            ],
+            "board_normal": [
+              -0.20898833870887756,
+              0.0153944231569767,
+              0.9777969717979431
+            ],
+            "board_quaternion_wxyz": [
+              -0.9937617778778076,
+              0.0038727617356926203,
+              0.10529256612062454,
+              0.036551572382450104
+            ],
+            "board_bucket_distance_m": 0.1587366764261891
+          },
+          "selection": {
+            "proposal_id": "confirmed-seed-test-38-confirmed-seed-menu-040",
+            "proposal_rank": 5,
+            "checked_proposals": 5,
+            "candidate_pool": "neural_checked",
+            "source_id": "placement-aim:postik-test-17-transfer-0062-b0",
+            "source_teacher_id": "fixed35-bouncer-v1:fixed35-bouncer-preserved-fixed35-dev-grid-04-01",
+            "source_setting_key": "9fc74713f2535f085b6c1dcda308919bebdebcbce2d68cf2e351b2b15f75fb40",
+            "source_bucket_xy_m": [
+              0.5266835067764979,
+              -0.24588413372649112
+            ],
+            "source_distance_m": 0.41716678989769596,
+            "source_observed_route": [
+              "direct",
+              "direct",
+              "direct"
+            ],
+            "intended_route": "direct",
+            "probabilities": {
+              "setup_probability": 0.9895766856491958,
+              "capture_given_setup_probability": 0.9983181436443885,
+              "capture_probability": 0.9879123598110717
+            },
+            "probability_use": "used_for_neural_proposal_order",
+            "probability_scope": "Recomputed from frozen checkpoint and authenticated original pre-IK proposal; not calibrated guarantees",
+            "prediction": {
+              "board_launch_m": [
+                0.5377937523354661,
+                0.1327891490544633,
+                0.4854904349892135
+              ],
+              "board_velocity_m_s": [
+                -0.5183790642106145,
+                0.03818467254356696,
+                1.0115105238492192
+              ],
+              "direct": {
+                "arm_clearance_m": 0.016672121595643987,
+                "rim_clearance_m": 0.00907953869228266,
+                "rim_xy_m": [
+                  0.3449569704035558,
+                  0.14699383030184004
+                ]
+              },
+              "predicted_route": "direct",
+              "score_m": 0.00907953869228266,
+              "table": null,
+              "table_contact_m": null
+            },
+            "predicted_flight_risk": false,
+            "decision_s": 7.856432613999914,
+            "request_s": 7.862239975000193,
+            "return_reason": "early_good_shot",
+            "adapter": "reference",
+            "added_setting": true,
+            "transfer_fraction": 0.5
+          },
+          "outcome": {
+            "capture": false,
+            "route_success": false,
+            "route_class": "not_captured",
+            "board_first_confirmed": true,
+            "board_first_status": "board_first_confirmed",
+            "first_board_contact_start_s": 0.17584635416666666,
+            "first_board_rebound_s": 0.17766927083333334,
+            "whole_ball_entry": false,
+            "first_mouth_passage_time_s": null,
+            "whole_ball_entry_time_s": null,
+            "capture_time_s": null,
+            "max_retention_s": 0.0,
+            "retention_resets": 0,
+            "exited_after_entry": false,
+            "closest_opening_distance_m": 0.14957375422949074,
+            "minimum_mouth_clearance_mm": null,
+            "rim_band_contact": false,
+            "bucket_contact_before_entry": false,
+            "invalid_physics": false,
+            "route_failure_reason": "not_retained",
+            "board_contact_episodes": 2,
+            "table_contact_steps": 52,
+            "robot_contact_steps": 0,
+            "floor_contact_steps": 0,
+            "unattributed_contact_steps": 0,
+            "physics_steps": 21777,
+            "scoring_version": "sircus-board-first-native-capture-v4"
+          },
+          "trace": {
+            "relative_file": "native-expanded/native-0002.npz",
+            "sha256": "0e4e973ade3502ca1fffa5579579bf63bb684f8d06a012a63b7e505e9174778d",
+            "column": 10,
+            "terminal_tick": 21777,
+            "duration_s": 1.4177734375,
+            "time_step_s": 6.510416666666667e-05
+          },
+          "flight_measurements": {
+            "first_descending_center_rim_before_nonboard_contact": {
+              "time_s": 0.592946054271675,
+              "interval_start_tick": 9107,
+              "alpha": 0.6513936129280751,
+              "position_m": [
+                0.23285681009292603,
+                0.15063561499118805,
+                0.18299999833106995
+              ],
+              "along_error_m": 0.14668736451076592,
+              "lateral_error_m": 0.004603260170900753,
+              "radial_error_m": 0.14675957519465402,
+              "aperture_clearance_m": -0.09586265442644748,
+              "previous_nonboard_contact": null
+            },
+            "first_bucket_contact_geometry": null,
+            "first_robot_contact": null,
+            "board_velocity_comparison": {
+              "predicted_first": [
+                -0.5183790642106145,
+                0.03818467254356696,
+                1.0115105238492192
+              ],
+              "measured_first": [
+                -0.526674211025238,
+                0.027166832238435745,
+                1.0215435028076172
+              ],
+              "measured_after_second": [
+                -1.0084325075149536,
+                0.06381897628307343,
+                -0.6459406018257141
+              ],
+              "scope": "Measured velocities come from original contact interval ends; prediction was frozen before release and models one board rebound."
+            },
+            "first_rebound_prediction_error_m_s": [
+              -0.00829514681462351,
+              -0.011017840305131213,
+              0.009394255584984856
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "confirmed-seed-test-43",
+      "bucket_xy_m": [
+        0.7538078461505956,
+        0.2272501883250849
+      ],
+      "change": "expanded_gained",
+      "selection_comparison": {
+        "current_proposal_id": "confirmed-seed-test-43-neural-menu-034",
+        "present_in_expanded_menu": true,
+        "rank_in_expanded": 14,
+        "checked_by_expanded": false,
+        "expanded_completed_candidates": 2,
+        "expanded_completed_proposal_ids_count": 2,
+        "present_in_expanded_prepared_stage": false,
+        "expanded_return_reason": "early_good_shot",
+        "facts": [
+          "The current planner's chosen candidate was still available in the expanded menu at rank 14, but the expanded planner stopped after checking 2 candidates (early_good_shot) without checking that candidate."
+        ],
+        "scope": "Saved availability/order/completion only; this does not prove another checking order would produce the same joint solution or outcome."
+      },
+      "expanded_minus_current": {
+        "command_board_center_m": [
+          -0.10053317911287796,
+          -0.12333656541203702,
+          -0.003612613245409513
+        ],
+        "board_center_m": [
+          -0.10053330659866333,
+          -0.12333669513463974,
+          -0.0036125779151916504
+        ],
+        "release_ball_center_m": [
+          -0.10053317911287796,
+          -0.12333656541203702,
+          0.08177472203251201
+        ],
+        "q10_rad": [
+          6.069853901863098,
+          0.23622462153434753,
+          0.13622939586639404,
+          -1.4529177860822529e-10,
+          -0.09999513626098633,
+          -6.45298969745636
+        ],
+        "q14_rad": [
+          3.269332597963512,
+          3.572919726371765,
+          0.6995277404785156,
+          3.0274321883916855,
+          0.07199740409851074,
+          -0.17688226699829102
+        ],
+        "board_height_m": -0.003612613245409513,
+        "tilt_deg": -6.317088948353565,
+        "drop_gap_m": 0.08538733527792157,
+        "heading_offset_deg": 0.0,
+        "twist_deg": 0.0,
+        "board_bucket_distance_m": 0.15865648661241427,
+        "joint_delta_scope": "Literal held-joint subtraction in radians, without wrapping revolute joints"
+      },
+      "findings": [
+        "Current planner: no whole-ball entry.",
+        "Current planner: second board contact at 0.265 s changed horizontal speed from 0.495 to 0.788 m/s. The saved analytic forecast models one board rebound.",
+        "Current planner: first bucket contact at 0.548 s, far side; ball-center radial offset 86.0 mm and height +37.3 mm relative to rim. This does not identify a particular bucket collider.",
+        "Planner with added settings: captured by direct route at 1.963 s.",
+        "Planner with added settings: second board contact at 0.412 s changed horizontal speed from 0.517 to 1.083 m/s. The saved analytic forecast models one board rebound.",
+        "Planner with added settings: before any bucket contact, the first descending rim-height passage was 5.2 mm beyond bucket center, with signed sideways error -3.5 mm.",
+        "Planner with added settings: first bucket contact at 0.681 s, far side; ball-center radial offset 43.2 mm and height -98.6 mm relative to rim. This does not identify a particular bucket collider.",
+        "Planner with added settings: forecast route was table; observed capture route was direct.",
+        "The current planner's chosen candidate was still available in the expanded menu at rank 14, but the expanded planner stopped after checking 2 candidates (early_good_shot) without checking that candidate."
+      ],
+      "hypotheses": [
+        "A second board contact can change the path after the initial forecast. Test a forecast that accounts for recontact or a separately checked fallback; do not reject all second-board paths because some captured.",
+        "Multiple geometry and joint settings changed together. These historical pairs show where selection and predictions differed; they do not isolate a causal parameter or prove a correction."
+      ],
+      "methods": {
+        "current": {
+          "id": "confirmed-seed-test-43-current",
+          "settings": {
+            "command_board_center_m": [
+              0.6380829398849589,
+              0.051701266203534296,
+              0.5281947598524562
+            ],
+            "board_center_m": [
+              0.6380829215049744,
+              0.05170127749443054,
+              0.5281947255134583
+            ],
+            "board_height_m": 0.5281947598524562,
+            "tilt_deg": 18.41333748084996,
+            "drop_gap_m": 0.06965902723272303,
+            "heading_offset_deg": 0.0,
+            "twist_deg": 0.0,
+            "release_ball_center_m": [
+              0.6380829398849589,
+              0.051701266203534296,
+              0.6353537870851793
+            ],
+            "q10_rad": [
+              -6.202342987060547,
+              -0.5573617815971375,
+              -2.070905923843384,
+              2.9866127988498192e-06,
+              -1.5135442018508911,
+              5.376059055328369
+            ],
+            "q14_rad": [
+              -0.002183149568736553,
+              -2.1509368419647217,
+              -3.836252450942993,
+              -2.873771905899048,
+              -1.6345616579055786,
+              5.695667266845703
+            ],
+            "board_normal": [
+              0.17385073006153107,
+              0.26372286677360535,
+              0.9488027095794678
+            ],
+            "board_quaternion_wxyz": [
+              -0.4680297374725342,
+              0.140868678689003,
+              0.07586014270782471,
+              0.8691084980964661
+            ],
+            "board_bucket_distance_m": 0.21026097590430004
+          },
+          "selection": {
+            "proposal_id": "confirmed-seed-test-43-neural-menu-034",
+            "proposal_rank": 4,
+            "checked_proposals": 4,
+            "candidate_pool": "neural_checked",
+            "source_id": "fixed35-broad1000-v1:fixed35-broad-p0018-fixed35-dev-grid-04-06-b0",
+            "source_teacher_id": "fixed35-bouncer-v1:fixed35-bouncer-preserved-fixed35-dev-grid-04-03",
+            "source_setting_key": null,
+            "source_bucket_xy_m": [
+              1.24,
+              0.25
+            ],
+            "source_distance_m": 0.486724115280892,
+            "source_observed_route": null,
+            "intended_route": "table",
+            "probabilities": {
+              "setup_probability": 0.9974542554135801,
+              "capture_given_setup_probability": 0.6647827049855719,
+              "capture_probability": 0.6630903380132094
+            },
+            "probability_use": "used_for_neural_proposal_order",
+            "probability_scope": "Recomputed from frozen checkpoint and authenticated original pre-IK proposal; not calibrated guarantees",
+            "prediction": {
+              "board_launch_m": [
+                0.6380829398849589,
+                0.051701266203534296,
+                0.5703531634973849
+              ],
+              "board_velocity_m_s": [
+                0.27395779079445787,
+                0.4155803078499687,
+                0.5694782337143502
+              ],
+              "direct": {
+                "arm_clearance_m": 0.0021084160927521724,
+                "rim_clearance_m": 0.005608087870817256,
+                "rim_xy_m": [
+                  0.7325989158113307,
+                  0.19507728868610597
+                ]
+              },
+              "predicted_route": "direct",
+              "score_m": 0.0021084160927521724,
+              "table": null,
+              "table_contact_m": null
+            },
+            "predicted_flight_risk": false,
+            "decision_s": 10.146905755999796,
+            "request_s": 11.389418783999645,
+            "return_reason": "completed",
+            "adapter": "reference",
+            "added_setting": false,
+            "transfer_fraction": null
+          },
+          "outcome": {
+            "capture": false,
+            "route_success": false,
+            "route_class": "not_captured",
+            "board_first_confirmed": true,
+            "board_first_status": "board_first_confirmed",
+            "first_board_contact_start_s": 0.11510416666666666,
+            "first_board_rebound_s": 0.1169921875,
+            "whole_ball_entry": false,
+            "first_mouth_passage_time_s": null,
+            "whole_ball_entry_time_s": null,
+            "capture_time_s": null,
+            "max_retention_s": 0.0,
+            "retention_resets": 0,
+            "exited_after_entry": false,
+            "closest_opening_distance_m": 0.113636864239553,
+            "minimum_mouth_clearance_mm": null,
+            "rim_band_contact": true,
+            "bucket_contact_before_entry": true,
+            "invalid_physics": false,
+            "route_failure_reason": "not_retained",
+            "board_contact_episodes": 2,
+            "table_contact_steps": 0,
+            "robot_contact_steps": 0,
+            "floor_contact_steps": 0,
+            "unattributed_contact_steps": 0,
+            "physics_steps": 16320,
+            "scoring_version": "sircus-board-first-native-capture-v4"
+          },
+          "trace": {
+            "relative_file": "native-current/native-0002.npz",
+            "sha256": "80aa2c421a80fb82e547ead3bc62c35c606e12de9925c6606cac8faaa4853e1a",
+            "column": 12,
+            "terminal_tick": 16320,
+            "duration_s": 1.0625,
+            "time_step_s": 6.510416666666667e-05
+          },
+          "flight_measurements": {
+            "first_descending_center_rim_before_nonboard_contact": null,
+            "first_bucket_contact_geometry": {
+              "radial_center_distance_m": 0.08599037629127285,
+              "along_center_error_m": 0.08594423372451969,
+              "ball_center_above_rim_m": 0.03730754387378693,
+              "ball_top_above_rim_m": 0.07480754387378691,
+              "vertical_velocity_before_m_s": -2.534010410308838,
+              "ascending": false,
+              "near_side": false,
+              "scope": "Observed ball center and velocity at first measured bucket-force interval; does not identify a specific bucket wall/rim collider"
+            },
+            "first_robot_contact": null,
+            "board_velocity_comparison": {
+              "predicted_first": [
+                0.27395779079445787,
+                0.4155803078499687,
+                0.5694782337143502
+              ],
+              "measured_first": [
+                0.2753470540046692,
+                0.4107946753501892,
+                0.5643779039382935
+              ],
+              "measured_after_second": [
+                0.4400400221347809,
+                0.6536683440208435,
+                0.21686547994613647
+              ],
+              "scope": "Measured velocities come from original contact interval ends; prediction was frozen before release and models one board rebound."
+            },
+            "first_rebound_prediction_error_m_s": [
+              0.0013892632102113223,
+              -0.00478563249977948,
+              -0.0057389935448250995
+            ]
+          }
+        },
+        "expanded": {
+          "id": "confirmed-seed-test-43-expanded",
+          "settings": {
+            "command_board_center_m": [
+              0.5375497607720809,
+              -0.07163529920850273,
+              0.5245821466070467
+            ],
+            "board_center_m": [
+              0.537549614906311,
+              -0.0716354176402092,
+              0.5245821475982666
+            ],
+            "board_height_m": 0.5245821466070467,
+            "tilt_deg": 12.096248532496396,
+            "drop_gap_m": 0.1550463625106446,
+            "heading_offset_deg": 0.0,
+            "twist_deg": 0.0,
+            "release_ball_center_m": [
+              0.5375497607720809,
+              -0.07163529920850273,
+              0.7171285091176913
+            ],
+            "q10_rad": [
+              -0.13248908519744873,
+              -0.3211371600627899,
+              -1.9346765279769897,
+              2.986467507071211e-06,
+              -1.6135393381118774,
+              -1.0769306421279907
+            ],
+            "q14_rad": [
+              3.2671494483947754,
+              1.4219828844070435,
+              -3.1367247104644775,
+              0.15366028249263763,
+              -1.5625642538070679,
+              5.518784999847412
+            ],
+            "board_normal": [
+              0.12283998727798462,
+              0.16977454721927643,
+              0.9777970314025879
+            ],
+            "board_quaternion_wxyz": [
+              0.45233282446861267,
+              -0.09383274614810944,
+              -0.04792623966932297,
+              -0.8856034874916077
+            ],
+            "board_bucket_distance_m": 0.3689174625167143
+          },
+          "selection": {
+            "proposal_id": "confirmed-seed-test-43-confirmed-seed-menu-021",
+            "proposal_rank": 2,
+            "checked_proposals": 2,
+            "candidate_pool": "neural_checked",
+            "source_id": "placement-aim:postik-test-17-transfer-0077-b0",
+            "source_teacher_id": "fixed35-bouncer-v1:fixed35-bouncer-preserved-fixed35-dev-grid-04-03",
+            "source_setting_key": "6b69954d5658a850585317e540be733b0dc7dc07adf6bf7fbbb23b6c77d00a1b",
+            "source_bucket_xy_m": [
+              0.5266835067764979,
+              -0.24588413372649112
+            ],
+            "source_distance_m": 0.524825258766501,
+            "source_observed_route": [
+              "direct",
+              "direct",
+              "direct"
+            ],
+            "intended_route": "direct",
+            "probabilities": {
+              "setup_probability": 0.8773503870953007,
+              "capture_given_setup_probability": 0.9530263061252185,
+              "capture_probability": 0.836137998590965
+            },
+            "probability_use": "used_for_neural_proposal_order",
+            "probability_scope": "Recomputed from frozen checkpoint and authenticated original pre-IK proposal; not calibrated guarantees",
+            "prediction": {
+              "board_launch_m": [
+                0.5375497607720809,
+                -0.07163529920850273,
+                0.5654904349897166
+              ],
+              "board_velocity_m_s": [
+                0.3046952327928083,
+                0.4211125010399769,
+                1.0115105238516167
+              ],
+              "direct": {
+                "arm_clearance_m": 0.016409297368067347,
+                "rim_clearance_m": -0.11651542562177986,
+                "rim_xy_m": [
+                  0.6596675944995858,
+                  0.0971410413702902
+                ]
+              },
+              "predicted_route": "table",
+              "score_m": 0.007990538214517132,
+              "table": {
+                "arm_clearance_m": 0.016085609604286476,
+                "rim_clearance_m": 0.007990538214517132,
+                "rim_xy_m": [
+                  0.7722403837965107,
+                  0.2527253884418118
+                ]
+              },
+              "table_contact_m": [
+                0.673755077197542,
+                0.11661103772670758,
+                0.0375000000000002
+              ]
+            },
+            "predicted_flight_risk": false,
+            "decision_s": 3.635213016999842,
+            "request_s": 4.7818486139995,
+            "return_reason": "early_good_shot",
+            "adapter": "reference",
+            "added_setting": true,
+            "transfer_fraction": 0.0
+          },
+          "outcome": {
+            "capture": true,
+            "route_success": true,
+            "route_class": "direct",
+            "board_first_confirmed": true,
+            "board_first_status": "board_first_confirmed",
+            "first_board_contact_start_s": 0.17584635416666666,
+            "first_board_rebound_s": 0.17766927083333334,
+            "whole_ball_entry": true,
+            "first_mouth_passage_time_s": 0.6597005208333333,
+            "whole_ball_entry_time_s": 0.6597005208333333,
+            "capture_time_s": 1.9626953125,
+            "max_retention_s": 1.0,
+            "retention_resets": 1,
+            "exited_after_entry": true,
+            "closest_opening_distance_m": 0.01910762811751546,
+            "minimum_mouth_clearance_mm": 42.16257548146501,
+            "rim_band_contact": true,
+            "bucket_contact_before_entry": false,
+            "invalid_physics": false,
+            "route_failure_reason": null,
+            "board_contact_episodes": 2,
+            "table_contact_steps": 0,
+            "robot_contact_steps": 0,
+            "floor_contact_steps": 0,
+            "unattributed_contact_steps": 0,
+            "physics_steps": 30147,
+            "scoring_version": "sircus-board-first-native-capture-v4"
+          },
+          "trace": {
+            "relative_file": "native-expanded/native-0002.npz",
+            "sha256": "0e4e973ade3502ca1fffa5579579bf63bb684f8d06a012a63b7e505e9174778d",
+            "column": 12,
+            "terminal_tick": 30147,
+            "duration_s": 1.9626953125,
+            "time_step_s": 6.510416666666667e-05
+          },
+          "flight_measurements": {
+            "first_descending_center_rim_before_nonboard_contact": {
+              "time_s": 0.645843971704866,
+              "interval_start_tick": 9920,
+              "alpha": 0.16340538674035465,
+              "position_m": [
+                0.7596867680549622,
+                0.2294401228427887,
+                0.18299999833106995
+              ],
+              "along_error_m": 0.005220420301052029,
+              "lateral_error_m": -0.0034791878118082976,
+              "radial_error_m": 0.006273558475815106,
+              "aperture_clearance_m": 0.0446203697346634,
+              "previous_nonboard_contact": null
+            },
+            "first_bucket_contact_geometry": {
+              "radial_center_distance_m": 0.04321466158017359,
+              "along_center_error_m": 0.04305134427937278,
+              "ball_center_above_rim_m": -0.09864942896366119,
+              "ball_top_above_rim_m": -0.061149428963661184,
+              "vertical_velocity_before_m_s": -2.9936890602111816,
+              "ascending": false,
+              "near_side": false,
+              "scope": "Observed ball center and velocity at first measured bucket-force interval; does not identify a specific bucket wall/rim collider"
+            },
+            "first_robot_contact": null,
+            "board_velocity_comparison": {
+              "predicted_first": [
+                0.3046952327928083,
+                0.4211125010399769,
+                1.0115105238516167
+              ],
+              "measured_first": [
+                0.30834946036338806,
+                0.41458892822265625,
+                1.0240530967712402
+              ],
+              "measured_after_second": [
+                0.641154408454895,
+                0.8722743988037109,
+                -0.3775361478328705
+              ],
+              "scope": "Measured velocities come from original contact interval ends; prediction was frozen before release and models one board rebound."
+            },
+            "first_rebound_prediction_error_m_s": [
+              0.00365422757057976,
+              -0.006523572817320633,
+              0.011903849546210488
+            ]
+          }
+        }
+      }
+    }
+  ]
+}
