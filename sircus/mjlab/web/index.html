@@ -8,6 +8,18 @@
 <p id="savedReplayExplanation" class="fine">Recorded native simulation. Playback runs in your browser.</p><div id="savedReplayMarkers" class="saved-replay-markers" aria-label="Jump to a measured event"></div>
 </section>
 <div class="result" role="status" aria-live="polite"><span class="status-dot" id="resultDot"></span><div><strong id="resultTitle">Waiting for the learning study</strong><p id="resultText">Manual solves unlock after the completed study and frozen-checkpoint evaluation.</p></div></div>
+<section id="boardRecontact" class="results-section fast-planning-section hybrid-miss-section" hidden>
+<p class="eyebrow">SECOND BOARD BOUNCE · PRESERVE THE CHECKED BASELINE</p><h2>Does accounting for a second board bounce choose better shots?</h2>
+<p class="scope-note">Some balls hit the board again after their first rebound. This test forecasts that extra contact and keeps the current planner’s already checked shot available before choosing a replacement. It compares the same saved arm configurations at five previously lost positions and three positions that improved with the added settings.</p>
+<p data-board-recontact="status" class="subtle" role="status"></p><p data-board-recontact="summary" class="scope-note"></p>
+<div data-board-recontact="counts" class="table-wrap" tabindex="0" role="region" aria-label="Three-repeat capture counts by method and development group"></div>
+<p data-board-recontact="selection-summary" class="fine"></p>
+<div data-board-recontact="positions" class="table-wrap" tabindex="0" role="region" aria-label="Capture repeats at each known bucket position"></div>
+<details><summary>What did the correction choose, and why?</summary><div data-board-recontact="cases"></div></details>
+<p data-board-recontact="controls" class="fine"></p><p data-board-recontact="scope" class="fine"></p>
+<p class="fine">Capture requires the first rebound on the board, then the whole ball inside the bucket for one continuous second. Further board, table, rim and robot rebounds remain allowed. Native MuJoCo uses 64 substeps with arms held at checked endpoints. These are new repeats of selected known configurations, not a fresh-position evaluation, full planning-time comparison, driven-arm test or trained-policy update. The interactive planner remains unchanged.</p>
+<details><summary>Frozen choices and independent evidence</summary><p data-board-recontact="proof" class="fine"></p></details>
+</section>
 <section id="confirmedSeedDiagnosis" class="results-section fast-planning-section hybrid-miss-section" hidden>
 <p class="eyebrow">EIGHT CHANGED OUTCOMES · RECORDED FLIGHTS</p><h2>Why did adding successful settings help some shots and hurt others?</h2>
 <p class="scope-note">A saved setting tells us where the board and ball were placed for an earlier capture. The expanded planner can adapt those settings to a new bucket position. Here we compare the actual shots chosen by both planners at the five positions that lost a capture and the three that gained one.</p>
