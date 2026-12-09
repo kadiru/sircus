@@ -89,3 +89,18 @@ test('new acceptance is additive and refreshed without rewriting prior panels or
  assert.equal((app.match(/renderRevisedRuleInteractive\(\$\('revisedRuleInteractive'\), report\?\.revised_rule_interactive\)/g)||[]).length,2);
  assert.doesNotMatch(source.split('// Revised interactive planner: audited HTTP acceptance; never a live control.')[1],/fetch\(|innerHTML|\.drop\(|\.plan\(/);
 });
+
+test('measured route labels support native v4 contacts and historical aliases without losing planner identity',async()=>{
+ const {runInNewContext}=await import('node:vm');
+ const app=readFileSync(new URL('../web/app.js',import.meta.url),'utf8');
+ const source=app.slice(app.indexOf('function interactiveOutcomeLabel('),app.indexOf('function applyResult('));
+ const context={};runInNewContext(source,context);
+ const routes={direct:'Direct capture',table_assisted:'Table-assisted capture',robot_assisted:'Robot-assisted capture',mixed_assisted:'Capture after multiple contact types',other_assisted:'Capture after another contact',table:'Table-assisted capture',arm_assisted_capture:'Robot-assisted capture',flight_miss:'Miss',invalid_physics:'Invalid physics'};
+ for(const [route,label] of Object.entries(routes))assert.equal(context.interactiveOutcomeLabel(route),label);
+ for(const unknown of [null,undefined,'new_unrecognized_route','constructor','__proto__'])assert.equal(context.interactiveOutcomeLabel(unknown),'Outcome unknown');
+ assert.equal(context.interactivePlannerLabel('revised'),'Revised planner');assert.equal(context.interactivePlannerLabel('hybrid'),'Current planner · manual fallback');
+ assert.equal(context.interactivePlannerLabel('classic'),'Original planner');assert.equal(context.interactivePlannerLabel('fast'),'Faster planner');
+ assert.equal(context.interactivePlannerLabel('constructor'),'Physics planner');
+ assert.match(app,/const outcome = interactiveOutcomeLabel\(result.outcome\)/);assert.match(app,/const plannerLabel = interactivePlannerLabel\(result.planner\)/);
+ const doc=readFileSync(new URL('../INTERACTIVE_REVISED.md',import.meta.url),'utf8');assert.match(doc,/\*\*Run one drop\*\*/);assert.doesNotMatch(doc,/\*\*Drop once\*\*/);
+});

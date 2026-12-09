@@ -3,7 +3,7 @@
 Drag the bucket to a valid tabletop position, choose **Revised planner**, and
 press **Plan shot**. The ready preview shows both arm configurations and states
 whether it kept the current checked shot or chose an expanded-library shot.
-Press **Drop once** to simulate that exact preview. A ready setup is not a
+Press **Run one drop** to simulate that exact preview. A ready setup is not a
 capture guarantee. Moving the bucket or changing planner invalidates the old
 preview; plan again before dropping.
 
