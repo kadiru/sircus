@@ -68,7 +68,7 @@ bucket.castShadow = bucket.receiveShadow = true; bucketGroup.add(bucket);
 const bucketBase = new THREE.Mesh(new THREE.CylinderGeometry(.079, .079, .008, 64), material(0xd39a3e));
 bucketBase.rotation.x = Math.PI / 2; bucketBase.position.z = .004; bucketGroup.add(bucketBase);
 let sceneSpec = {}, report = {}, pending = false, activeRequest = null, currentTrajectory = [], playTime = 0, playing = false, pathLine;
-let renderRevisedRuleComparison, renderUncertainFlight, renderBoardRecontact, renderConfirmedSeedDiagnosis, renderConfirmedSeedComparison, renderPlacementAim, renderRemainingTwo, renderNearbyFour, renderCheckedAlternatives, renderPostikRanker, renderPreservedShot, renderApproachComparison, renderBucketApproach, renderExpandedSelectorReplays, expandedSelectorReplayAssets, renderExpandedSelector, renderBoardFirst, physics = null, physicsViewerResult, physicsProgress, savedPhysicsRecordings, clearanceExpansionSummary, neuralShotSummary, planningBudgetSummary, fastPlanningSummary, interactiveFastAcceptanceSummary, armCheckSpeedSummary, directPathFirstSummary, stalledReferenceSummary, hybridMissCorrectionSummary, boardPoseRecoverySummary, boardFallbackSummary, guardedBoardFallbackSummary, parallelBoardSummary, nearbyShotTransferSummary, remainingLinkClearanceSummary, clearShotRangeSummary, physicsSceneActive = false, physicsViewKey = '';
+let renderRevisedRuleInteractive, renderRevisedRuleComparison, renderUncertainFlight, renderBoardRecontact, renderConfirmedSeedDiagnosis, renderConfirmedSeedComparison, renderPlacementAim, renderRemainingTwo, renderNearbyFour, renderCheckedAlternatives, renderPostikRanker, renderPreservedShot, renderApproachComparison, renderBucketApproach, renderExpandedSelectorReplays, expandedSelectorReplayAssets, renderExpandedSelector, renderBoardFirst, physics = null, physicsViewerResult, physicsProgress, physicsPlannerHelp, physicsPreviewExplanation, savedPhysicsRecordings, clearanceExpansionSummary, neuralShotSummary, planningBudgetSummary, fastPlanningSummary, interactiveFastAcceptanceSummary, armCheckSpeedSummary, directPathFirstSummary, stalledReferenceSummary, hybridMissCorrectionSummary, boardPoseRecoverySummary, boardFallbackSummary, guardedBoardFallbackSummary, parallelBoardSummary, nearbyShotTransferSummary, remainingLinkClearanceSummary, clearShotRangeSummary, physicsSceneActive = false, physicsViewKey = '';
 let savedReplayRows = [], savedReplaySignature = '';
 const physicsSelected = () => $('mode').value === 'physics' && physics?.available === true;
 let methodChosen = false, farmSignature = '', gridStudySignature = '', benchmarkSignature = '';
@@ -1054,6 +1054,7 @@ async function loadStatus() {
     showRemainingLinkClearance();
     showClearShotRange();
     if (renderBoardFirst) renderBoardFirst($('boardFirstStudy'), report?.board_first_study);
+    if (renderRevisedRuleInteractive) renderRevisedRuleInteractive($('revisedRuleInteractive'), report?.revised_rule_interactive);
     if (renderRevisedRuleComparison) renderRevisedRuleComparison($('revisedRuleComparison'), report?.revised_rule_comparison);
     if (renderUncertainFlight) renderUncertainFlight($('uncertainFlight'), report?.uncertain_flight);
     if (renderBoardRecontact) renderBoardRecontact($('boardRecontact'), report?.board_recontact);
@@ -2013,10 +2014,8 @@ function updatePhysics(snapshot) {
     }));
   }
   select.value = physics.planner;
-  $('physicsPlannerHelp').textContent = physics.planner === 'fast'
-    ? 'Returns a checked shot early when possible. The ~30 s decision budget excludes worker startup, queue waits and result checks. No automatic fallback.'
-    : options.advertised ? 'Original wider search. It can take longer. It runs only when you select it and press Plan shot.'
-    : 'This server offers the original planner. Faster planning is not configured here.';
+  $('physicsPlannerHelp').textContent = physicsPlannerHelp(physics.planner, options.advertised);
+  $('physicsSelection').textContent = physicsPreviewExplanation(snapshot);
 
   if (physicsSelected()) {
     if (snapshot.state === 'idle' && $('resultTitle').textContent === 'Waiting for the learning study') {
@@ -2053,6 +2052,7 @@ async function initializePhysics() {
     if (!response.ok || (await response.json()).enabled !== true) return;
     const module = await import('/interactive-physics.mjs');
     physicsViewerResult = module.physicsViewerResult; physicsProgress = module.physicsProgress;
+    physicsPlannerHelp = module.physicsPlannerHelp; physicsPreviewExplanation = module.physicsPreviewExplanation;
     savedPhysicsRecordings = module.savedPhysicsRecordings;
     clearanceExpansionSummary = module.clearanceExpansionSummary;
     neuralShotSummary = module.neuralShotSummary;
@@ -2071,6 +2071,7 @@ async function initializePhysics() {
     remainingLinkClearanceSummary = module.remainingLinkClearanceSummary;
     clearShotRangeSummary = module.clearShotRangeSummary;
     renderBoardFirst = module.renderBoardFirst;
+    renderRevisedRuleInteractive = module.renderRevisedRuleInteractive;
     renderRevisedRuleComparison = module.renderRevisedRuleComparison;
     renderUncertainFlight = module.renderUncertainFlight;
     renderBoardRecontact = module.renderBoardRecontact;
@@ -2106,6 +2107,7 @@ async function initializePhysics() {
     showRemainingLinkClearance();
     showClearShotRange();
     if (renderBoardFirst) renderBoardFirst($('boardFirstStudy'), report?.board_first_study);
+    if (renderRevisedRuleInteractive) renderRevisedRuleInteractive($('revisedRuleInteractive'), report?.revised_rule_interactive);
     if (renderRevisedRuleComparison) renderRevisedRuleComparison($('revisedRuleComparison'), report?.revised_rule_comparison);
     if (renderUncertainFlight) renderUncertainFlight($('uncertainFlight'), report?.uncertain_flight);
     if (renderBoardRecontact) renderBoardRecontact($('boardRecontact'), report?.board_recontact);

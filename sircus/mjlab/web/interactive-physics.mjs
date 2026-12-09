@@ -874,13 +874,46 @@ export function parallelBoardSummary(study) {
 }
 
 export function physicsPlanners(capabilities) {
-  const labels = { hybrid: 'Checked planner · stalled-search fallback', fast: 'Faster planner · ~30 s decision budget', classic: 'Original planner · explicit fallback' };
+  const labels = { revised: 'Revised planner · recommended', hybrid: 'Current planner · manual fallback', fast: 'Faster planner · ~30 s decision budget', classic: 'Original planner · explicit fallback' };
   const ids = Array.isArray(capabilities?.planners)
     ? [...new Set(capabilities.planners.map(row => row?.id).filter(id => Object.hasOwn(labels, id)))] : [];
   const choices = (ids.length ? ids : ['classic']).map(id => ({ id, label: labels[id] }));
   const defaultPlanner = ids.includes(capabilities?.default_planner) ? capabilities.default_planner
     : choices.some(row => row.id === 'classic') ? 'classic' : choices[0].id;
   return { choices, defaultPlanner, advertised: ids.length > 0 };
+}
+/** Human-readable planning guidance. These messages never submit a request. */
+export function physicsPlannerHelp(planner, advertised = true) {
+  if (!advertised) return 'This server offers the original planner. Other planning methods are not configured here.';
+  const help = {
+    revised: 'Checks the current shot and an expanded-library alternative, then predicts which flight to use. The current checked shot remains a fallback. Each search has a 30-second decision budget; startup and waiting can take longer. To use the current planner alone, select Current planner · manual fallback, then press Plan shot.',
+    hybrid: 'Runs the current checked planner alone. This is the manual fallback. Select it, press Plan shot, review both arm poses, then press Run one drop.',
+    fast: 'Returns a checked shot early when possible. The ~30 s decision budget excludes worker startup, queue waits and result checks. No automatic fallback.',
+    classic: 'Original wider search. It can take longer. It runs only when you select it and press Plan shot.',
+  };
+  return help[planner] || 'Select an available planner, then press Plan shot.';
+}
+export function physicsPreviewExplanation(snapshot) {
+  if (!['ready', 'completed'].includes(snapshot?.state)) return '';
+  const value = snapshot.state === 'ready' ? snapshot.preview : snapshot.result;
+  if (snapshot.planner !== 'revised' && value?.planner !== 'revised') return '';
+  const selection = value?.selection || snapshot.preview?.selection;
+  if (!selection) return 'Revised planner. The server did not report which checked shot was selected.';
+  const reasons = {
+    supported_challenger_margin_exceeds_threshold_with_unknown_baseline: 'The current shot’s flight prediction was unresolved; the alternative has a supported prediction with more than 5 mm clearance.',
+    positive_corrected_margin_exceeds_checked_baseline: 'The alternative’s positive predicted clearance exceeds the current shot by more than 5 mm.',
+    preserved_baseline_unknown_prediction: 'The flight comparison was unresolved, so the current checked shot was kept.',
+    preserved_baseline_nonpositive_challenger: 'The alternative did not have positive predicted clearance, so the current checked shot was kept.',
+    preserved_baseline_tie_or_insufficient_improvement: 'The alternative did not improve predicted clearance by more than 5 mm, so the current checked shot was kept.',
+    only_current_checked: 'Only the current search produced a checked shot.',
+    only_expanded_checked: 'Only the expanded search produced a checked shot.',
+    expanded_error_current_fallback: 'The expanded search was unavailable, so the current checked shot was kept.',
+    selection_error_current_fallback: 'The flight comparison was unavailable, so the current checked shot was kept.',
+  };
+  const source = selection.source === 'current' ? 'Current checked shot retained.'
+    : selection.source === 'expanded' ? 'Expanded-library checked shot selected.' : 'Shot source not reported.';
+  const reason = reasons[selection.reason] || 'The server reported a selection without a recognized explanation.';
+  return `${source} ${reason} Preview is a checked pose and flight estimate, not a confirmed capture.`;
 }
 export class InteractivePhysics {
   constructor({
@@ -2531,4 +2564,85 @@ export const {revisedRuleComparisonReady, renderRevisedRuleComparison} = (() => 
     find('proof').textContent=`Report ${raw.provenance.report_sha256}. Independent audit ${raw.provenance.audit_sha256}. Frozen contract ${raw.provenance.contract_sha256}. Evidence manifest ${raw.provenance.manifest_sha256}. Frozen selections ${raw.provenance.selection_sha256}. Confirmed sources ${raw.confirmed_sources_sha256}.`;
   }
   return {revisedRuleComparisonReady:ready,renderRevisedRuleComparison:render};
+})();
+
+// Revised interactive planner: audited HTTP acceptance; never a live control.
+export const {revisedRuleInteractiveReady, renderRevisedRuleInteractive} = (() => {
+  const VERSION='sircus-revised-interactive-display-v1',METHODS=['hybrid','revised'];
+  const labels={hybrid:'Current planner · fallback',revised:'Revised planner'};
+  const integer=v=>Number.isInteger(v)&&v>=0,seconds=v=>Number.isFinite(v)&&v>=0;
+  const hash=v=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v),close=(a,b)=>Number.isFinite(a)&&Math.abs(a-b)<1e-8;
+  const stats=values=>{const a=values.slice().sort((a,b)=>a-b),n=a.length;return n?{samples:n,mean_s:a.reduce((x,y)=>x+y,0)/n,median_s:n%2?a[(n-1)/2]:(a[n/2-1]+a[n/2])/2,p90_s:a[Math.ceil(.9*n)-1],max_s:a[n-1]}:{samples:0};};
+  const timingMatches=(raw,values)=>{const expected=stats(values);return raw&&Object.keys(expected).every(k=>close(raw[k],expected[k]));};
+  function ready(x){
+    if(x?.version!==VERSION||x.status!=='completed'||x.audit_status!=='passed'||x.positions!==10||x.attempts_per_method_per_position!==1
+      ||x.physics_substeps!==64||x.training_performed!==false||x.controls_inherited!==18||x.controls_new!==0
+      ||!integer(x.checks_count)||x.checks_count===0||!integer(x.native_releases)||x.native_releases>20
+      ||!Array.isArray(x.results)||x.results.length!==20||!['report_sha256','audit_sha256','positions_sha256','results_sha256','source_sha256','prior_report_sha256','prior_audit_sha256'].every(k=>hash(x.provenance?.[k])))return false;
+    const ids=new Set(),positions=new Map();
+    for(const r of x.results){
+      if(typeof r.case!=='string'||!METHODS.includes(r.planner)||ids.has(`${r.case}/${r.planner}`)||typeof r.region!=='string'
+        ||!Array.isArray(r.bucket_xy_m)||r.bucket_xy_m.length!==2||!r.bucket_xy_m.every(Number.isFinite)
+        ||!['capture','flight miss','setup refused','invalid physics'].includes(r.outcome)||r.capture!==(r.outcome==='capture')
+        ||!seconds(r.planning_s)||!seconds(r.backend_s)
+        ||!['current','expanded',null].includes(r.source_method)||![null,undefined].includes(r.reason)&&typeof r.reason!=='string')return false;
+      const old=positions.get(r.case),key=JSON.stringify(r.bucket_xy_m);
+      if(old&&old!==key)return false;positions.set(r.case,key);ids.add(`${r.case}/${r.planner}`);
+      if(r.outcome==='setup refused'){if(r.source_method!==null||r.drop_s!==null||r.retention_s!==null||r.route!==null)return false;}
+      else if(!seconds(r.drop_s)||!seconds(r.retention_s)||r.source_method===null||r.planner==='hybrid'&&r.source_method!=='current')return false;
+      if(r.capture&&(r.retention_s<1-1e-12||typeof r.route!=='string'))return false;
+      if(!r.capture&&r.route!==null)return false;
+    }
+    if(positions.size!==10||new Set(positions.values()).size!==10)return false;
+    let releases=0;
+    for(const m of METHODS){
+      const a=x.methods?.[m],rows=x.results.filter(r=>r.planner===m),released=rows.filter(r=>r.outcome!=='setup refused');
+      if(rows.length!==10||!a||a.positions!==10||a.completed!==10||a.failed!==0
+        ||a.captures!==rows.filter(r=>r.capture).length||a.releases!==released.length||a.capture_rate!==a.captures/10
+        ||a.setup_rejections!==10-released.length||a.flight_misses!==rows.filter(r=>r.outcome==='flight miss').length
+        ||a.invalid_physics!==rows.filter(r=>r.outcome==='invalid physics').length
+        ||!timingMatches(a.planning,rows.map(r=>r.planning_s))||!timingMatches(a.backend_request,rows.map(r=>r.backend_s))
+        ||!timingMatches(a.drop,released.map(r=>r.drop_s)))return false;
+      releases+=released.length;
+    }
+    const paired={both:0,current_only:0,revised_only:0,neither:0};
+    for(const id of positions.keys()){const [a,b]=METHODS.map(m=>x.results.find(r=>r.case===id&&r.planner===m).capture);paired[a&&b?'both':a?'current_only':b?'revised_only':'neither']++;}
+    return releases===x.native_releases&&Object.keys(paired).every(k=>x.paired?.[k]===paired[k]);
+  }
+  const cache=new WeakMap();
+  function render(root,raw){
+    root.hidden=raw?.version!==VERSION;if(root.hidden)return;
+    const signature=JSON.stringify(raw);if(cache.get(root)===signature)return;cache.set(root,signature);
+    const find=k=>root.querySelector(`[data-revised-interactive="${k}"]`),doc=root.ownerDocument;
+    for(const k of ['counts','timing','positions'])find(k).replaceChildren();
+    for(const k of ['status','summary','paired','scope','proof'])find(k).textContent='';
+    if(!ready(raw)){find('status').textContent='Interactive acceptance results await a completed independent audit.';return;}
+    const el=(parent,tag,text)=>{const n=doc.createElement(tag);if(text!==undefined)n.textContent=String(text);parent.append(n);return n;};
+    const table=(slot,heads,rows)=>{const t=el(find(slot),'table'),h=el(el(t,'thead'),'tr'),b=el(t,'tbody');heads.forEach(s=>{el(h,'th',s).scope='col';});rows.forEach(row=>{const tr=el(b,'tr');row.forEach((s,i)=>{const c=el(tr,i?'td':'th',s);if(!i)c.scope='row';});});};
+    const fmt=n=>Number.isFinite(n)?n.toFixed(2):'Not measured';
+    find('status').textContent='Interactive API test complete · 10 new bucket positions · independently checked';
+    find('summary').textContent=`The revised planner captured ${raw.methods.revised.captures}/10 first drops; the current fallback captured ${raw.methods.hybrid.captures}/10. Each planner made its own request at each position, then used that exact preview for one drop. No settings were learned from these test drops.`;
+    table('counts',['Result',...METHODS.map(m=>labels[m])],[
+      ['Captures / 10 requested positions',...METHODS.map(m=>`${raw.methods[m].captures} / 10`)],
+      ['No checked setup found',...METHODS.map(m=>raw.methods[m].setup_rejections)],
+      ['Released but not captured',...METHODS.map(m=>raw.methods[m].flight_misses)],
+      ['Invalid simulation (counted as failure)',...METHODS.map(m=>raw.methods[m].invalid_physics)],
+    ]);
+    find('paired').textContent=`Both captured at ${raw.paired.both} positions; revised alone captured at ${raw.paired.revised_only}; current alone at ${raw.paired.current_only}; neither at ${raw.paired.neither}. These are ten integration checks, not proof of capture everywhere on the table.`;
+    table('timing',['Time in seconds',...METHODS.map(m=>labels[m])],[
+      ['Mean HTTP wait for plan',...METHODS.map(m=>fmt(raw.methods[m].planning.mean_s))],
+      ['Median HTTP wait for plan',...METHODS.map(m=>fmt(raw.methods[m].planning.median_s))],
+      ['90th percentile HTTP wait for plan',...METHODS.map(m=>fmt(raw.methods[m].planning.p90_s))],
+      ['Mean server planning time',...METHODS.map(m=>fmt(raw.methods[m].backend_request.mean_s))],
+      ['Mean wait for simulated drop',...METHODS.map(m=>fmt(raw.methods[m].drop.mean_s))],
+    ]);
+    const cases=[...new Set(raw.results.map(r=>r.case))];
+    table('positions',['Bucket X, Y (mm)','Current fallback','Revised planner','Revised shot source','HTTP plan wait · current / revised (s)'],cases.map(id=>{
+      const [a,b]=METHODS.map(m=>raw.results.find(r=>r.case===id&&r.planner===m));
+      return [a.bucket_xy_m.map(n=>(n*1000).toFixed(1)).join(', '),a.outcome,b.outcome,b.source_method==='current'?'Current checked shot':b.source_method==='expanded'?'Expanded-library shot':'No shot',`${fmt(a.planning_s)} / ${fmt(b.planning_s)}`];
+    }));
+    find('scope').textContent=`${raw.native_releases} new drops at 64 substeps. The 18 matched controls belong to the preceding audited benchmark; they were not rerun here. Requests ran sequentially with alternating method order. Revised planning uses two CPU searches, so this is not an equal-compute comparison. Arms stay at checked endpoints during ball flight; no driven-arm motion, camera perception or hardware is tested. The earlier 50-position results and all videos are unchanged.`;
+    find('proof').textContent=`${raw.checks_count.toLocaleString()} independent evidence checks. Report ${raw.provenance.report_sha256}; audit ${raw.provenance.audit_sha256}; frozen positions ${raw.provenance.positions_sha256}; measured results ${raw.provenance.results_sha256}; source ${raw.provenance.source_sha256}.`;
+  }
+  return {revisedRuleInteractiveReady:ready,renderRevisedRuleInteractive:render};
 })();
