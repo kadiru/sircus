@@ -15,6 +15,7 @@ node --test sircus/mjlab/tests/test_preserved_shot_ui.mjs
 node --test sircus/mjlab/tests/test_bucket_approach_ui.mjs
 node --test sircus/mjlab/tests/test_expanded_selector_ui.mjs sircus/mjlab/tests/test_expanded_selector_replay_ui.mjs
 node --test sircus/mjlab/tests/test_placement_aim_ui.mjs
+node --test sircus/mjlab/tests/test_uncertain_flight_ui.mjs
 cd sircus/two-arm
 for test in check_bucket_physics.py check_physics.py check_bucket_native.py check_training_data.py check_guard.py check_capture_scoring.py check_orientation_height.py check_scene_study.py check_published_study.py; do
  "$TEST_PYTHON" "$test"

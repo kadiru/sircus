@@ -8,6 +8,18 @@
 <p id="savedReplayExplanation" class="fine">Recorded native simulation. Playback runs in your browser.</p><div id="savedReplayMarkers" class="saved-replay-markers" aria-label="Jump to a measured event"></div>
 </section>
 <div class="result" role="status" aria-live="polite"><span class="status-dot" id="resultDot"></span><div><strong id="resultTitle">Waiting for the learning study</strong><p id="resultText">Manual solves unlock after the completed study and frozen-checkpoint evaluation.</p></div></div>
+<section id="uncertainFlight" class="results-section fast-planning-section hybrid-miss-section" hidden>
+<p class="eyebrow">UNRESOLVED FLIGHT FORECAST · ONE SELECTION-RULE CHANGE</p><h2>Can a supported alternative recover the two remaining misses?</h2>
+<p class="scope-note">The preceding correction kept the original current-planner shot when either forecast was unresolved. At two known positions that kept a miss even though another checked setting had captured. This test allows the expanded-planner shot when its forecast is supported and its predicted clearance margin exceeds 5 mm. Both original checked settings stay available; an unresolved forecast is not counted as a failed flight.</p>
+<p data-uncertain-flight="status" class="subtle" role="status"></p><p data-uncertain-flight="summary" class="scope-note"></p>
+<div data-uncertain-flight="counts" class="table-wrap" tabindex="0" role="region" aria-label="Captures at two target positions and six preservation positions"></div>
+<p data-uncertain-flight="selection-summary" class="fine"></p>
+<div data-uncertain-flight="positions" class="table-wrap" tabindex="0" role="region" aria-label="Three methods and their checked shot selections at each position"></div>
+<details><summary>What changed in the choice at each position?</summary><div data-uncertain-flight="cases"></div></details>
+<p data-uncertain-flight="controls" class="fine"></p><p data-uncertain-flight="scope" class="fine"></p>
+<p class="fine">Each frozen choice gets three new drops at 64 substeps. Capture requires the first rebound on the board, then the whole ball inside the bucket for one continuous second; later board, table, rim and robot rebounds remain allowed. The unchanged predictor models at most two board contacts and one table contact. Native simulation holds the arms at checked endpoints. No new training, new bucket positions, driven-arm testing, perception or live-planner change.</p>
+<details><summary>Frozen choices and independent evidence</summary><p data-uncertain-flight="proof" class="fine"></p></details>
+</section>
 <section id="boardRecontact" class="results-section fast-planning-section hybrid-miss-section" hidden>
 <p class="eyebrow">SECOND BOARD BOUNCE · PRESERVE THE CHECKED BASELINE</p><h2>Does accounting for a second board bounce choose better shots?</h2>
 <p class="scope-note">Some balls hit the board again after their first rebound. This test forecasts that extra contact and keeps the current planner’s already checked shot available before choosing a replacement. It compares the same saved arm configurations at five previously lost positions and three positions that improved with the added settings.</p>
