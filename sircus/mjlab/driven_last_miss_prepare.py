@@ -8,6 +8,7 @@ import argparse
 import copy
 import itertools
 import json
+import math
 import os
 from pathlib import Path
 
@@ -29,6 +30,25 @@ RULE = dict(
     selection="Every admitted proposal receives one driven drop; no flight prediction selection",
     confirmation="Freeze best audited capture, then three exact fresh repeats, three original controls and nine preserved shots",
 )
+CLEARANCE_RULE = dict(RULE, settings_per_case=22,
+    menu_name="clearance", cartesian_geometries=12,
+    tilt_delta_deg=[2.], drop_gap_delta_m=[.060],
+    twist_deltas_deg=[-90., -45., 45., 90.],
+    perpendicular_board_shift_m=[-.060, .060], shifted_twist_deltas_deg=[-45., 0., 45.],
+    board_height_delta_m=[-.040, .040],
+    seed_families=["original", "teacher"],
+    joint_seed="Original dropper joints; original or historical teacher bouncer joints; height-only entries use original seed",
+    changed="Board in-plane twist, sideways placement or height with explicit IK seeds; closest first-pass tilt/gap held fixed",
+    unchanged="Bucket, native physics, controls, scorer and admission gates; original nine successes unchanged",
+    note="22 preparation attempts at 12 Cartesian geometries; independently prepared seeds may converge to identical joint solutions")
+
+
+def rule_for(menu_name="initial"):
+    if menu_name == "initial":
+        return copy.deepcopy(RULE)
+    if menu_name == "clearance":
+        return copy.deepcopy(CLEARANCE_RULE)
+    raise ValueError("Unknown frozen search menu")
 
 
 def proposal_menu(manifest):
@@ -47,6 +67,45 @@ def proposal_menu(manifest):
             seed_q10=copy.deepcopy(source["selected_q10"]), seed_q14=copy.deepcopy(source["selected_q14"]),
             source_parent_id=source["id"], heading_mode=heading,
             tilt_delta_deg=tilt, drop_gap_delta_m=gap))
+    return proposals
+
+
+def menu_for(manifest, menu_name="initial"):
+    if menu_name == "initial":
+        return proposal_menu(manifest)
+    rule_for(menu_name)
+    validate_manifest(manifest)
+    source = manifest["request"]
+    teacher_q = source["effective_source_hint"]["q14"]
+    if len(teacher_q) != 6 or not all(math.isfinite(v) for v in teacher_q):
+        raise ValueError("A finite six-joint historical bouncer seed is required")
+    dx = source["bucket_xy_m"][0] - source["values"][0]
+    dy = source["bucket_xy_m"][1] - source["values"][1]
+    distance = math.hypot(dx, dy)
+    if distance <= 0:
+        raise ValueError("Board and bucket must have distinct horizontal positions")
+    perpendicular = [-dy / distance, dx / distance]
+    geometries = []
+    for twist in CLEARANCE_RULE["twist_deltas_deg"]:
+        geometries.append((f"twist-{'m' if twist < 0 else 'p'}{int(abs(twist))}", [0., 0., 0.], twist,
+            source["board_heading_offset_deg"], ("original", "teacher")))
+    for shift, twist in itertools.product(CLEARANCE_RULE["perpendicular_board_shift_m"], CLEARANCE_RULE["shifted_twist_deltas_deg"]):
+        tag = f"side-{'m' if shift < 0 else 'p'}60-twist-{'m' if twist < 0 else 'p'}{int(abs(twist))}"
+        geometries.append((tag, [shift * perpendicular[0], shift * perpendicular[1], 0.], twist, 0., ("original", "teacher")))
+    for height in CLEARANCE_RULE["board_height_delta_m"]:
+        geometries.append((f"height-{'m' if height < 0 else 'p'}40", [0., 0., height], 0., 0., ("original",)))
+    proposals = []
+    for tag, displacement, twist, heading, seeds in geometries:
+        for seed in seeds:
+            values = [a + b for a, b in zip(source["values"][:3], displacement)] + [source["values"][3] + 2., source["values"][4] + .060]
+            proposals.append(dict(id=f"last10-clearance-{tag}-{seed}", values=values,
+                bucket_xy_m=copy.deepcopy(source["bucket_xy_m"]), board_heading_offset_deg=heading,
+                board_twist_deg=source["board_twist_deg"] + twist,
+                seed_q10=copy.deepcopy(source["selected_q10"]),
+                seed_q14=copy.deepcopy(source["selected_q14"] if seed == "original" else teacher_q),
+                source_parent_id=source["id"], seed_family=seed, geometry_id=tag,
+                board_shift_m=displacement, twist_delta_deg=twist,
+                tilt_delta_deg=2., drop_gap_delta_m=.060))
     return proposals
 
 
@@ -83,7 +142,7 @@ def make_engine(parent, original, source_proofs, proof_root):
         anchor_source=original, anchor_directory=source_proofs)
 
 
-def prepare(parent_path, recovery_search, recovery_confirmation, evidence_root, output):
+def prepare(parent_path, recovery_search, recovery_confirmation, evidence_root, output, *, menu_name="initial", prior_search=None):
     if os.environ.get("CUDA_VISIBLE_DEVICES") != "":
         raise ValueError("CPU preparation requires CUDA_VISIBLE_DEVICES='' explicitly")
     import torch
@@ -97,6 +156,20 @@ def prepare(parent_path, recovery_search, recovery_confirmation, evidence_root, 
     if output.exists():
         raise ValueError("Refusing to overwrite last-miss evidence")
     parent, bindings = parent_inputs(parent_path)
+    rule = rule_for(menu_name)
+    prior_binding = None
+    if menu_name != "initial":
+        from .driven_last_miss_study import audited_report
+        if prior_search is None:
+            raise ValueError("Follow-up preparation requires the audited initial search")
+        previous, report, _ = audited_report(prior_search)
+        if (previous.get("menu_name", "initial") != "initial" or previous["stage"] != "search"
+                or previous["parent_bindings"] != bindings
+                or any(r["kind"] == "search" and r["audit"]["capture"] for r in report["records"])):
+            raise ValueError("Clearance follow-up requires the unchanged initial search with no captures")
+        prior_binding = recovery_binding(prior_search)
+    elif prior_search is not None:
+        raise ValueError("Initial search cannot carry a follow-up binding")
     recovery_bindings = dict(search=recovery_binding(recovery_search), confirmation=recovery_binding(recovery_confirmation))
     preserved = preserved_sources(parent, bindings, recovery_bindings)
     sources = source_manifest(Path(__file__).resolve().parents[2])
@@ -110,9 +183,9 @@ def prepare(parent_path, recovery_search, recovery_confirmation, evidence_root, 
     if checked != shot["manifest"]:
         raise ValueError("Original case-10 request or proof changed")
     original = checked["request"]
-    menu = proposal_menu(checked)
+    menu = menu_for(checked, menu_name)
     output.mkdir(parents=True, exist_ok=False)
-    atomic(output / "proposals.json", dict(version=VERSION, rule=RULE, cases={CASE: menu}))
+    atomic(output / "proposals.json", dict(version=VERSION, rule=rule, cases={CASE: menu}))
     proof_root = output / "proofs" / CASE
     engine = make_engine(parent, original, source_proofs, proof_root)
     requests, logs = engine.prepare(menu, one_per_setting=True)
@@ -151,16 +224,22 @@ def prepare(parent_path, recovery_search, recovery_confirmation, evidence_root, 
     slots.append(control_slot(shot, "parent-control"))
     preserved_shots = [dict(case=case, manifest=copy.deepcopy(preserved[case])) for case in PRESERVED]
     slots.extend(control_slot(s, "preserved-control") for s in preserved_shots)
+    if menu_name != "initial":
+        for slot in slots:
+            if slot["kind"] != "candidate":
+                slot["id"] = menu_name + "-" + slot["id"]
     contract = {key: copy.deepcopy(parent[key]) for key in ("scene", "assets", "calibration", "identity", "home", "prior")}
     contract.update(version=VERSION, study="driven-last-miss", stage="search", phase="search", physics_substeps=64,
         scoring_version=parent["scoring_version"], required_retention_s=1., later_table_robot_rim_board_contacts_allowed=True,
-        selection="Finite tilt/gap/heading search around the remaining inspected moving-arm miss",
+        selection="Finite " + menu_name + " search around the remaining inspected moving-arm miss",
         scope="Known position development; no model training or generalization claim",
-        rule=RULE, cases=[CASE], preservation_cases=list(PRESERVED), parent_bindings=bindings,
+        rule=rule, menu_name=menu_name, cases=[CASE], preservation_cases=list(PRESERVED), parent_bindings=bindings,
         recovery_bindings=recovery_bindings, shots=slots, motion_protocol=copy.deepcopy(bindings["motion_protocol"]),
         preserved_successes=preserved_shots, source_sha256=sources, asset_hashes=asset_verification["asset_sha256"],
         proposal_sha256=sha(output / "proposals.json"), preparation_sha256=sha(output / "preparation.json"),
         maximum_native_releases=sum(s["admitted"] for s in slots), training_performed=False)
+    if prior_binding is not None:
+        contract["prior_search"] = prior_binding
     contract["fingerprint"] = digest(contract)
     atomic(output / "contract.json", contract)
     return contract
@@ -170,8 +249,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("parent", "recovery-search", "recovery-confirmation", "evidence-root", "output"):
         parser.add_argument("--" + name, type=Path, required=True)
+    parser.add_argument("--menu", choices=("initial", "clearance"), default="initial")
+    parser.add_argument("--prior-search", type=Path)
     args = parser.parse_args()
-    contract = prepare(args.parent, args.recovery_search, args.recovery_confirmation, args.evidence_root, args.output)
+    contract = prepare(args.parent, args.recovery_search, args.recovery_confirmation, args.evidence_root, args.output,
+        menu_name=args.menu, prior_search=args.prior_search)
     print(json.dumps(dict(status="prepared", fingerprint=contract["fingerprint"],
         candidates=sum(s["kind"] == "candidate" for s in contract["shots"]),
         admitted=sum(s["kind"] == "candidate" and s["admitted"] for s in contract["shots"]),

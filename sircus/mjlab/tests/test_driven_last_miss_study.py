@@ -154,7 +154,7 @@ class LastMissEvidenceTests(unittest.TestCase):
             self.assertTrue(study.verify_preparation(root,contract))
             changed=copy.deepcopy(menu);changed["cases"]["10"][0]["values"][4]+=.001
             write(root/"proposals.json",changed);contract["proposal_sha256"]=sha(root/"proposals.json")
-            with self.assertRaisesRegex(ValueError,"eighteen predeclared"):
+            with self.assertRaisesRegex(ValueError,"predeclared case10 menu"):
                 study.verify_preparation(root,contract)
             write(root/"proposals.json",menu);contract["proposal_sha256"]=sha(root/"proposals.json")
             contract["shots"].pop()
@@ -190,6 +190,48 @@ class LastMissEvidenceTests(unittest.TestCase):
 
 
 class LastMissPublicationTests(unittest.TestCase):
+    def test_followup_keeps_earlier_rows_replays_and_binds_prior_search(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory); earlier=root/"initial"; current=root/"clearance"
+            data={}
+            for folder,prefix in ((earlier,"initial-"),(current,"clearance-")):
+                _,_,contract=fixture()
+                for item in contract["shots"]: item["id"]=prefix+item["id"]
+                contract["menu_name"]="initial" if folder==earlier else "clearance"
+                slot=shared.slots(contract)[0]
+                frame=dict(time=0.,link_positions10=[[0.,0.,0.]]*7,link_positions14=[[0.,0.,0.]]*7)
+                row=dict(native_cache_file="driven-flight.npz",native_cache_sha256="b"*64,motion_cache_sha256="c"*64,
+                    motion_trace=dict(released=True,release_time=.25,frames=[frame,dict(frame,time=.25),dict(frame,time=4.25)]),
+                    settle_gate={},approach_duration_s=0.,settling_duration_s=.25)
+                report=dict(version=study.VERSION,records=[dict(slot,row=row,world_index=0,batch="batches/000",
+                    audit=dict(released=True,capture=False,route="not_captured",invalid_physics=False,max_retention_s=0.))])
+                receipt=dict(checks_count=10)
+                if folder==current:
+                    contract["prior_search"]=dict(directory=str(earlier),contract_sha256=sha(earlier/"contract.json"),
+                        report_sha256=sha(earlier/"report.json"),audit_sha256=sha(earlier/"audit.json"))
+                for name,value in (("contract.json",contract),("report.json",report),("audit.json",receipt)):write(folder/name,value)
+                (folder/"batches/000").mkdir(parents=True)
+                np.savez(folder/"batches/000/driven-flight.npz",time_s=np.arange(257)/15360,position_m=np.zeros((257,1,3)))
+                data[folder]=(contract,report,receipt)
+            def load(path):return data[Path(path)]
+            with patch.object(study,"audited_report",side_effect=load),patch.object(shared,"audited_report",side_effect=load):
+                first=study.publish(earlier,root/"public/result.json")
+                saved=root/"public/last-miss-replays/initial-last-search-a.json"
+                previous=saved.read_bytes()
+                combined=study.publish(current,root/"public/result.json",earlier_search=earlier)
+                self.assertEqual([r["id"] for r in combined["results"]],["initial-last-search-a","clearance-last-search-a"])
+                self.assertEqual(len(combined["provenance"]["studies"]),2)
+                self.assertEqual(combined["checks_count"],20)
+                self.assertEqual(saved.read_bytes(),previous)
+                self.assertEqual(combined["results"][0]["replay_sha256"],first["results"][0]["replay_sha256"])
+                index=json.loads((root/"public/last-miss-replays/manifest.json").read_text())
+                self.assertEqual(len(index["replays"]),2)
+                with self.assertRaisesRegex(ValueError,"Supply the bound earlier"):
+                    study.publish(current,root/"public/result.json")
+                data[current][0]["prior_search"]["report_sha256"]="0"*64
+                with self.assertRaisesRegex(ValueError,"artifact changed"):
+                    study.publish(current,root/"public/result.json",earlier_search=earlier)
+
     def test_separate_lazy_payload_keeps_the_old_publisher_defaults(self):
         with tempfile.TemporaryDirectory() as directory:
             root=Path(directory); _,_,contract=fixture();slot=shared.slots(contract)[0]

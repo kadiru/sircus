@@ -129,10 +129,13 @@ def verify_preparation(output, contract):
     menu = read(output / "proposals.json")
     if set(menu["cases"]) != {"10"} or menu["rule"] != contract["rule"]:
         raise ValueError("Frozen case10 proposal scope changed")
-    from .driven_last_miss_prepare import proposal_menu, RULE
+    from .driven_last_miss_prepare import menu_for, rule_for
     original = next(row for row in shared.slots(contract) if row["kind"] == "original")
-    if menu["rule"] != RULE or menu["cases"]["10"] != proposal_menu(original["manifest"]):
-        raise ValueError("Search differs from the eighteen predeclared case10 settings")
+    menu_name = contract.get("menu_name", "initial")
+    if menu_name != "initial" and "prior_search" not in contract:
+        raise ValueError("A follow-up menu requires its audited prior-search binding")
+    if menu["rule"] != rule_for(menu_name) or menu["cases"]["10"] != menu_for(original["manifest"], menu_name):
+        raise ValueError("Search differs from the predeclared case10 menu: " + menu_name)
     proposals = {row["id"]: row for row in menu["cases"]["10"]}
     if len(proposals) != len(menu["cases"]["10"]):
         raise ValueError("Duplicate case10 proposal")
@@ -180,6 +183,12 @@ def contract_at(output):
         raise ValueError("Declared preservation bank differs from the nine proven recipes")
     if contract["stage"] == "search":
         verify_preparation(output, contract)
+        if "prior_search" in contract:
+            earlier = Path(contract["prior_search"]["directory"])
+            if earlier.resolve() == Path(output).resolve():
+                raise ValueError("A follow-up search cannot refer to itself")
+            prior, prior_report, _ = shared.audited_report(earlier)
+            verify_earlier_association(earlier, prior, prior_report, contract)
     else:
         search = Path(contract["confirmation_from"]["directory"])
         if search.resolve() == Path(output).resolve():
@@ -262,6 +271,9 @@ def verify_confirmation_association(search, search_contract, search_report, conf
                 "parent_bindings", "recovery_bindings", "preserved_successes", "cases"):
         if confirmation[key] != search_contract[key]:
             raise ValueError("Confirmation changed frozen experiment context: " + key)
+    for key in ("menu_name", "prior_search"):
+        if confirmation.get(key) != search_contract.get(key):
+            raise ValueError("Confirmation changed search-pass provenance: " + key)
     if confirmation["confirmation_rule"] != CONFIRMATION_RULE:
         raise ValueError("Case10 confirmation winner/repeat rule changed")
     winners = select_winners(search_report["records"])
@@ -289,8 +301,33 @@ def verify_confirmation_association(search, search_contract, search_report, conf
     return True
 
 
-def publish(output, destination, confirmation=None):
-    audited_report(output)
+def verify_earlier_association(earlier, prior, report, current):
+    """Keep the inspected first search bound to its explicit follow-up pass."""
+    if prior["stage"] != "search" or current["stage"] != "search" or report["version"] != VERSION:
+        raise ValueError("Two audited case10 searches are required")
+    binding = current.get("prior_search")
+    if not binding or Path(binding["directory"]).resolve() != Path(earlier).resolve():
+        raise ValueError("Follow-up does not identify this earlier search")
+    for key, name in (("contract_sha256", "contract.json"), ("report_sha256", "report.json"), ("audit_sha256", "audit.json")):
+        if binding.get(key) != sha(Path(earlier) / name):
+            raise ValueError("Earlier search artifact changed: " + name)
+    for key in ("scene", "assets", "home", "prior", "calibration", "identity", "physics_substeps", "motion_protocol",
+                "parent_bindings", "recovery_bindings", "preserved_successes", "cases"):
+        if prior[key] != current[key]:
+            raise ValueError("Follow-up changed shared experiment context: " + key)
+    old = {r["id"] for r in shared.slots(prior)}
+    if old & {r["id"] for r in shared.slots(current)}:
+        raise ValueError("Search passes must use distinct trial IDs, including controls")
+    return True
+
+
+def publish(output, destination, confirmation=None, earlier_search=None):
+    contract, _, _ = audited_report(output)
+    if (earlier_search is None) != ("prior_search" not in contract):
+        raise ValueError("Supply the bound earlier search when publishing a follow-up")
+    if earlier_search is not None:
+        prior, report, _ = audited_report(earlier_search)
+        verify_earlier_association(earlier_search, prior, report, contract)
     if confirmation is not None:
         audited_report(confirmation)
     return shared.publish(output, destination, confirmation, cases=CASES,
@@ -298,6 +335,8 @@ def publish(output, destination, confirmation=None):
         replay_endpoint="/api/driven-last-miss-replays/",
         replay_manifest_version="sircus-driven-last-miss-replay-manifest-v1",
         association_verifier=verify_confirmation_association,
+        earlier_searches=() if earlier_search is None else (earlier_search,),
+        earlier_association_verifier=verify_earlier_association,
         metadata=dict(target_cases=list(CASES), preservation_cases=list(PRESERVED)))
 
 
@@ -308,6 +347,7 @@ def main():
     parser.add_argument("--wait-s", type=int, default=300)
     parser.add_argument("--batch-size", type=int, default=32)
     parser.add_argument("--confirmation", type=Path)
+    parser.add_argument("--earlier-search", type=Path)
     parser.add_argument("--display", type=Path)
     args = parser.parse_args()
     if args.phase == "run":
@@ -322,7 +362,7 @@ def main():
     else:
         if args.display is None:
             parser.error("--display is required")
-        publish(args.output, args.display, args.confirmation)
+        publish(args.output, args.display, args.confirmation, args.earlier_search)
 
 
 if __name__ == "__main__":

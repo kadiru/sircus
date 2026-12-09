@@ -42,6 +42,34 @@ benchmark. Exact repeats at one timestep do not establish noise robustness.
 The ball uses an idealized gripper attachment during approach; grasp and pickup
 mechanics, perception and physical hardware are not tested.
 
+## Separately frozen clearance follow-up
+
+The first pass completed with **0/18 new captures**, the original miss **0/1**,
+and all nine unchanged successes **9/9**. All 28 attempts released; the independent
+audit passed **42,408 checks** with no invalid physics. Every new shot still hit
+board-arm link 3. These failures remain in the published evidence.
+
+The follow-up holds tilt at **20.857°** and gap at **254.983 mm**, taken from the
+closest first-pass miss. It requests **22 preparation attempts at 12 Cartesian
+geometries**:
+
+- At the original board center, rotate the board within its own plane by
+  −90/−45/+45/+90° relative to the original twist. Use both original and historical
+  teacher bouncer-joint seeds: eight attempts.
+- Shift the board and release point ±60 mm perpendicular to the original
+  board-to-bucket direction, aim toward the bucket, and vary in-plane twist by
+  −45/0/+45°. Try both bouncer seeds: twelve attempts.
+- Move board and release point ±40 mm vertically, aiming toward the bucket with
+  original twist and original joint seed: two attempts.
+
+All attempts retain the original dropper joint seed. Different seeds can converge
+to the same joint solution; these are preparation attempts, not a claim of 22
+distinct physical postures. Each admitted setting gets fresh endpoint and complete
+path checks. The original miss and nine unchanged successes are included again,
+giving at most 32 releases. The original 18 outcomes do not guide winner selection
+because none captured. Confirmation uses the same frozen ranking and 15-attempt
+protocol. No collision or scoring rule is relaxed.
+
 ## Reproduction
 
 Use a separate source checkout with the pinned mjlab environment and existing
@@ -78,6 +106,15 @@ CUDA_VISIBLE_DEVICES='' "$SIRCUS_PY" -m sircus.mjlab.driven_last_miss_study \
   --confirmation "$SIRCUS_OUTPUT/confirmation" \
   --display "$SIRCUS_OUTPUT/display/last-miss.json"
 ```
+
+For the recorded follow-up, first run the initial preparation, execution and audit
+above. Prepare a new directory with the same input arguments plus
+`--menu clearance --prior-search "$SIRCUS_OUTPUT/search"`, using
+`--output "$SIRCUS_OUTPUT/search-clearance"`. Run and audit that directory; freeze
+and run its confirmation only after selecting an audited capture. Publication
+then uses `--output "$SIRCUS_OUTPUT/search-clearance"`
+`--earlier-search "$SIRCUS_OUTPUT/search"` and the new confirmation directory.
+The exporter retains both searches, every original control and all replay hashes.
 
 Only native `run` phases acquire the existing exclusive GPU lease and use the
 4090. Other phases explicitly hide CUDA. Do not stop another workload to acquire

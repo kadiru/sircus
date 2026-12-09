@@ -11,12 +11,37 @@ from sircus.mjlab.tests.test_driven_recovery_prepare import manifest
 def original():
     result = manifest()
     result["request"].update(id="immutable-case10", values=[.6102, -.1268, .4462, 18.8568, .195],
-        bucket_xy_m=[1.1648, .1342], board_heading_offset_deg=2.9173, board_twist_deg=8.1621)
+        bucket_xy_m=[1.1648, .1342], board_heading_offset_deg=2.9173, board_twist_deg=8.1621,
+        effective_source_hint={"q14": [.2, -.4, .6, -.8, 1., -1.2]})
     result["fingerprint"] = digest({k: v for k, v in result.items() if k != "fingerprint"})
     return result
 
 
 class LastMissProposalTests(unittest.TestCase):
+    def test_clearance_menu_changes_geometry_and_authentic_seed_without_moving_bucket(self):
+        source = original()
+        before = copy.deepcopy(source)
+        menu = prepare.menu_for(source, "clearance")
+        self.assertEqual(len(menu), 22)
+        self.assertEqual(len({p["id"] for p in menu}), 22)
+        self.assertEqual(len({p["geometry_id"] for p in menu}), 12)
+        for proposal in menu:
+            self.assertRegex(proposal["id"] + "-b0", r"^[a-z0-9][a-z0-9-]{0,79}$")
+            self.assertEqual(proposal["bucket_xy_m"], source["request"]["bucket_xy_m"])
+            self.assertEqual(proposal["values"][3:], [20.8568, .255])
+            expected = source["request"]["selected_q14"] if proposal["seed_family"] == "original" else source["request"]["effective_source_hint"]["q14"]
+            self.assertEqual(proposal["seed_q14"], expected)
+            if proposal["geometry_id"].startswith("side"):
+                delta = proposal["board_shift_m"]
+                dx, dy = [b - a for a, b in zip(source["request"]["values"][:2], proposal["bucket_xy_m"])]
+                self.assertAlmostEqual(delta[0] * dx + delta[1] * dy, 0.)
+                self.assertAlmostEqual((delta[0]**2 + delta[1]**2)**.5, .060)
+                self.assertEqual(proposal["board_heading_offset_deg"], 0.)
+        self.assertEqual(source, before)
+        self.assertEqual(prepare.menu_for(source), prepare.proposal_menu(source))
+        with self.assertRaises(ValueError):
+            prepare.menu_for(source, "unbounded")
+
     def test_menu_is_exact_and_keeps_bucket_board_center_and_twist(self):
         source = original()
         before = copy.deepcopy(source)

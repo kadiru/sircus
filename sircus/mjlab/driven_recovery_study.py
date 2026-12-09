@@ -403,19 +403,32 @@ def publish(output, destination, confirmation=None, *, cases=("04", "06"),
             display_version=DISPLAY_VERSION, replay_subdir="recovery-replays",
             replay_endpoint="/api/driven-recovery-replays/",
             replay_manifest_version="sircus-driven-recovery-replay-manifest-v1",
-            association_verifier=None, metadata=None):
+            association_verifier=None, metadata=None, earlier_searches=(),
+            earlier_association_verifier=None):
     output, destination = Path(output), Path(destination)
-    sources = [output] + ([Path(confirmation)] if confirmation is not None else [])
+    earlier_searches = tuple(Path(path) for path in earlier_searches)
+    sources = list(earlier_searches) + [output] + ([Path(confirmation)] if confirmation is not None else [])
+    if len({path.resolve() for path in sources}) != len(sources):
+        raise ValueError("Published study directories must be distinct")
+    if earlier_searches and earlier_association_verifier is None:
+        raise ValueError("Earlier search publication needs an explicit provenance verifier")
     replay_dir = destination.parent / replay_subdir
     replay_dir.mkdir(parents=True, exist_ok=True)
     replay_manifest, results, combined, provenance, total_checks = {}, [], [], [], 0
     search_contract = search_report = None
+    previous = []
     for directory in sources:
         contract, report, receipt = audited_report(directory)
-        if search_contract is None:
+        if directory in earlier_searches:
+            if contract["stage"] != "search":
+                raise ValueError("Earlier records must come from an audited search")
+            previous.append((directory, contract, report))
+        elif directory == output:
             if contract["stage"] != "search":
                 raise ValueError("The primary publication must be a search study")
             search_contract, search_report = contract, report
+            for prior in previous:
+                earlier_association_verifier(*prior, contract)
         else:
             (association_verifier or verify_confirmation_association)(output, search_contract, search_report, contract)
         total_checks += receipt["checks_count"]
