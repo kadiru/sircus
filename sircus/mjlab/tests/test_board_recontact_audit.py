@@ -1,5 +1,6 @@
 """Independent schedule, accounting and immutable-preflight binding checks."""
 from copy import deepcopy
+import importlib.util
 import json
 from pathlib import Path
 import tempfile
@@ -7,11 +8,14 @@ from types import SimpleNamespace
 import unittest
 
 from sircus.mjlab import board_recontact_audit as audit
-from sircus.mjlab import board_recontact_study as study
+HAVE_TORCH = importlib.util.find_spec("torch") is not None
+if HAVE_TORCH:
+    from sircus.mjlab import board_recontact_study as study
 from sircus.mjlab.benchmark_verify import Checks,EvidenceError,digest,sha
 from sircus.mjlab.tests.test_board_recontact_study import experiment,observed
 
 
+@unittest.skipUnless(HAVE_TORCH, "Existing native study imports require PyTorch; covered in pinned Ubuntu environment")
 class BoardRecontactAuditTests(unittest.TestCase):
     def test_schedule_independently_matches_producer_and_accounts_all_worlds(self):
         _,_,slots=experiment()

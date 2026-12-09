@@ -21,6 +21,9 @@ METHODS = ('current', 'expanded', 'corrected')
 IDS = tuple('confirmed-seed-test-'+n for n in ('03','25','27','28','32','34','38','43'))
 LOSSES = frozenset('confirmed-seed-test-'+n for n in ('03','25','27','28','38'))
 ROUTES = ('direct','table_assisted','robot_assisted','mixed_assisted','other_assisted')
+# Native and independent scalar scoring already require continuous one-second
+# retention. Allow only binary floating-point rounding when displaying that proof.
+RETENTION_ROUNDOFF_S = 1e-12
 
 
 def require(condition, message):
@@ -147,7 +150,7 @@ def compose(study, audit_path):
                         'Independently scored native64 repeat required')
                 if score['route_success']:
                     require(not score['invalid_physics'] and score.get('whole_ball_entry') is True
-                            and finite(score.get('max_retention_s')) and score['max_retention_s']>=1.
+                            and finite(score.get('max_retention_s')) and score['max_retention_s']>=1.-RETENTION_ROUNDOFF_S
                             and score.get('route_class') in ROUTES, 'Capture needs valid whole-ball one-second retention')
             scores=[r['board_first_score'] for r in recorded]
             case['methods'][method]=dict(attempts=3,captures=sum(s['route_success'] for s in scores),

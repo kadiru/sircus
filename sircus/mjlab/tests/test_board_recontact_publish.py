@@ -1,14 +1,18 @@
 """Final UI counts require complete frozen choices and native repeat evidence."""
 import copy
+import importlib.util
 import json
 from pathlib import Path
 import tempfile
 import unittest
 from sircus.mjlab import board_recontact_publish as pub
-from sircus.mjlab.board_recontact_study import slots_for_selections,summarize
+HAVE_TORCH = importlib.util.find_spec("torch") is not None
+if HAVE_TORCH:
+    from sircus.mjlab.board_recontact_study import slots_for_selections,summarize
 from sircus.mjlab.benchmark_verify import digest,sha
 
 
+@unittest.skipUnless(HAVE_TORCH, "Existing native study imports require PyTorch; covered in pinned Ubuntu environment")
 class PublishTests(unittest.TestCase):
     def setUp(self):
         self.tmp=tempfile.TemporaryDirectory();self.root=Path(self.tmp.name)
@@ -89,6 +93,18 @@ class PublishTests(unittest.TestCase):
         self.selections[0]['selection']['request']['values'][2]+=.1
         self.write('selection.json',self.selections);self.seal()
         with self.assertRaises(ValueError):pub.compose(self.study,self.audit)
+
+    def test_retention_allows_binary_roundoff_but_not_a_short_capture(self):
+        # A pre-scored one-second interval can subtract to 0.9999999999999998.
+        # This display tolerance must not accept a genuinely shorter interval.
+        for retained, accepted in ((1.-2e-16,True),(1.-1e-6,False)):
+            self.rows[0]['board_first_score']['max_retention_s']=retained
+            self.write_rows();self.seal()
+            if accepted:
+                result=pub.compose(self.study,self.audit)
+                self.assertEqual(result['cases'][0]['methods']['current']['captures'],3)
+            else:
+                with self.assertRaises(ValueError):pub.compose(self.study,self.audit)
 
     def test_original_evidence_and_existing_snapshots_cannot_be_overwritten(self):
         for output in (self.study/'new.json',self.audit):

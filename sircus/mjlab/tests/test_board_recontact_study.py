@@ -1,11 +1,14 @@
 """Matched correction preserves commands, all repeat identities and denominators."""
 from copy import deepcopy
+import importlib.util
 import json
 from pathlib import Path
 import tempfile
 import unittest
 
-from sircus.mjlab import board_recontact_study as study
+HAVE_TORCH = importlib.util.find_spec("torch") is not None
+if HAVE_TORCH:
+    from sircus.mjlab import board_recontact_study as study
 from sircus.mjlab.tests.test_postik_ranker_plan import fixture
 
 
@@ -34,6 +37,7 @@ def observed(slots):
     return rows
 
 
+@unittest.skipUnless(HAVE_TORCH, "Existing native study imports require PyTorch; covered in pinned Ubuntu environment")
 class BoardRecontactStudyTests(unittest.TestCase):
     def test_exact_72_unique_repeats_preserve_every_physical_field(self):
         layouts,selections,slots=experiment()
