@@ -2896,7 +2896,19 @@ export const {drivenRecoveryReady,renderDrivenRecovery}=(()=>{
       const p=row.parameters;el(cell,'span',`${(p.board_center_m[2]*1000).toFixed(1)} mm board · ${p.board_tilt_deg.toFixed(2)}° tilt · ${(p.drop_gap_m*1000).toFixed(1)} mm gap`);
       const details=el(cell,'details');el(details,'summary','Exact requested setup (SI units)');el(details,'pre',JSON.stringify({bucket_xy_m:row.bucket_xy_m,...p},null,2));
     };
-    if(groups.length)table('repeats',['Case / source setting','Fresh captures / repeats','Requested setting'],groups.map(group=>[`${group.rows[0].case} / ${group.id}`,fraction(group.rows),settings(group.rows[0])]));
+    const firstRepeat=records=>[...records].sort((a,b)=>(a.repeat??0)-(b.repeat??0)||a.id.localeCompare(b.id))[0];
+    const replayChoice=(row,label)=>cell=>{
+      if(!row){el(cell,'span','No fresh control recorded');return;}
+      el(cell,'p',`Fresh repeat ${row.repeat} · ${outcome(row)}`);
+      if(typeof onReplay==='function'&&row.replay_url&&drivenReplayPointer(row)){
+        const button=el(cell,'button',label);button.type='button';button.onclick=()=>onReplay({...row,mode:'driven'});
+      }else el(cell,'span','Recording unavailable');
+    };
+    if(groups.length)table('repeats',['Case / source setting','Fresh captures / repeats','Requested setting','Before · unchanged original','After · corrected setting'],groups.map(group=>{
+      const corrected=firstRepeat(group.rows),original=firstRepeat(rows.filter(r=>r.case===corrected.case&&r.kind==='original'&&r.stage==='confirmation'));
+      return [`${corrected.case} / ${group.id}`,fraction(group.rows),settings(corrected),
+        replayChoice(original,original?.released&&!original.capture&&!original.invalid_physics?'Replay original miss':'Replay original control'),replayChoice(corrected,'Replay corrected shot')];
+    }));
     else el(find('repeats'),'p','No fresh repeats are recorded yet. A search capture alone is not repeatability evidence.');
     const preservedPositions=new Set(controls.map(r=>r.case));
     find('controls-summary').textContent=`The seven previously successful positions are a separate preservation check: ${preservedPositions.size}/7 positions tested, ${fraction(controls)} captures across recorded stages. Initial checks: ${fraction(controls.filter(r=>r.stage==='search'))}; fresh checks: ${fraction(controls.filter(r=>r.stage==='confirmation'))}. These drops do not count toward recovery of cases 04 and 06.`;

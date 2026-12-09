@@ -89,3 +89,31 @@ test('seven fresh preservation controls and the additional known miss stay outsi
  const root=panel();renderDrivenRecovery(root,d,()=>{});assert.match(root.slots['controls-summary'].textContent,/7\/7 positions tested, 14 \/ 14 captures.*Initial checks: 7 \/ 7; fresh checks: 7 \/ 7/);
  assert.match(root.slots['known-miss'].textContent,/case 10.*0 \/ 1 captures.*outside the two correction targets/);assert.match(root.slots.summary.textContent,/1\/2 target positions/);
 });
+
+
+test('prominent before/after replays use first fresh repeats, never search or favorable later outcomes',()=>{
+ const d=data(),root=panel(),loaded=[];d.results.reverse();renderDrivenRecovery(root,d,r=>loaded.push(r));
+ assert.deepEqual(loaded,[]);
+ const buttons=walk(root.slots.repeats).filter(n=>n.tagName==='button');
+ assert.equal(buttons.length,4);
+ for(const button of buttons)button.onclick();
+ assert.deepEqual(loaded.map(r=>r.id),['control-06-1','repeat-06-1','control-04-1','repeat-04-1']);
+ assert.ok(loaded.every(r=>r.stage==='confirmation'&&r.mode==='driven'));
+ assert.equal(buttons.filter(b=>b.textContent==='Replay original miss').length,2);
+ assert.equal(buttons.filter(b=>b.textContent==='Replay corrected shot').length,2);
+});
+test('before/after labels disclose a capturing control and withheld corrected release without inventing a miss',()=>{
+ const d=data(),root=panel(),loaded=[];
+ const original=d.results.find(r=>r.id==='control-04-1');original.capture=true;original.retention_s=1;original.outcome='direct';
+ const corrected=d.results.find(r=>r.id==='repeat-04-1');corrected.released=false;corrected.capture=false;corrected.retention_s=0;corrected.outcome='release_blocked';
+ renderDrivenRecovery(root,d,r=>loaded.push(r));
+ const buttons=walk(root.slots.repeats).filter(n=>n.tagName==='button');
+ assert.equal(buttons[0].textContent,'Replay original control');buttons[1].onclick();assert.equal(loaded[0].id,'repeat-04-1');
+ assert.match(walk(root.slots.repeats).map(n=>n.textContent).join(' '),/Fresh repeat 1 · Release withheld/);
+});
+test('unavailable first-fresh replay does not substitute another repeat or search recording',()=>{
+ const d=data(),root=panel();d.results.find(r=>r.id==='control-04-1').replay_url=null;
+ renderDrivenRecovery(root,d,()=>{});
+ const nodes=walk(root.slots.repeats);assert.equal(nodes.filter(n=>n.tagName==='button').length,3);
+ assert.ok(nodes.some(n=>n.textContent==='Recording unavailable'));
+});
