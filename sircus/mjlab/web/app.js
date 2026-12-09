@@ -68,7 +68,7 @@ bucket.castShadow = bucket.receiveShadow = true; bucketGroup.add(bucket);
 const bucketBase = new THREE.Mesh(new THREE.CylinderGeometry(.079, .079, .008, 64), material(0xd39a3e));
 bucketBase.rotation.x = Math.PI / 2; bucketBase.position.z = .004; bucketGroup.add(bucketBase);
 let sceneSpec = {}, report = {}, pending = false, activeRequest = null, currentTrajectory = [], playTime = 0, playing = false, pathLine;
-let renderRevisedRuleComparison, renderUncertainFlight, renderBoardRecontact, renderConfirmedSeedDiagnosis, renderConfirmedSeedComparison, renderPlacementAim, renderRemainingTwo, renderNearbyFour, renderCheckedAlternatives, renderPostikRanker, renderPreservedShot, renderApproachComparison, renderBucketApproach, renderExpandedSelectorReplays, expandedSelectorReplayAssets, renderExpandedSelector, renderBoardFirst, physics = null, physicsViewerResult, physicsProgress, savedPhysicsRecordings, clearanceExpansionSummary, neuralShotSummary, planningBudgetSummary, fastPlanningSummary, interactiveFastAcceptanceSummary, armCheckSpeedSummary, directPathFirstSummary, stalledReferenceSummary, hybridMissCorrectionSummary, boardPoseRecoverySummary, boardFallbackSummary, guardedBoardFallbackSummary, parallelBoardSummary, nearbyShotTransferSummary, remainingLinkClearanceSummary, clearShotRangeSummary, physicsSceneActive = false, physicsViewKey = '';
+let renderRevisedRuleInteractive, renderRevisedRuleComparison, renderUncertainFlight, renderBoardRecontact, renderConfirmedSeedDiagnosis, renderConfirmedSeedComparison, renderPlacementAim, renderRemainingTwo, renderNearbyFour, renderCheckedAlternatives, renderPostikRanker, renderPreservedShot, renderApproachComparison, renderBucketApproach, renderExpandedSelectorReplays, expandedSelectorReplayAssets, renderExpandedSelector, renderBoardFirst, physics = null, physicsViewerResult, physicsProgress, physicsPlannerHelp, physicsPreviewExplanation, savedPhysicsRecordings, clearanceExpansionSummary, neuralShotSummary, planningBudgetSummary, fastPlanningSummary, interactiveFastAcceptanceSummary, armCheckSpeedSummary, directPathFirstSummary, stalledReferenceSummary, hybridMissCorrectionSummary, boardPoseRecoverySummary, boardFallbackSummary, guardedBoardFallbackSummary, parallelBoardSummary, nearbyShotTransferSummary, remainingLinkClearanceSummary, clearShotRangeSummary, physicsSceneActive = false, physicsViewKey = '';
 let savedReplayRows = [], savedReplaySignature = '';
 const physicsSelected = () => $('mode').value === 'physics' && physics?.available === true;
 let methodChosen = false, farmSignature = '', gridStudySignature = '', benchmarkSignature = '';
@@ -208,6 +208,20 @@ function addMetrics(pairs, target) {
   for (const [key, value] of pairs) { const dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = key; dd.textContent = String(value); dl.append(dt, dd); }
   target.replaceChildren(dl);
 }
+function interactiveOutcomeLabel(outcome) {
+  const labels = {
+    direct: 'Direct capture',
+    table: 'Table-assisted capture', table_assisted: 'Table-assisted capture',
+    arm_assisted_capture: 'Robot-assisted capture', robot_assisted: 'Robot-assisted capture',
+    mixed_assisted: 'Capture after multiple contact types', other_assisted: 'Capture after another contact',
+    unclassified_capture: 'Capture · route unclassified', flight_miss: 'Miss', invalid_physics: 'Invalid physics',
+  };
+  return Object.hasOwn(labels, outcome) ? labels[outcome] : 'Outcome unknown';
+}
+function interactivePlannerLabel(planner) {
+  const labels = { revised: 'Revised planner', hybrid: 'Current planner · manual fallback', fast: 'Faster planner', classic: 'Original planner' };
+  return Object.hasOwn(labels, planner) ? labels[planner] : 'Physics planner';
+}
 function applyResult(result, { recordedPlayback = false, physicsPreview = false, physicsResult = false } = {}) {
   const config = result.configuration || {}, b = config.board_center, n = config.board_normal;
   if (finiteVector(b, 3)) board.position.fromArray(b);
@@ -244,7 +258,7 @@ function applyResult(result, { recordedPlayback = false, physicsPreview = false,
   if (finiteVector(release, 3)) pairs.push(['Release center Z', `${(release[2] * 1000).toFixed(0)} mm`]);
   for (const [key, label] of [['tilt_deg', 'Board tilt'], ['board_bounces', 'Board bounces'], ['retention_s', 'Retained'], ['quality', 'Entry quality'], ['attempts', 'Native attempts'], ['native_candidate_count', 'Native candidate count'], ['eligible_candidates', 'Eligible candidates']]) if (metrics[key] !== undefined) pairs.push([label, formatMetric(key, metrics[key])]);
   if (physicsPreview || physicsResult) {
-    const outcome = ({ direct: 'Direct capture', table: 'Table-assisted capture', unclassified_capture: 'Capture · route unclassified', arm_assisted_capture: 'Robot-assisted capture', flight_miss: 'Miss', invalid_physics: 'Invalid physics' })[result.outcome] || 'Outcome unknown';
+    const outcome = interactiveOutcomeLabel(result.outcome);
     const label = physicsPreview ? 'Pose preview · no drop run yet' : `${outcome} · measured native simulation`;
     $('sceneOutcome').textContent = label; $('resultTitle').textContent = label;
     $('sceneOutcome').className = `scene-outcome ${physicsPreview ? 'preview' : success ? 'ready' : 'failed'}`;
@@ -253,7 +267,7 @@ function applyResult(result, { recordedPlayback = false, physicsPreview = false,
     $('resultText').textContent = physicsPreview
       ? 'Both planned arm poses, from native forward kinematics. Run one drop to measure the flight.'
       : 'Replay of the measured simulator trajectory. Replay speed changes the display only.';
-    const plannerLabel = result.planner === 'fast' ? 'Faster planner' : result.planner === 'classic' ? 'Original planner' : 'Physics planner';
+    const plannerLabel = interactivePlannerLabel(result.planner);
     pairs.splice(0, pairs.length, ['Method', `${plannerLabel} · endpoint-held`], ['Plan', result.request_id?.slice(0, 12) || '—'], ['Candidate pool', result.candidate_pool || 'Unknown']);
     if (Number.isFinite(result.timing?.planning_wall_s) && result.timing.planning_wall_s >= 0) pairs.push(['Server planning time', `${result.timing.planning_wall_s.toFixed(1)} s`]);
     if (Number.isFinite(config.tilt_deg)) pairs.push(['Board tilt', `${config.tilt_deg.toFixed(1)}°`]);
@@ -1054,6 +1068,7 @@ async function loadStatus() {
     showRemainingLinkClearance();
     showClearShotRange();
     if (renderBoardFirst) renderBoardFirst($('boardFirstStudy'), report?.board_first_study);
+    if (renderRevisedRuleInteractive) renderRevisedRuleInteractive($('revisedRuleInteractive'), report?.revised_rule_interactive);
     if (renderRevisedRuleComparison) renderRevisedRuleComparison($('revisedRuleComparison'), report?.revised_rule_comparison);
     if (renderUncertainFlight) renderUncertainFlight($('uncertainFlight'), report?.uncertain_flight);
     if (renderBoardRecontact) renderBoardRecontact($('boardRecontact'), report?.board_recontact);
@@ -2013,10 +2028,8 @@ function updatePhysics(snapshot) {
     }));
   }
   select.value = physics.planner;
-  $('physicsPlannerHelp').textContent = physics.planner === 'fast'
-    ? 'Returns a checked shot early when possible. The ~30 s decision budget excludes worker startup, queue waits and result checks. No automatic fallback.'
-    : options.advertised ? 'Original wider search. It can take longer. It runs only when you select it and press Plan shot.'
-    : 'This server offers the original planner. Faster planning is not configured here.';
+  $('physicsPlannerHelp').textContent = physicsPlannerHelp(physics.planner, options.advertised);
+  $('physicsSelection').textContent = physicsPreviewExplanation(snapshot);
 
   if (physicsSelected()) {
     if (snapshot.state === 'idle' && $('resultTitle').textContent === 'Waiting for the learning study') {
@@ -2053,6 +2066,7 @@ async function initializePhysics() {
     if (!response.ok || (await response.json()).enabled !== true) return;
     const module = await import('/interactive-physics.mjs');
     physicsViewerResult = module.physicsViewerResult; physicsProgress = module.physicsProgress;
+    physicsPlannerHelp = module.physicsPlannerHelp; physicsPreviewExplanation = module.physicsPreviewExplanation;
     savedPhysicsRecordings = module.savedPhysicsRecordings;
     clearanceExpansionSummary = module.clearanceExpansionSummary;
     neuralShotSummary = module.neuralShotSummary;
@@ -2071,6 +2085,7 @@ async function initializePhysics() {
     remainingLinkClearanceSummary = module.remainingLinkClearanceSummary;
     clearShotRangeSummary = module.clearShotRangeSummary;
     renderBoardFirst = module.renderBoardFirst;
+    renderRevisedRuleInteractive = module.renderRevisedRuleInteractive;
     renderRevisedRuleComparison = module.renderRevisedRuleComparison;
     renderUncertainFlight = module.renderUncertainFlight;
     renderBoardRecontact = module.renderBoardRecontact;
@@ -2106,6 +2121,7 @@ async function initializePhysics() {
     showRemainingLinkClearance();
     showClearShotRange();
     if (renderBoardFirst) renderBoardFirst($('boardFirstStudy'), report?.board_first_study);
+    if (renderRevisedRuleInteractive) renderRevisedRuleInteractive($('revisedRuleInteractive'), report?.revised_rule_interactive);
     if (renderRevisedRuleComparison) renderRevisedRuleComparison($('revisedRuleComparison'), report?.revised_rule_comparison);
     if (renderUncertainFlight) renderUncertainFlight($('uncertainFlight'), report?.uncertain_flight);
     if (renderBoardRecontact) renderBoardRecontact($('boardRecontact'), report?.board_recontact);
