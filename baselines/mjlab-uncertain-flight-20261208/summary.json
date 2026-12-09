@@ -1,0 +1,1365 @@
+{
+  "version": "sircus-uncertain-flight-display-v1",
+  "status": "completed",
+  "audit_status": "passed",
+  "physics_substeps": 64,
+  "positions": 8,
+  "repeats_per_choice": 3,
+  "native_releases": 90,
+  "controls_passed": 18,
+  "frozen_before_test": true,
+  "training_performed": false,
+  "live_default_changed": false,
+  "checks_count": 17410,
+  "parent_summary": {
+    "positions": 50,
+    "current_captures": 41,
+    "expanded_captures": 39
+  },
+  "preceding_summary": {
+    "positions": 8,
+    "releases": 24,
+    "captures": 18,
+    "confirmed_positions": 6
+  },
+  "cases": [
+    {
+      "id": "confirmed-seed-test-03",
+      "bucket_xy_m": [
+        0.3984926441058245,
+        -0.5983382963496479
+      ],
+      "role": "loss",
+      "methods": {
+        "previous": {
+          "source_method": "current",
+          "attempts": 3,
+          "captures": 3,
+          "invalid_physics": 0,
+          "outcomes": [
+            true,
+            true,
+            true
+          ],
+          "routes": [
+            "direct",
+            "direct",
+            "direct"
+          ],
+          "command_sha256": "174615ca0f28640b1f63668886f89ae35adbfbbfe5b4e410809df84b436a9f50",
+          "settings": {
+            "board_center_m": [
+              0.5894256819437184,
+              -0.21010735550912807,
+              0.2820069076117191
+            ],
+            "release_ball_center_m": [
+              0.5894256830215454,
+              -0.21010735630989075,
+              0.6723686456680298
+            ],
+            "tilt_deg": 29.23749041011882,
+            "drop_gap_m": 0.35286172432252216,
+            "heading_offset_deg": 0.0,
+            "twist_deg": 0.0
+          },
+          "release_ids": [
+            "uncertain-flight-confirmed-seed-test-03-previous-r00",
+            "uncertain-flight-confirmed-seed-test-03-previous-r01",
+            "uncertain-flight-confirmed-seed-test-03-previous-r02"
+          ]
+        },
+        "expanded": {
+          "source_method": "expanded",
+          "attempts": 3,
+          "captures": 0,
+          "invalid_physics": 0,
+          "outcomes": [
+            false,
+            false,
+            false
+          ],
+          "routes": [
+            null,
+            null,
+            null
+          ],
+          "command_sha256": "254c9f2da505cbc99857054e2f0fd31a4623fb5f4786c0738febd444cb44e46f",
+          "settings": {
+            "board_center_m": [
+              0.5472970807647751,
+              -0.23860518158315613,
+              0.4445821466070467
+            ],
+            "release_ball_center_m": [
+              0.5472970604896545,
+              -0.23860518634319305,
+              0.6371285319328308
+            ],
+            "tilt_deg": 12.096248532496396,
+            "drop_gap_m": 0.1550463625106446,
+            "heading_offset_deg": 0.0,
+            "twist_deg": 0.0
+          },
+          "release_ids": [
+            "uncertain-flight-confirmed-seed-test-03-expanded-r00",
+            "uncertain-flight-confirmed-seed-test-03-expanded-r01",
+            "uncertain-flight-confirmed-seed-test-03-expanded-r02"
+          ]
+        },
+        "revised": {
+          "source_method": "current",
+          "attempts": 3,
+          "captures": 3,
+          "invalid_physics": 0,
+          "outcomes": [
+            true,
+            true,
+            true
+          ],
+          "routes": [
+            "direct",
+            "direct",
+            "direct"
+          ],
+          "command_sha256": "174615ca0f28640b1f63668886f89ae35adbfbbfe5b4e410809df84b436a9f50",
+          "settings": {
+            "board_center_m": [
+              0.5894256819437184,
+              -0.21010735550912807,
+              0.2820069076117191
+            ],
+            "release_ball_center_m": [
+              0.5894256830215454,
+              -0.21010735630989075,
+              0.6723686456680298
+            ],
+            "tilt_deg": 29.23749041011882,
+            "drop_gap_m": 0.35286172432252216,
+            "heading_offset_deg": 0.0,
+            "twist_deg": 0.0
+          },
+          "release_ids": [
+            "uncertain-flight-confirmed-seed-test-03-revised-r00",
+            "uncertain-flight-confirmed-seed-test-03-revised-r01",
+            "uncertain-flight-confirmed-seed-test-03-revised-r02"
+          ]
+        }
+      },
+      "source_commands": {
+        "current": "174615ca0f28640b1f63668886f89ae35adbfbbfe5b4e410809df84b436a9f50",
+        "expanded": "254c9f2da505cbc99857054e2f0fd31a4623fb5f4786c0738febd444cb44e46f"
+      },
+      "previous_selection": {
+        "chosen_source": "current",
+        "reason": "preserved_baseline_unknown_prediction"
+      },
+      "selection": {
+        "chosen_source": "current",
+        "reason": "preserved_baseline_unknown_prediction",
+        "predictions": {
+          "current": {
+            "old_score_m": 0.01398905904258492,
+            "new_score_m": 0.01398905904258492,
+            "modeled_board_contacts": 1,
+            "supported": true,
+            "uncertainty": [],
+            "route": "direct"
+          },
+          "expanded": {
+            "old_score_m": 0.010867899299152932,
+            "new_score_m": -0.008716266902308256,
+            "modeled_board_contacts": 2,
+            "supported": false,
+            "uncertainty": [
+              "possible_bucket_contact_before_continued_forecast"
+            ],
+            "route": "direct"
+          }
+        }
+      }
+    },
+    {
+      "id": "confirmed-seed-test-25",
+      "bucket_xy_m": [
+        0.15994943260836106,
+        -0.1799322816619615
+      ],
+      "role": "loss",
+      "methods": {
+        "previous": {
+          "source_method": "current",
+          "attempts": 3,
+          "captures": 3,
+          "invalid_physics": 0,
+          "outcomes": [
+            true,
+            true,
+            true
+          ],
+          "routes": [
+            "direct",
+            "direct",
+            "direct"
+          ],
+          "command_sha256": "d4aceb2e723509c83ae6cc0ed78f87e72751203279327ada0db7984efd68b436",
+          "settings": {
+            "board_center_m": [
+              0.5703584554488658,
+              -0.1338232931749887,
+              0.3345948402237091
+            ],
+            "release_ball_center_m": [
+              0.5703584551811218,
+              -0.13382329046726227,
+              0.659190833568573
+            ],
+            "tilt_deg": 32.422363792920535,
+            "drop_gap_m": 0.2870959797324055,
+            "heading_offset_deg": 0.0,
+            "twist_deg": 0.0
+          },
+          "release_ids": [
+            "uncertain-flight-confirmed-seed-test-25-previous-r00",
+            "uncertain-flight-confirmed-seed-test-25-previous-r01",
+            "uncertain-flight-confirmed-seed-test-25-previous-r02"
+          ]
+        },
+        "expanded": {
+          "source_method": "expanded",
+          "attempts": 3,
+          "captures": 0,
+          "invalid_physics": 0,
+          "outcomes": [
+            false,
+            false,
+            false
+          ],
+          "routes": [
+            null,
+            null,
+            null
+          ],
+          "command_sha256": "3df7325887e85100119a3b8e6dc8dc39bb9b8ed9a5ebf8357c62dfba3258e280",
+          "settings": {
+            "board_center_m": [
+              0.5375497607720809,
+              -0.07163529920850273,
+              0.4845821466070467
+            ],
+            "release_ball_center_m": [
+              0.5375497341156006,
+              -0.07163529843091965,
+              0.6771284937858582
+            ],
+            "tilt_deg": 12.096248532496396,
+            "drop_gap_m": 0.1550463625106446,
+            "heading_offset_deg": 0.0,
+            "twist_deg": 0.0
+          },
+          "release_ids": [
+            "uncertain-flight-confirmed-seed-test-25-expanded-r00",
+            "uncertain-flight-confirmed-seed-test-25-expanded-r01",
+            "uncertain-flight-confirmed-seed-test-25-expanded-r02"
+          ]
+        },
+        "revised": {
+          "source_method": "current",
+          "attempts": 3,
+          "captures": 3,
+          "invalid_physics": 0,
+          "outcomes": [
+            true,
+            true,
+            true
+          ],
+          "routes": [
+            "direct",
+            "direct",
+            "direct"
+          ],
+          "command_sha256": "d4aceb2e723509c83ae6cc0ed78f87e72751203279327ada0db7984efd68b436",
+          "settings": {
+            "board_center_m": [
+              0.5703584554488658,
+              -0.1338232931749887,
+              0.3345948402237091
+            ],
+            "release_ball_center_m": [
+              0.5703584551811218,
+              -0.13382329046726227,
+              0.659190833568573
+            ],
+            "tilt_deg": 32.422363792920535,
+            "drop_gap_m": 0.2870959797324055,
+            "heading_offset_deg": 0.0,
+            "twist_deg": 0.0
+          },
+          "release_ids": [
+            "uncertain-flight-confirmed-seed-test-25-revised-r00",
+            "uncertain-flight-confirmed-seed-test-25-revised-r01",
+            "uncertain-flight-confirmed-seed-test-25-revised-r02"
+          ]
+        }
+      },
+      "source_commands": {
+        "current": "d4aceb2e723509c83ae6cc0ed78f87e72751203279327ada0db7984efd68b436",
+        "expanded": "3df7325887e85100119a3b8e6dc8dc39bb9b8ed9a5ebf8357c62dfba3258e280"
+      },
+      "previous_selection": {
+        "chosen_source": "current",
+        "reason": "preserved_baseline_tie_or_insufficient_improvement"
+      },
+      "selection": {
+        "chosen_source": "current",
+        "reason": "preserved_baseline_tie_or_insufficient_improvement",
+        "predictions": {
+          "current": {
+            "old_score_m": 0.016127692022710152,
+            "new_score_m": 0.016127692022710152,
+            "modeled_board_contacts": 1,
+            "supported": true,
+            "uncertainty": [],
+            "route": "direct"
+          },
+          "expanded": {
+            "old_score_m": 0.016202878381842215,
+            "new_score_m": 0.006304991510717374,
+            "modeled_board_contacts": 2,
+            "supported": true,
+            "uncertainty": [],
+            "route": "direct"
+          }
+        }
+      }
+    },
+    {
+      "id": "confirmed-seed-test-27",
+      "bucket_xy_m": [
+        0.41200786208781737,
+        0.016966753076004204
+      ],
+      "role": "loss",
+      "methods": {
+        "previous": {
+          "source_method": "current",
+          "attempts": 3,
+          "captures": 3,
+          "invalid_physics": 0,
+          "outcomes": [
+            true,
+            true,
+            true
+          ],
+          "routes": [
+            "direct",
+            "direct",
+            "direct"
+          ],
+          "command_sha256": "58e5dfff0af3e7ac0e02c9db097ce390e920966a54f2c6a0e25f64041b931491",
+          "settings": {
+            "board_center_m": [
+              0.5651584611839369,
+              -0.05777351114329818,
+              0.27379131648763877
+            ],
+            "release_ball_center_m": [
+              0.565158486366272,
+              -0.05777351185679436,
+              0.39029183983802795
+            ],
+            "tilt_deg": 27.35209184505424,
+            "drop_gap_m": 0.07900050974967088,
+            "heading_offset_deg": 0.0,
+            "twist_deg": 0.0
+          },
+          "release_ids": [
+            "uncertain-flight-confirmed-seed-test-27-previous-r00",
+            "uncertain-flight-confirmed-seed-test-27-previous-r01",
+            "uncertain-flight-confirmed-seed-test-27-previous-r02"
+          ]
+        },
+        "expanded": {
+          "source_method": "expanded",
+          "attempts": 3,
+          "captures": 0,
+          "invalid_physics": 0,
+          "outcomes": [
+            false,
+            false,
+            false
+          ],
+          "routes": [
+            null,
+            null,
+            null
+          ],
+          "command_sha256": "f92d5f44f667462f6f5693fa3dbd69f3cc1f2acebbbf41f7cb09da006342c49b",
+          "settings": {
+            "board_center_m": [
+              0.5375497607720809,
+              -0.07163529920850273,
+              0.4445821466070467
+            ],
+            "release_ball_center_m": [
+              0.5375497341156006,
+              -0.07163529843091965,
+              0.6371285319328308
+            ],
+            "tilt_deg": 12.096248532496396,
+            "drop_gap_m": 0.1550463625106446,
+            "heading_offset_deg": 0.0,
+            "twist_deg": 0.0
+          },
+          "release_ids": [
+            "uncertain-flight-confirmed-seed-test-27-expanded-r00",
+            "uncertain-flight-confirmed-seed-test-27-expanded-r01",
+            "uncertain-flight-confirmed-seed-test-27-expanded-r02"
+          ]
+        },
+        "revised": {
+          "source_method": "current",
+          "attempts": 3,
+          "captures": 3,
+          "invalid_physics": 0,
+          "outcomes": [
+            true,
+            true,
+            true
+          ],
+          "routes": [
+            "direct",
+            "direct",
+            "direct"
+          ],
+          "command_sha256": "58e5dfff0af3e7ac0e02c9db097ce390e920966a54f2c6a0e25f64041b931491",
+          "settings": {
+            "board_center_m": [
+              0.5651584611839369,
+              -0.05777351114329818,
+              0.27379131648763877
+            ],
+            "release_ball_center_m": [
+              0.565158486366272,
+              -0.05777351185679436,
+              0.39029183983802795
+            ],
+            "tilt_deg": 27.35209184505424,
+            "drop_gap_m": 0.07900050974967088,
+            "heading_offset_deg": 0.0,
+            "twist_deg": 0.0
+          },
+          "release_ids": [
+            "uncertain-flight-confirmed-seed-test-27-revised-r00",
+            "uncertain-flight-confirmed-seed-test-27-revised-r01",
+            "uncertain-flight-confirmed-seed-test-27-revised-r02"
+          ]
+        }
+      },
+      "source_commands": {
+        "current": "58e5dfff0af3e7ac0e02c9db097ce390e920966a54f2c6a0e25f64041b931491",
+        "expanded": "f92d5f44f667462f6f5693fa3dbd69f3cc1f2acebbbf41f7cb09da006342c49b"
+      },
+      "previous_selection": {
+        "chosen_source": "current",
+        "reason": "preserved_baseline_unknown_prediction"
+      },
+      "selection": {
+        "chosen_source": "current",
+        "reason": "preserved_baseline_unknown_prediction",
+        "predictions": {
+          "current": {
+            "old_score_m": 0.0077077585888835325,
+            "new_score_m": -0.015211738537203208,
+            "modeled_board_contacts": 2,
+            "supported": false,
+            "uncertainty": [
+              "possible_bucket_contact_before_continued_forecast"
+            ],
+            "route": "direct"
+          },
+          "expanded": {
+            "old_score_m": 0.004002396061223296,
+            "new_score_m": -0.15879581643615168,
+            "modeled_board_contacts": 2,
+            "supported": false,
+            "uncertainty": [
+              "second_table_contact_unmodeled"
+            ],
+            "route": "direct"
+          }
+        }
+      }
+    },
+    {
+      "id": "confirmed-seed-test-28",
+      "bucket_xy_m": [
+        0.5922105420995815,
+        -0.06158185385043388
+      ],
+      "role": "loss",
+      "methods": {
+        "previous": {
+          "source_method": "current",
+          "attempts": 3,
+          "captures": 3,
+          "invalid_physics": 0,
+          "outcomes": [
+            true,
+            true,
+            true
+          ],
+          "routes": [
+            "direct",
+            "direct",
+            "direct"
+          ],
+          "command_sha256": "5d8358b6c694a0745e8ae9513c13e12c7a391dfd35d343c73fd0295cb9784e66",
+          "settings": {
+            "board_center_m": [
+              0.6183147768263193,
+              -0.23212918540830793,
+              0.2744928829292632
+            ],
+            "release_ball_center_m": [
+              0.618314802646637,
+              -0.23212918639183044,
+              0.4040582776069641
+            ],
+            "tilt_deg": 27.621659987423406,
+            "drop_gap_m": 0.09206538514398972,
+            "heading_offset_deg": 0.0,
+            "twist_deg": 0.0
+          },
+          "release_ids": [
+            "uncertain-flight-confirmed-seed-test-28-previous-r00",
+            "uncertain-flight-confirmed-seed-test-28-previous-r01",
+            "uncertain-flight-confirmed-seed-test-28-previous-r02"
+          ]
+        },
+        "expanded": {
+          "source_method": "expanded",
+          "attempts": 3,
+          "captures": 0,
+          "invalid_physics": 0,
+          "outcomes": [
+            false,
+            false,
+            false
+          ],
+          "routes": [
+            null,
+            null,
+            null
+          ],
+          "command_sha256": "f9ea622b89c2946161d8ff795b2c0489ad15c35f71f9d3eecb815b88bcb20ece",
+          "settings": {
+            "board_center_m": [
+              0.570441493886099,
+              0.13710971046853343,
+              0.5489292083577747
+            ],
+            "release_ball_center_m": [
+              0.570441484451294,
+              0.13710971176624298,
+              0.6949718594551086
+            ],
+            "tilt_deg": 16.420743350403466,
+            "drop_gap_m": 0.10854267962097086,
+            "heading_offset_deg": -0.07813326035756063,
+            "twist_deg": -0.16340115207518124
+          },
+          "release_ids": [
+            "uncertain-flight-confirmed-seed-test-28-expanded-r00",
+            "uncertain-flight-confirmed-seed-test-28-expanded-r01",
+            "uncertain-flight-confirmed-seed-test-28-expanded-r02"
+          ]
+        },
+        "revised": {
+          "source_method": "current",
+          "attempts": 3,
+          "captures": 3,
+          "invalid_physics": 0,
+          "outcomes": [
+            true,
+            true,
+            true
+          ],
+          "routes": [
+            "direct",
+            "direct",
+            "direct"
+          ],
+          "command_sha256": "5d8358b6c694a0745e8ae9513c13e12c7a391dfd35d343c73fd0295cb9784e66",
+          "settings": {
+            "board_center_m": [
+              0.6183147768263193,
+              -0.23212918540830793,
+              0.2744928829292632
+            ],
+            "release_ball_center_m": [
+              0.618314802646637,
+              -0.23212918639183044,
+              0.4040582776069641
+            ],
+            "tilt_deg": 27.621659987423406,
+            "drop_gap_m": 0.09206538514398972,
+            "heading_offset_deg": 0.0,
+            "twist_deg": 0.0
+          },
+          "release_ids": [
+            "uncertain-flight-confirmed-seed-test-28-revised-r00",
+            "uncertain-flight-confirmed-seed-test-28-revised-r01",
+            "uncertain-flight-confirmed-seed-test-28-revised-r02"
+          ]
+        }
+      },
+      "source_commands": {
+        "current": "5d8358b6c694a0745e8ae9513c13e12c7a391dfd35d343c73fd0295cb9784e66",
+        "expanded": "f9ea622b89c2946161d8ff795b2c0489ad15c35f71f9d3eecb815b88bcb20ece"
+      },
+      "previous_selection": {
+        "chosen_source": "current",
+        "reason": "preserved_baseline_unknown_prediction"
+      },
+      "selection": {
+        "chosen_source": "current",
+        "reason": "preserved_baseline_unknown_prediction",
+        "predictions": {
+          "current": {
+            "old_score_m": 0.014838910205728698,
+            "new_score_m": 0.014838910205728698,
+            "modeled_board_contacts": 1,
+            "supported": true,
+            "uncertainty": [],
+            "route": "direct"
+          },
+          "expanded": {
+            "old_score_m": 0.017271058426393367,
+            "new_score_m": -0.13755730679026926,
+            "modeled_board_contacts": 2,
+            "supported": false,
+            "uncertainty": [
+              "second_table_contact_unmodeled"
+            ],
+            "route": "direct"
+          }
+        }
+      }
+    },
+    {
+      "id": "confirmed-seed-test-32",
+      "bucket_xy_m": [
+        0.9594816150802981,
+        -0.034277976982636724
+      ],
+      "role": "gained_control",
+      "methods": {
+        "previous": {
+          "source_method": "current",
+          "attempts": 3,
+          "captures": 0,
+          "invalid_physics": 0,
+          "outcomes": [
+            false,
+            false,
+            false
+          ],
+          "routes": [
+            null,
+            null,
+            null
+          ],
+          "command_sha256": "c402da2b498814725fe1b59e5921534b464dcb18eb033a8d534dd1ec2bb33c53",
+          "settings": {
+            "board_center_m": [
+              0.6169014499362502,
+              0.06571134921735247,
+              0.5526091239666261
+            ],
+            "release_ball_center_m": [
+              0.6169014573097229,
+              0.06571134924888611,
+              0.7321128249168396
+            ],
+            "tilt_deg": 19.330081755597877,
+            "drop_gap_m": 0.14200370332536072,
+            "heading_offset_deg": 0.0,
+            "twist_deg": 0.0
+          },
+          "release_ids": [
+            "uncertain-flight-confirmed-seed-test-32-previous-r00",
+            "uncertain-flight-confirmed-seed-test-32-previous-r01",
+            "uncertain-flight-confirmed-seed-test-32-previous-r02"
+          ]
+        },
+        "expanded": {
+          "source_method": "expanded",
+          "attempts": 3,
+          "captures": 3,
+          "invalid_physics": 0,
+          "outcomes": [
+            true,
+            true,
+            true
+          ],
+          "routes": [
+            "direct",
+            "direct",
+            "direct"
+          ],
+          "command_sha256": "0b584ac8559a2eb166db9f3508440083b5f4cc46cdb4408184c89cb0decd2ada",
+          "settings": {
+            "board_center_m": [
+              0.570441493886099,
+              0.13710971046853343,
+              0.5489292083577747
+            ],
+            "release_ball_center_m": [
+              0.570441484451294,
+              0.13710971176624298,
+              0.6949718594551086
+            ],
+            "tilt_deg": 16.420743350403466,
+            "drop_gap_m": 0.10854267962097086,
+            "heading_offset_deg": -0.07813326035756063,
+            "twist_deg": -0.16340115207518124
+          },
+          "release_ids": [
+            "uncertain-flight-confirmed-seed-test-32-expanded-r00",
+            "uncertain-flight-confirmed-seed-test-32-expanded-r01",
+            "uncertain-flight-confirmed-seed-test-32-expanded-r02"
+          ]
+        },
+        "revised": {
+          "source_method": "current",
+          "attempts": 3,
+          "captures": 0,
+          "invalid_physics": 0,
+          "outcomes": [
+            false,
+            false,
+            false
+          ],
+          "routes": [
+            null,
+            null,
+            null
+          ],
+          "command_sha256": "c402da2b498814725fe1b59e5921534b464dcb18eb033a8d534dd1ec2bb33c53",
+          "settings": {
+            "board_center_m": [
+              0.6169014499362502,
+              0.06571134921735247,
+              0.5526091239666261
+            ],
+            "release_ball_center_m": [
+              0.6169014573097229,
+              0.06571134924888611,
+              0.7321128249168396
+            ],
+            "tilt_deg": 19.330081755597877,
+            "drop_gap_m": 0.14200370332536072,
+            "heading_offset_deg": 0.0,
+            "twist_deg": 0.0
+          },
+          "release_ids": [
+            "uncertain-flight-confirmed-seed-test-32-revised-r00",
+            "uncertain-flight-confirmed-seed-test-32-revised-r01",
+            "uncertain-flight-confirmed-seed-test-32-revised-r02"
+          ]
+        }
+      },
+      "source_commands": {
+        "current": "c402da2b498814725fe1b59e5921534b464dcb18eb033a8d534dd1ec2bb33c53",
+        "expanded": "0b584ac8559a2eb166db9f3508440083b5f4cc46cdb4408184c89cb0decd2ada"
+      },
+      "previous_selection": {
+        "chosen_source": "current",
+        "reason": "preserved_baseline_unknown_prediction"
+      },
+      "selection": {
+        "chosen_source": "current",
+        "reason": "preserved_baseline_unknown_prediction",
+        "predictions": {
+          "current": {
+            "old_score_m": -0.03306321455684224,
+            "new_score_m": -0.03306321455684224,
+            "modeled_board_contacts": 1,
+            "supported": false,
+            "uncertainty": [
+              "possible_bucket_contact_before_continued_forecast"
+            ],
+            "route": "direct"
+          },
+          "expanded": {
+            "old_score_m": -0.03235444290603888,
+            "new_score_m": -0.009510319764867645,
+            "modeled_board_contacts": 2,
+            "supported": false,
+            "uncertainty": [
+              "possible_bucket_contact_before_continued_forecast"
+            ],
+            "route": "direct"
+          }
+        }
+      }
+    },
+    {
+      "id": "confirmed-seed-test-34",
+      "bucket_xy_m": [
+        1.1171437788300418,
+        -0.11874874406457636
+      ],
+      "role": "gained_control",
+      "methods": {
+        "previous": {
+          "source_method": "expanded",
+          "attempts": 3,
+          "captures": 3,
+          "invalid_physics": 0,
+          "outcomes": [
+            true,
+            true,
+            true
+          ],
+          "routes": [
+            "table_assisted",
+            "table_assisted",
+            "table_assisted"
+          ],
+          "command_sha256": "277169bb250ad30801ee4c976e193cc91d632477603f7d317173195fbac9b32b",
+          "settings": {
+            "board_center_m": [
+              0.5728208455479491,
+              0.09356547560053605,
+              0.5373382956912272
+            ],
+            "release_ball_center_m": [
+              0.5728208422660828,
+              0.09356547892093658,
+              0.7042617797851562
+            ],
+            "tilt_deg": 22.22951650178294,
+            "drop_gap_m": 0.12942348479286372,
+            "heading_offset_deg": -3.701125371154916,
+            "twist_deg": -0.2661861797032259
+          },
+          "release_ids": [
+            "uncertain-flight-confirmed-seed-test-34-previous-r00",
+            "uncertain-flight-confirmed-seed-test-34-previous-r01",
+            "uncertain-flight-confirmed-seed-test-34-previous-r02"
+          ]
+        },
+        "expanded": {
+          "source_method": "expanded",
+          "attempts": 3,
+          "captures": 3,
+          "invalid_physics": 0,
+          "outcomes": [
+            true,
+            true,
+            true
+          ],
+          "routes": [
+            "table_assisted",
+            "table_assisted",
+            "table_assisted"
+          ],
+          "command_sha256": "277169bb250ad30801ee4c976e193cc91d632477603f7d317173195fbac9b32b",
+          "settings": {
+            "board_center_m": [
+              0.5728208455479491,
+              0.09356547560053605,
+              0.5373382956912272
+            ],
+            "release_ball_center_m": [
+              0.5728208422660828,
+              0.09356547892093658,
+              0.7042617797851562
+            ],
+            "tilt_deg": 22.22951650178294,
+            "drop_gap_m": 0.12942348479286372,
+            "heading_offset_deg": -3.701125371154916,
+            "twist_deg": -0.2661861797032259
+          },
+          "release_ids": [
+            "uncertain-flight-confirmed-seed-test-34-expanded-r00",
+            "uncertain-flight-confirmed-seed-test-34-expanded-r01",
+            "uncertain-flight-confirmed-seed-test-34-expanded-r02"
+          ]
+        },
+        "revised": {
+          "source_method": "expanded",
+          "attempts": 3,
+          "captures": 3,
+          "invalid_physics": 0,
+          "outcomes": [
+            true,
+            true,
+            true
+          ],
+          "routes": [
+            "table_assisted",
+            "table_assisted",
+            "table_assisted"
+          ],
+          "command_sha256": "277169bb250ad30801ee4c976e193cc91d632477603f7d317173195fbac9b32b",
+          "settings": {
+            "board_center_m": [
+              0.5728208455479491,
+              0.09356547560053605,
+              0.5373382956912272
+            ],
+            "release_ball_center_m": [
+              0.5728208422660828,
+              0.09356547892093658,
+              0.7042617797851562
+            ],
+            "tilt_deg": 22.22951650178294,
+            "drop_gap_m": 0.12942348479286372,
+            "heading_offset_deg": -3.701125371154916,
+            "twist_deg": -0.2661861797032259
+          },
+          "release_ids": [
+            "uncertain-flight-confirmed-seed-test-34-revised-r00",
+            "uncertain-flight-confirmed-seed-test-34-revised-r01",
+            "uncertain-flight-confirmed-seed-test-34-revised-r02"
+          ]
+        }
+      },
+      "source_commands": {
+        "current": "648cdb981b57e4b69bf9153f8d2488cddd7a3ae52b03d5eaebe65cde56241d96",
+        "expanded": "277169bb250ad30801ee4c976e193cc91d632477603f7d317173195fbac9b32b"
+      },
+      "previous_selection": {
+        "chosen_source": "expanded",
+        "reason": "positive_corrected_margin_exceeds_checked_baseline"
+      },
+      "selection": {
+        "chosen_source": "expanded",
+        "reason": "positive_corrected_margin_exceeds_checked_baseline",
+        "predictions": {
+          "current": {
+            "old_score_m": -0.00949680136361377,
+            "new_score_m": -0.00949680136361377,
+            "modeled_board_contacts": 1,
+            "supported": true,
+            "uncertainty": [],
+            "route": "table"
+          },
+          "expanded": {
+            "old_score_m": 0.00737129750635384,
+            "new_score_m": 0.00737129750635384,
+            "modeled_board_contacts": 1,
+            "supported": true,
+            "uncertainty": [],
+            "route": "table"
+          }
+        }
+      }
+    },
+    {
+      "id": "confirmed-seed-test-38",
+      "bucket_xy_m": [
+        0.3794859872472064,
+        0.14445036492559096
+      ],
+      "role": "loss",
+      "methods": {
+        "previous": {
+          "source_method": "current",
+          "attempts": 3,
+          "captures": 3,
+          "invalid_physics": 0,
+          "outcomes": [
+            true,
+            true,
+            true
+          ],
+          "routes": [
+            "direct",
+            "direct",
+            "direct"
+          ],
+          "command_sha256": "418a643e8b7c3e9de4a03295d4a846597bd6588df060f6b907be063b1e5caf78",
+          "settings": {
+            "board_center_m": [
+              0.5501489928038752,
+              0.11979539955288233,
+              0.2753516379609424
+            ],
+            "release_ball_center_m": [
+              0.5501489639282227,
+              0.11979539692401886,
+              0.4026440382003784
+            ],
+            "tilt_deg": 27.31493387019493,
+            "drop_gap_m": 0.08979241037525397,
+            "heading_offset_deg": 0.08370652005712031,
+            "twist_deg": -0.059734673951396644
+          },
+          "release_ids": [
+            "uncertain-flight-confirmed-seed-test-38-previous-r00",
+            "uncertain-flight-confirmed-seed-test-38-previous-r01",
+            "uncertain-flight-confirmed-seed-test-38-previous-r02"
+          ]
+        },
+        "expanded": {
+          "source_method": "expanded",
+          "attempts": 3,
+          "captures": 0,
+          "invalid_physics": 0,
+          "outcomes": [
+            false,
+            false,
+            false
+          ],
+          "routes": [
+            null,
+            null,
+            null
+          ],
+          "command_sha256": "b5c1e31d178a1afdeafcd8b92aa144c7e3f158b2841dc828c1c03b493be3a71a",
+          "settings": {
+            "board_center_m": [
+              0.5377937523354661,
+              0.1327891490544633,
+              0.4445821466070467
+            ],
+            "release_ball_center_m": [
+              0.537793755531311,
+              0.13278914988040924,
+              0.6371285319328308
+            ],
+            "tilt_deg": 12.096248532496396,
+            "drop_gap_m": 0.1550463625106446,
+            "heading_offset_deg": 0.0,
+            "twist_deg": 0.0
+          },
+          "release_ids": [
+            "uncertain-flight-confirmed-seed-test-38-expanded-r00",
+            "uncertain-flight-confirmed-seed-test-38-expanded-r01",
+            "uncertain-flight-confirmed-seed-test-38-expanded-r02"
+          ]
+        },
+        "revised": {
+          "source_method": "current",
+          "attempts": 3,
+          "captures": 3,
+          "invalid_physics": 0,
+          "outcomes": [
+            true,
+            true,
+            true
+          ],
+          "routes": [
+            "direct",
+            "direct",
+            "direct"
+          ],
+          "command_sha256": "418a643e8b7c3e9de4a03295d4a846597bd6588df060f6b907be063b1e5caf78",
+          "settings": {
+            "board_center_m": [
+              0.5501489928038752,
+              0.11979539955288233,
+              0.2753516379609424
+            ],
+            "release_ball_center_m": [
+              0.5501489639282227,
+              0.11979539692401886,
+              0.4026440382003784
+            ],
+            "tilt_deg": 27.31493387019493,
+            "drop_gap_m": 0.08979241037525397,
+            "heading_offset_deg": 0.08370652005712031,
+            "twist_deg": -0.059734673951396644
+          },
+          "release_ids": [
+            "uncertain-flight-confirmed-seed-test-38-revised-r00",
+            "uncertain-flight-confirmed-seed-test-38-revised-r01",
+            "uncertain-flight-confirmed-seed-test-38-revised-r02"
+          ]
+        }
+      },
+      "source_commands": {
+        "current": "418a643e8b7c3e9de4a03295d4a846597bd6588df060f6b907be063b1e5caf78",
+        "expanded": "b5c1e31d178a1afdeafcd8b92aa144c7e3f158b2841dc828c1c03b493be3a71a"
+      },
+      "previous_selection": {
+        "chosen_source": "current",
+        "reason": "preserved_baseline_unknown_prediction"
+      },
+      "selection": {
+        "chosen_source": "current",
+        "reason": "preserved_baseline_unknown_prediction",
+        "predictions": {
+          "current": {
+            "old_score_m": 0.013391147915922214,
+            "new_score_m": 0.013391147915922214,
+            "modeled_board_contacts": 1,
+            "supported": true,
+            "uncertainty": [],
+            "route": "direct"
+          },
+          "expanded": {
+            "old_score_m": 0.00907953869228266,
+            "new_score_m": -0.1537152181602928,
+            "modeled_board_contacts": 2,
+            "supported": false,
+            "uncertainty": [
+              "second_table_contact_unmodeled"
+            ],
+            "route": "direct"
+          }
+        }
+      }
+    },
+    {
+      "id": "confirmed-seed-test-43",
+      "bucket_xy_m": [
+        0.7538078461505956,
+        0.2272501883250849
+      ],
+      "role": "gained_control",
+      "methods": {
+        "previous": {
+          "source_method": "current",
+          "attempts": 3,
+          "captures": 0,
+          "invalid_physics": 0,
+          "outcomes": [
+            false,
+            false,
+            false
+          ],
+          "routes": [
+            null,
+            null,
+            null
+          ],
+          "command_sha256": "7cf450f958abb8fa378c92cfb073a60e4685c6b43aaacbb3ab853f4111e1e020",
+          "settings": {
+            "board_center_m": [
+              0.6380829398849589,
+              0.051701266203534296,
+              0.5281947598524562
+            ],
+            "release_ball_center_m": [
+              0.6380829215049744,
+              0.05170126631855965,
+              0.6353538036346436
+            ],
+            "tilt_deg": 18.41333748084996,
+            "drop_gap_m": 0.06965902723272303,
+            "heading_offset_deg": 0.0,
+            "twist_deg": 0.0
+          },
+          "release_ids": [
+            "uncertain-flight-confirmed-seed-test-43-previous-r00",
+            "uncertain-flight-confirmed-seed-test-43-previous-r01",
+            "uncertain-flight-confirmed-seed-test-43-previous-r02"
+          ]
+        },
+        "expanded": {
+          "source_method": "expanded",
+          "attempts": 3,
+          "captures": 3,
+          "invalid_physics": 0,
+          "outcomes": [
+            true,
+            true,
+            true
+          ],
+          "routes": [
+            "direct",
+            "direct",
+            "direct"
+          ],
+          "command_sha256": "ed043961bbfa504eb0798e6038bda6eaba959627d3770a3c10206df886dde475",
+          "settings": {
+            "board_center_m": [
+              0.5375497607720809,
+              -0.07163529920850273,
+              0.5245821466070467
+            ],
+            "release_ball_center_m": [
+              0.5375497341156006,
+              -0.07163529843091965,
+              0.7171285152435303
+            ],
+            "tilt_deg": 12.096248532496396,
+            "drop_gap_m": 0.1550463625106446,
+            "heading_offset_deg": 0.0,
+            "twist_deg": 0.0
+          },
+          "release_ids": [
+            "uncertain-flight-confirmed-seed-test-43-expanded-r00",
+            "uncertain-flight-confirmed-seed-test-43-expanded-r01",
+            "uncertain-flight-confirmed-seed-test-43-expanded-r02"
+          ]
+        },
+        "revised": {
+          "source_method": "expanded",
+          "attempts": 3,
+          "captures": 3,
+          "invalid_physics": 0,
+          "outcomes": [
+            true,
+            true,
+            true
+          ],
+          "routes": [
+            "direct",
+            "direct",
+            "direct"
+          ],
+          "command_sha256": "ed043961bbfa504eb0798e6038bda6eaba959627d3770a3c10206df886dde475",
+          "settings": {
+            "board_center_m": [
+              0.5375497607720809,
+              -0.07163529920850273,
+              0.5245821466070467
+            ],
+            "release_ball_center_m": [
+              0.5375497341156006,
+              -0.07163529843091965,
+              0.7171285152435303
+            ],
+            "tilt_deg": 12.096248532496396,
+            "drop_gap_m": 0.1550463625106446,
+            "heading_offset_deg": 0.0,
+            "twist_deg": 0.0
+          },
+          "release_ids": [
+            "uncertain-flight-confirmed-seed-test-43-revised-r00",
+            "uncertain-flight-confirmed-seed-test-43-revised-r01",
+            "uncertain-flight-confirmed-seed-test-43-revised-r02"
+          ]
+        }
+      },
+      "source_commands": {
+        "current": "7cf450f958abb8fa378c92cfb073a60e4685c6b43aaacbb3ab853f4111e1e020",
+        "expanded": "ed043961bbfa504eb0798e6038bda6eaba959627d3770a3c10206df886dde475"
+      },
+      "previous_selection": {
+        "chosen_source": "current",
+        "reason": "preserved_baseline_unknown_prediction"
+      },
+      "selection": {
+        "chosen_source": "expanded",
+        "reason": "supported_challenger_margin_exceeds_threshold_with_unknown_baseline",
+        "predictions": {
+          "current": {
+            "old_score_m": 0.0021084160927521724,
+            "new_score_m": -0.040684304480899054,
+            "modeled_board_contacts": 2,
+            "supported": false,
+            "uncertainty": [
+              "possible_bucket_contact_before_continued_forecast"
+            ],
+            "route": "direct"
+          },
+          "expanded": {
+            "old_score_m": 0.007990538214517132,
+            "new_score_m": 0.01812734361274124,
+            "modeled_board_contacts": 2,
+            "supported": true,
+            "uncertainty": [],
+            "route": "direct"
+          }
+        }
+      }
+    }
+  ],
+  "provenance": {
+    "report_sha256": "0898bd9c4fdc962122b8a61062f665302f393205ac641fe11955a4f2b735e182",
+    "audit_sha256": "0e45fff4da1b7d061b7bdf2a77aded56528b81a3e9952cc6238fca49865eb4a2",
+    "contract_sha256": "04bd85c8af19b6004a817fa9ff7b473fda38907fefa34d88470b8ff2af56fa70",
+    "selection_sha256": "845e2d81d16596351c3c30687d0cc7e6109d444db9459980230c4920c61451af",
+    "manifest_sha256": "9bef56ae5ed70dd7025f014cc45f77fbdb6ece803ff5dbc007ed342afa3a8d2d",
+    "producer_commit": "f9f5fb830bca5e4567c399693800bb3944124b3a",
+    "preflight_sha256": "d91582d8e3e892de34559466db1f95ff2987a9d59fa4788a43a9b2124dfc7cb2",
+    "producer_archive_sha256": "a7550a633ab60f4b85558708574544bec6b53b95f7513a08081332d02ecc2cf5",
+    "publication_source_commit": "f9f5fb830bca5e4567c399693800bb3944124b3a",
+    "publication_receipt_sha256": "d6e9e43de9d0b076e5802ff6374a97aa1126ef3a5f47fdd3d472d35e958d2545",
+    "live_report_after_sha256": "4ceb880942157de32548fff69ca0b9282ef039e9b6dcc0ce8818cacb58edde03"
+  },
+  "comparison": {
+    "previous": {
+      "positions": 8,
+      "releases": 24,
+      "captures": 18,
+      "confirmed_positions": 6,
+      "invalid_physics": 0,
+      "flight_misses": 6,
+      "capture_rate": 0.75
+    },
+    "expanded": {
+      "positions": 8,
+      "releases": 24,
+      "captures": 9,
+      "confirmed_positions": 3,
+      "invalid_physics": 0,
+      "flight_misses": 15,
+      "capture_rate": 0.375
+    },
+    "revised": {
+      "positions": 8,
+      "releases": 24,
+      "captures": 21,
+      "confirmed_positions": 7,
+      "invalid_physics": 0,
+      "flight_misses": 3,
+      "capture_rate": 0.875
+    }
+  },
+  "gpu_wait_s": 0.029507863000617363,
+  "gpu_lease_s": 408.7566160360002,
+  "preflight_checks_count": 2584,
+  "scoring_version": "sircus-board-first-native-capture-v4",
+  "correction_rule": {
+    "version": "sircus-supported-flight-over-unknown-v1",
+    "previous_selection_version": "sircus-preserve-checked-baseline-recontact-v1",
+    "forecast_version": "sircus-finite-board-recontact-v2",
+    "forecast": {
+      "version": "sircus-finite-board-recontact-v2",
+      "selection_version": "sircus-preserve-checked-baseline-recontact-v1",
+      "maximum_board_contacts": 2,
+      "maximum_table_contacts": 1,
+      "per_segment_horizon_s": 1.5,
+      "minimum_improvement_m": 0.005,
+      "baseline_policy": "Preserve exact checked current request on unknown prediction, tie, or insufficient improvement",
+      "replacement_policy": "Both forecasts supported; challenger score positive and more than 5 mm above baseline",
+      "board_contact_model": "Sphere against all six faces, twelve edges and eight corners of the finite oriented box",
+      "scoring_policy": "Unchanged historical minimum of rim and arm clearance; table route also includes table-edge margin",
+      "prediction_uses_observed_outcomes": false,
+      "scope": "Nominal instantaneous sphere/finite-oriented-box contacts with the frozen effective rebound coefficients; at most two board contacts and one table contact. Arm, rim, bucket-wall and floor rebound dynamics and retention are not modeled. Their occurrence is not a task failure. No observed outcomes enter selection. Arms remain at checked endpoints."
+    },
+    "minimum_improvement_m": 0.005,
+    "unknown_baseline_minimum_margin_m": 0.005,
+    "threshold_source": "Existing 5 mm selection margin, reused unchanged; not fitted to outcomes",
+    "both_supported_policy": "Unchanged: challenger positive and more than 5 mm above baseline",
+    "unknown_baseline_policy": "Use supported challenger only when its absolute margin exceeds 5 mm",
+    "unsupported_challenger_policy": "Preserve exact checked baseline",
+    "prediction_uses_observed_outcomes": false,
+    "forecast_changed": false,
+    "native_scoring_changed": false,
+    "scope": "Selection between the same two checked commands; unknown does not mean a failed shot; no new IK or native probes"
+  },
+  "scope": "Known-position development test of one selection-rule branch, with the preceding predictor, exact checked commands and native64 scoring unchanged. Arms held at endpoints; not fresh-position generalization, driven-arm motion, perception or hardware validation. No retraining or live-planner promotion.",
+  "publication": {
+    "ui_anchor": "uncertainFlight",
+    "status": "published",
+    "visually_verified": true,
+    "prior_fields_preserved": true,
+    "video_entries_preserved": 17,
+    "services_restarted": false,
+    "live_planner_changed": false
+  },
+  "verification": {
+    "pinned_ubuntu_python_tests": 70,
+    "javascript_tests": 11,
+    "producer_github_ci": "passed"
+  }
+}
