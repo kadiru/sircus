@@ -1,0 +1,1208 @@
+{
+  "version": "sircus-driven-fresh50-baseline-summary-v1",
+  "date": "2026-12-09",
+  "status": "completed",
+  "audit_status": "passed",
+  "audit_checks": 79679,
+  "physics_substeps": 64,
+  "training_performed": false,
+  "scope": "Frozen planner first-drop evaluation on 50 new inter-grid bucket positions with full simulated arm motion; ten known controls reported separately",
+  "producer_commit": "c4c4a4c409e7c7621416d00c2ba1882111206be3",
+  "pull_request": 186,
+  "summary": {
+    "fresh": {
+      "positions": 50,
+      "admitted": 50,
+      "released": 50,
+      "captures": 40,
+      "capture_rate": 0.8,
+      "setup_declined": 0,
+      "release_blocked": 0,
+      "flight_misses": 9,
+      "invalid_physics": 1,
+      "planning_s": {
+        "mean": 15.18469081825955,
+        "median": 9.968872415498481,
+        "p90": 31.230867644000682,
+        "maximum": 31.67870032999781,
+        "total": 759.2345409129775
+      }
+    },
+    "preservation": {
+      "positions": 10,
+      "admitted": 10,
+      "released": 10,
+      "captures": 10,
+      "capture_rate": 1,
+      "setup_declined": 0,
+      "release_blocked": 0,
+      "flight_misses": 0,
+      "invalid_physics": 0,
+      "planning_s": null
+    }
+  },
+  "capture_routes": {
+    "fresh": {
+      "direct": 29,
+      "table_assisted": 10,
+      "robot_assisted": 1
+    },
+    "preservation": {
+      "direct": 6,
+      "table_assisted": 3,
+      "robot_assisted": 1
+    }
+  },
+  "contract_fingerprint": "15ac56354abf673e8b6c654abbb7296aae8305d6b332f552136563d2e919f571",
+  "planner_binding_sha256": "85ea873ecd9b708548bdb5e4dbb11fb7e257703f3983b90652a91064ccd6f6df",
+  "source_manifest_sha256": "dfeb2f487d94f1c266565bfce0d8da91bc68001e90eba7fe0ddf3928d12c86e0",
+  "evidence_sha256": {
+    "study.json": "e1f5528238e648bf9b294d5ae7bb7a496406ca1243bed37d9abeb405b2b02acf",
+    "positions.json": "3939b3734b8881fe1b5c14e8a37d756d01f93811cde705331847eb514dc78e25",
+    "history.json": "608b20f80b047a0b44e8a5a200a230b8eecafc55428711ac8cac2f1c4e023463",
+    "contract.json": "471afa2fa1eaa178ff2ea1ad6cb4dc3e8d8742ddc2b95091fd45b484be8d89e5",
+    "report.json": "455638afd419f1ab07461234bb66e6239a8d2ddec35b5299fabc6e4de74a3b56",
+    "audit.json": "d342b5b9cd3815c60f0242fcf410ac0eda5071798a18b254de55abbd9173960e",
+    "independent-result-review.json": "b1b29894355582d25d4c176607294ae8a4ea8a79b9f49ccff50c37af179248a1",
+    "fresh31-bounce-out-diagnosis.json": "10af4cc1589107b48b36a130cb181db058e2213c05f16d5107a7473a489c7237"
+  },
+  "rows": [
+    {
+      "id": "fresh-01",
+      "cohort": "fresh",
+      "bucket_xy_m": [
+        0.20550003117306892,
+        -0.5191645626611212
+      ],
+      "planning_s": 6.068115075002424,
+      "admitted": true,
+      "released": true,
+      "capture": true,
+      "outcome": "capture",
+      "route": "direct",
+      "invalid_physics": false,
+      "invalid_physics_reasons": [],
+      "maximum_retention_s": 1,
+      "approach_duration_s": 40.512499999999996
+    },
+    {
+      "id": "fresh-02",
+      "cohort": "fresh",
+      "bucket_xy_m": [
+        0.10902769647110869,
+        -0.6143518616113995
+      ],
+      "planning_s": 27.05758960399544,
+      "admitted": true,
+      "released": true,
+      "capture": true,
+      "outcome": "capture",
+      "route": "table_assisted",
+      "invalid_physics": false,
+      "invalid_physics_reasons": [],
+      "maximum_retention_s": 1,
+      "approach_duration_s": 36.37083333333334
+    },
+    {
+      "id": "fresh-03",
+      "cohort": "fresh",
+      "bucket_xy_m": [
+        0.42859711833319164,
+        -0.543874148332042
+      ],
+      "planning_s": 8.714903272993979,
+      "admitted": true,
+      "released": true,
+      "capture": true,
+      "outcome": "capture",
+      "route": "direct",
+      "invalid_physics": false,
+      "invalid_physics_reasons": [],
+      "maximum_retention_s": 0.9999999999999999,
+      "approach_duration_s": 36.516666666666666
+    },
+    {
+      "id": "fresh-04",
+      "cohort": "fresh",
+      "bucket_xy_m": [
+        0.40904003535917344,
+        -0.596475158006003
+      ],
+      "planning_s": 11.146898670995142,
+      "admitted": true,
+      "released": true,
+      "capture": true,
+      "outcome": "capture",
+      "route": "direct",
+      "invalid_physics": false,
+      "invalid_physics_reasons": [],
+      "maximum_retention_s": 0.9999999999999999,
+      "approach_duration_s": 37.449999999999996
+    },
+    {
+      "id": "fresh-05",
+      "cohort": "fresh",
+      "bucket_xy_m": [
+        0.5461836036139874,
+        -0.5455261301003318
+      ],
+      "planning_s": 4.955005504001747,
+      "admitted": true,
+      "released": true,
+      "capture": true,
+      "outcome": "capture",
+      "route": "direct",
+      "invalid_physics": false,
+      "invalid_physics_reasons": [],
+      "maximum_retention_s": 1,
+      "approach_duration_s": 34.391666666666666
+    },
+    {
+      "id": "fresh-06",
+      "cohort": "fresh",
+      "bucket_xy_m": [
+        0.6426151901637831,
+        -0.6427903775010833
+      ],
+      "planning_s": 4.450455455007614,
+      "admitted": true,
+      "released": true,
+      "capture": true,
+      "outcome": "capture",
+      "route": "direct",
+      "invalid_physics": false,
+      "invalid_physics_reasons": [],
+      "maximum_retention_s": 1,
+      "approach_duration_s": 32.475
+    },
+    {
+      "id": "fresh-07",
+      "cohort": "fresh",
+      "bucket_xy_m": [
+        0.7443977297506882,
+        -0.5202124756573592
+      ],
+      "planning_s": 5.815138720994582,
+      "admitted": true,
+      "released": true,
+      "capture": true,
+      "outcome": "capture",
+      "route": "direct",
+      "invalid_physics": false,
+      "invalid_physics_reasons": [],
+      "maximum_retention_s": 0.9999999999999999,
+      "approach_duration_s": 26.445833333333333
+    },
+    {
+      "id": "fresh-08",
+      "cohort": "fresh",
+      "bucket_xy_m": [
+        0.7611263221113704,
+        -0.6227637805634109
+      ],
+      "planning_s": 8.319766296990565,
+      "admitted": true,
+      "released": true,
+      "capture": true,
+      "outcome": "capture",
+      "route": "table_assisted",
+      "invalid_physics": false,
+      "invalid_physics_reasons": [],
+      "maximum_retention_s": 1,
+      "approach_duration_s": 33.55
+    },
+    {
+      "id": "fresh-09",
+      "cohort": "fresh",
+      "bucket_xy_m": [
+        0.92505242966583,
+        -0.5351972454570804
+      ],
+      "planning_s": 12.375046542001655,
+      "admitted": true,
+      "released": true,
+      "capture": true,
+      "outcome": "capture",
+      "route": "table_assisted",
+      "invalid_physics": false,
+      "invalid_physics_reasons": [],
+      "maximum_retention_s": 1,
+      "approach_duration_s": 28.66666666666667
+    },
+    {
+      "id": "fresh-10",
+      "cohort": "fresh",
+      "bucket_xy_m": [
+        0.9006366450779,
+        -0.6170047186370724
+      ],
+      "planning_s": 30.16085912399285,
+      "admitted": true,
+      "released": true,
+      "capture": true,
+      "outcome": "capture",
+      "route": "table_assisted",
+      "invalid_physics": false,
+      "invalid_physics_reasons": [],
+      "maximum_retention_s": 0.9999999999999999,
+      "approach_duration_s": 87.22083333333333
+    },
+    {
+      "id": "fresh-11",
+      "cohort": "fresh",
+      "bucket_xy_m": [
+        1.1433699559987325,
+        -0.5587032301238359
+      ],
+      "planning_s": 31.327951503000804,
+      "admitted": true,
+      "released": true,
+      "capture": true,
+      "outcome": "capture",
+      "route": "table_assisted",
+      "invalid_physics": false,
+      "invalid_physics_reasons": [],
+      "maximum_retention_s": 1,
+      "approach_duration_s": 23.93333333333333
+    },
+    {
+      "id": "fresh-12",
+      "cohort": "fresh",
+      "bucket_xy_m": [
+        1.2162080014697843,
+        -0.4333374763024865
+      ],
+      "planning_s": 31.43585614899348,
+      "admitted": true,
+      "released": true,
+      "capture": true,
+      "outcome": "capture",
+      "route": "table_assisted",
+      "invalid_physics": false,
+      "invalid_physics_reasons": [],
+      "maximum_retention_s": 0.9999999999999999,
+      "approach_duration_s": 28.295833333333334
+    },
+    {
+      "id": "fresh-13",
+      "cohort": "fresh",
+      "bucket_xy_m": [
+        0.15420751902480434,
+        -0.29583970511337826
+      ],
+      "planning_s": 10.723577657001442,
+      "admitted": true,
+      "released": true,
+      "capture": true,
+      "outcome": "capture",
+      "route": "direct",
+      "invalid_physics": false,
+      "invalid_physics_reasons": [],
+      "maximum_retention_s": 0.9999999999999999,
+      "approach_duration_s": 37.55416666666667
+    },
+    {
+      "id": "fresh-14",
+      "cohort": "fresh",
+      "bucket_xy_m": [
+        0.1251903910763879,
+        -0.3959841778117302
+      ],
+      "planning_s": 7.5087750569946365,
+      "admitted": true,
+      "released": true,
+      "capture": false,
+      "outcome": "flight_miss",
+      "route": "not_captured",
+      "invalid_physics": false,
+      "invalid_physics_reasons": [],
+      "maximum_retention_s": 0,
+      "approach_duration_s": 36.62916666666666
+    },
+    {
+      "id": "fresh-15",
+      "cohort": "fresh",
+      "bucket_xy_m": [
+        0.3487377152064655,
+        -0.328342917604897
+      ],
+      "planning_s": 7.094409502009512,
+      "admitted": true,
+      "released": true,
+      "capture": true,
+      "outcome": "capture",
+      "route": "direct",
+      "invalid_physics": false,
+      "invalid_physics_reasons": [],
+      "maximum_retention_s": 0.9999999999999999,
+      "approach_duration_s": 42.141666666666666
+    },
+    {
+      "id": "fresh-16",
+      "cohort": "fresh",
+      "bucket_xy_m": [
+        0.3650924774499674,
+        -0.2705584524919619
+      ],
+      "planning_s": 4.176751075006905,
+      "admitted": true,
+      "released": true,
+      "capture": true,
+      "outcome": "capture",
+      "route": "direct",
+      "invalid_physics": false,
+      "invalid_physics_reasons": [],
+      "maximum_retention_s": 1,
+      "approach_duration_s": 45.93333333333333
+    },
+    {
+      "id": "fresh-17",
+      "cohort": "fresh",
+      "bucket_xy_m": [
+        0.5684488834114683,
+        -0.35318487225440026
+      ],
+      "planning_s": 3.2293152250058483,
+      "admitted": true,
+      "released": true,
+      "capture": false,
+      "outcome": "flight_miss",
+      "route": "not_captured",
+      "invalid_physics": false,
+      "invalid_physics_reasons": [],
+      "maximum_retention_s": 0,
+      "approach_duration_s": 32.3875
+    },
+    {
+      "id": "fresh-18",
+      "cohort": "fresh",
+      "bucket_xy_m": [
+        0.6285096229957822,
+        -0.3150194839175682
+      ],
+      "planning_s": 4.3810304349899525,
+      "admitted": true,
+      "released": true,
+      "capture": true,
+      "outcome": "capture",
+      "route": "direct",
+      "invalid_physics": false,
+      "invalid_physics_reasons": [],
+      "maximum_retention_s": 1,
+      "approach_duration_s": 32.71666666666667
+    },
+    {
+      "id": "fresh-19",
+      "cohort": "fresh",
+      "bucket_xy_m": [
+        0.8028513271825891,
+        -0.3425865529867026
+      ],
+      "planning_s": 6.311891936013126,
+      "admitted": true,
+      "released": true,
+      "capture": true,
+      "outcome": "capture",
+      "route": "direct",
+      "invalid_physics": false,
+      "invalid_physics_reasons": [],
+      "maximum_retention_s": 0.9999999999999999,
+      "approach_duration_s": 29.279166666666665
+    },
+    {
+      "id": "fresh-20",
+      "cohort": "fresh",
+      "bucket_xy_m": [
+        0.678037018960106,
+        -0.21474534559265135
+      ],
+      "planning_s": 4.5800687369919615,
+      "admitted": true,
+      "released": true,
+      "capture": false,
+      "outcome": "flight_miss",
+      "route": "not_captured",
+      "invalid_physics": false,
+      "invalid_physics_reasons": [],
+      "maximum_retention_s": 0,
+      "approach_duration_s": 29.895833333333336
+    },
+    {
+      "id": "fresh-21",
+      "cohort": "fresh",
+      "bucket_xy_m": [
+        0.9678755261809324,
+        -0.2931951344891795
+      ],
+      "planning_s": 21.545028931010165,
+      "admitted": true,
+      "released": true,
+      "capture": true,
+      "outcome": "capture",
+      "route": "table_assisted",
+      "invalid_physics": false,
+      "invalid_physics_reasons": [],
+      "maximum_retention_s": 1,
+      "approach_duration_s": 28.758333333333333
+    },
+    {
+      "id": "fresh-22",
+      "cohort": "fresh",
+      "bucket_xy_m": [
+        0.940906532895581,
+        -0.2116662400763444
+      ],
+      "planning_s": 11.286339833997772,
+      "admitted": true,
+      "released": true,
+      "capture": true,
+      "outcome": "capture",
+      "route": "direct",
+      "invalid_physics": false,
+      "invalid_physics_reasons": [],
+      "maximum_retention_s": 1,
+      "approach_duration_s": 25.3125
+    },
+    {
+      "id": "fresh-23",
+      "cohort": "fresh",
+      "bucket_xy_m": [
+        1.1429160149138353,
+        -0.363913800272285
+      ],
+      "planning_s": 5.332728962996043,
+      "admitted": true,
+      "released": true,
+      "capture": true,
+      "outcome": "capture",
+      "route": "table_assisted",
+      "invalid_physics": false,
+      "invalid_physics_reasons": [],
+      "maximum_retention_s": 0.9999999999999999,
+      "approach_duration_s": 28.400000000000002
+    },
+    {
+      "id": "fresh-24",
+      "cohort": "fresh",
+      "bucket_xy_m": [
+        1.2236580192150395,
+        -0.3191925295369928
+      ],
+      "planning_s": 7.9267985339974985,
+      "admitted": true,
+      "released": true,
+      "capture": true,
+      "outcome": "capture",
+      "route": "table_assisted",
+      "invalid_physics": false,
+      "invalid_physics_reasons": [],
+      "maximum_retention_s": 0.9999999999999999,
+      "approach_duration_s": 27.604166666666668
+    },
+    {
+      "id": "fresh-25",
+      "cohort": "fresh",
+      "bucket_xy_m": [
+        0.22888111793362284,
+        -0.1408112301704032
+      ],
+      "planning_s": 8.211172269991948,
+      "admitted": true,
+      "released": true,
+      "capture": true,
+      "outcome": "capture",
+      "route": "direct",
+      "invalid_physics": false,
+      "invalid_physics_reasons": [],
+      "maximum_retention_s": 0.9999999999999999,
+      "approach_duration_s": 47
+    },
+    {
+      "id": "fresh-26",
+      "cohort": "fresh",
+      "bucket_xy_m": [
+        0.1563162251647942,
+        -0.15193413825723417
+      ],
+      "planning_s": 10.751356548003969,
+      "admitted": true,
+      "released": true,
+      "capture": true,
+      "outcome": "capture",
+      "route": "direct",
+      "invalid_physics": false,
+      "invalid_physics_reasons": [],
+      "maximum_retention_s": 1,
+      "approach_duration_s": 39.1625
+    },
+    {
+      "id": "fresh-27",
+      "cohort": "fresh",
+      "bucket_xy_m": [
+        0.3398025412860949,
+        -0.11211610563045063
+      ],
+      "planning_s": 9.460310506998212,
+      "admitted": true,
+      "released": true,
+      "capture": true,
+      "outcome": "capture",
+      "route": "direct",
+      "invalid_physics": false,
+      "invalid_physics_reasons": [],
+      "maximum_retention_s": 0.9999999999999999,
+      "approach_duration_s": 41.083333333333336
+    },
+    {
+      "id": "fresh-28",
+      "cohort": "fresh",
+      "bucket_xy_m": [
+        0.301713491936728,
+        -0.13397515022829326
+      ],
+      "planning_s": 6.436719167992123,
+      "admitted": true,
+      "released": true,
+      "capture": true,
+      "outcome": "capture",
+      "route": "direct",
+      "invalid_physics": false,
+      "invalid_physics_reasons": [],
+      "maximum_retention_s": 0.9999999999999999,
+      "approach_duration_s": 45.74166666666667
+    },
+    {
+      "id": "fresh-29",
+      "cohort": "fresh",
+      "bucket_xy_m": [
+        0.57190483918372,
+        -0.057445791372162935
+      ],
+      "planning_s": 25.494134405991645,
+      "admitted": true,
+      "released": true,
+      "capture": true,
+      "outcome": "capture",
+      "route": "direct",
+      "invalid_physics": false,
+      "invalid_physics_reasons": [],
+      "maximum_retention_s": 1,
+      "approach_duration_s": 34.429166666666674
+    },
+    {
+      "id": "fresh-30",
+      "cohort": "fresh",
+      "bucket_xy_m": [
+        0.5127950876413652,
+        -0.10486875829252451
+      ],
+      "planning_s": 29.405200187000446,
+      "admitted": true,
+      "released": true,
+      "capture": true,
+      "outcome": "capture",
+      "route": "direct",
+      "invalid_physics": false,
+      "invalid_physics_reasons": [],
+      "maximum_retention_s": 0.9999999999999999,
+      "approach_duration_s": 40.92916666666668
+    },
+    {
+      "id": "fresh-31",
+      "cohort": "fresh",
+      "bucket_xy_m": [
+        0.7870913439547496,
+        -0.05341113756833127
+      ],
+      "planning_s": 30.13453768400359,
+      "admitted": true,
+      "released": true,
+      "capture": false,
+      "outcome": "invalid_physics",
+      "route": "not_captured",
+      "invalid_physics": true,
+      "invalid_physics_reasons": [
+        "through_wall_after_entry"
+      ],
+      "maximum_retention_s": 0.08085937499999996,
+      "approach_duration_s": 118.42916666666667
+    },
+    {
+      "id": "fresh-32",
+      "cohort": "fresh",
+      "bucket_xy_m": [
+        0.7538476751158613,
+        -0.0007600748304205651
+      ],
+      "planning_s": 31.285150998999598,
+      "admitted": true,
+      "released": true,
+      "capture": true,
+      "outcome": "capture",
+      "route": "direct",
+      "invalid_physics": false,
+      "invalid_physics_reasons": [],
+      "maximum_retention_s": 1,
+      "approach_duration_s": 87.85416666666666
+    },
+    {
+      "id": "fresh-33",
+      "cohort": "fresh",
+      "bucket_xy_m": [
+        0.9898810062876143,
+        -0.11980321407038234
+      ],
+      "planning_s": 31.230867644000682,
+      "admitted": true,
+      "released": true,
+      "capture": false,
+      "outcome": "flight_miss",
+      "route": "not_captured",
+      "invalid_physics": false,
+      "invalid_physics_reasons": [],
+      "maximum_retention_s": 0,
+      "approach_duration_s": 26.308333333333334
+    },
+    {
+      "id": "fresh-34",
+      "cohort": "fresh",
+      "bucket_xy_m": [
+        0.9509608892381067,
+        -0.08149076682487837
+      ],
+      "planning_s": 23.307075553006143,
+      "admitted": true,
+      "released": true,
+      "capture": true,
+      "outcome": "capture",
+      "route": "robot_assisted",
+      "invalid_physics": false,
+      "invalid_physics_reasons": [],
+      "maximum_retention_s": 0.9999999999999999,
+      "approach_duration_s": 114.88333333333334
+    },
+    {
+      "id": "fresh-35",
+      "cohort": "fresh",
+      "bucket_xy_m": [
+        1.1229074562301695,
+        -0.10519821696536748
+      ],
+      "planning_s": 30.182991512003355,
+      "admitted": true,
+      "released": true,
+      "capture": true,
+      "outcome": "capture",
+      "route": "table_assisted",
+      "invalid_physics": false,
+      "invalid_physics_reasons": [],
+      "maximum_retention_s": 1,
+      "approach_duration_s": 53.608333333333334
+    },
+    {
+      "id": "fresh-36",
+      "cohort": "fresh",
+      "bucket_xy_m": [
+        1.1941199329508962,
+        -0.15016916656731488
+      ],
+      "planning_s": 31.605800245000864,
+      "admitted": true,
+      "released": true,
+      "capture": false,
+      "outcome": "flight_miss",
+      "route": "not_captured",
+      "invalid_physics": false,
+      "invalid_physics_reasons": [],
+      "maximum_retention_s": 0,
+      "approach_duration_s": 57.354166666666664
+    },
+    {
+      "id": "fresh-37",
+      "cohort": "fresh",
+      "bucket_xy_m": [
+        0.22982750972360083,
+        0.15157234832889138
+      ],
+      "planning_s": 4.735895867997897,
+      "admitted": true,
+      "released": true,
+      "capture": true,
+      "outcome": "capture",
+      "route": "direct",
+      "invalid_physics": false,
+      "invalid_physics_reasons": [],
+      "maximum_retention_s": 1,
+      "approach_duration_s": 35.3625
+    },
+    {
+      "id": "fresh-38",
+      "cohort": "fresh",
+      "bucket_xy_m": [
+        0.2746141050911548,
+        0.19227680170334363
+      ],
+      "planning_s": 9.095005201001186,
+      "admitted": true,
+      "released": true,
+      "capture": true,
+      "outcome": "capture",
+      "route": "direct",
+      "invalid_physics": false,
+      "invalid_physics_reasons": [],
+      "maximum_retention_s": 1,
+      "approach_duration_s": 35.854166666666664
+    },
+    {
+      "id": "fresh-39",
+      "cohort": "fresh",
+      "bucket_xy_m": [
+        0.35158231148291985,
+        0.12399478674735265
+      ],
+      "planning_s": 5.958177593987784,
+      "admitted": true,
+      "released": true,
+      "capture": true,
+      "outcome": "capture",
+      "route": "direct",
+      "invalid_physics": false,
+      "invalid_physics_reasons": [],
+      "maximum_retention_s": 1,
+      "approach_duration_s": 40.725
+    },
+    {
+      "id": "fresh-40",
+      "cohort": "fresh",
+      "bucket_xy_m": [
+        0.3243121284623145,
+        0.223426119607722
+      ],
+      "planning_s": 9.489388768008212,
+      "admitted": true,
+      "released": true,
+      "capture": true,
+      "outcome": "capture",
+      "route": "direct",
+      "invalid_physics": false,
+      "invalid_physics_reasons": [],
+      "maximum_retention_s": 0.9999999999999999,
+      "approach_duration_s": 39.525
+    },
+    {
+      "id": "fresh-41",
+      "cohort": "fresh",
+      "bucket_xy_m": [
+        0.5471934182310493,
+        0.18486195501343303
+      ],
+      "planning_s": 11.274558588003856,
+      "admitted": true,
+      "released": true,
+      "capture": true,
+      "outcome": "capture",
+      "route": "direct",
+      "invalid_physics": false,
+      "invalid_physics_reasons": [],
+      "maximum_retention_s": 1,
+      "approach_duration_s": 25.433333333333334
+    },
+    {
+      "id": "fresh-42",
+      "cohort": "fresh",
+      "bucket_xy_m": [
+        0.6572136564044557,
+        0.22957096766153529
+      ],
+      "planning_s": 19.59189205300936,
+      "admitted": true,
+      "released": true,
+      "capture": true,
+      "outcome": "capture",
+      "route": "direct",
+      "invalid_physics": false,
+      "invalid_physics_reasons": [],
+      "maximum_retention_s": 1,
+      "approach_duration_s": 40.054166666666674
+    },
+    {
+      "id": "fresh-43",
+      "cohort": "fresh",
+      "bucket_xy_m": [
+        0.7653473412321669,
+        0.1888085298652813
+      ],
+      "planning_s": 8.979428728998755,
+      "admitted": true,
+      "released": true,
+      "capture": true,
+      "outcome": "capture",
+      "route": "direct",
+      "invalid_physics": false,
+      "invalid_physics_reasons": [],
+      "maximum_retention_s": 1,
+      "approach_duration_s": 82.40416666666665
+    },
+    {
+      "id": "fresh-44",
+      "cohort": "fresh",
+      "bucket_xy_m": [
+        0.7235594289632877,
+        0.24413656223174104
+      ],
+      "planning_s": 6.812779501997284,
+      "admitted": true,
+      "released": true,
+      "capture": true,
+      "outcome": "capture",
+      "route": "direct",
+      "invalid_physics": false,
+      "invalid_physics_reasons": [],
+      "maximum_retention_s": 1,
+      "approach_duration_s": 38.016666666666666
+    },
+    {
+      "id": "fresh-45",
+      "cohort": "fresh",
+      "bucket_xy_m": [
+        0.9177494197368213,
+        0.08918904238325523
+      ],
+      "planning_s": 30.13821119000204,
+      "admitted": true,
+      "released": true,
+      "capture": false,
+      "outcome": "flight_miss",
+      "route": "not_captured",
+      "invalid_physics": false,
+      "invalid_physics_reasons": [],
+      "maximum_retention_s": 0,
+      "approach_duration_s": 114.97916666666667
+    },
+    {
+      "id": "fresh-46",
+      "cohort": "fresh",
+      "bucket_xy_m": [
+        0.9425883207544844,
+        0.22318335164329825
+      ],
+      "planning_s": 7.20485120700323,
+      "admitted": true,
+      "released": true,
+      "capture": true,
+      "outcome": "capture",
+      "route": "direct",
+      "invalid_physics": false,
+      "invalid_physics_reasons": [],
+      "maximum_retention_s": 0.9999999999999998,
+      "approach_duration_s": 32.93333333333333
+    },
+    {
+      "id": "fresh-47",
+      "cohort": "fresh",
+      "bucket_xy_m": [
+        1.1482846757774774,
+        0.08750788641004897
+      ],
+      "planning_s": 30.187624391997815,
+      "admitted": true,
+      "released": true,
+      "capture": false,
+      "outcome": "flight_miss",
+      "route": "not_captured",
+      "invalid_physics": false,
+      "invalid_physics_reasons": [],
+      "maximum_retention_s": 0,
+      "approach_duration_s": 63.02083333333333
+    },
+    {
+      "id": "fresh-48",
+      "cohort": "fresh",
+      "bucket_xy_m": [
+        1.142672778717871,
+        0.2380699173492072
+      ],
+      "planning_s": 31.67870032999781,
+      "admitted": true,
+      "released": true,
+      "capture": false,
+      "outcome": "flight_miss",
+      "route": "not_captured",
+      "invalid_physics": false,
+      "invalid_physics_reasons": [],
+      "maximum_retention_s": 0,
+      "approach_duration_s": 62.19583333333333
+    },
+    {
+      "id": "fresh-49",
+      "cohort": "fresh",
+      "bucket_xy_m": [
+        0.16757762496826473,
+        -0.13331541013573778
+      ],
+      "planning_s": 10.44835606298875,
+      "admitted": true,
+      "released": true,
+      "capture": true,
+      "outcome": "capture",
+      "route": "direct",
+      "invalid_physics": false,
+      "invalid_physics_reasons": [],
+      "maximum_retention_s": 1,
+      "approach_duration_s": 40.85
+    },
+    {
+      "id": "fresh-50",
+      "cohort": "fresh",
+      "bucket_xy_m": [
+        1.2104984000514882,
+        0.15935609071475032
+      ],
+      "planning_s": 30.210052901005838,
+      "admitted": true,
+      "released": true,
+      "capture": false,
+      "outcome": "flight_miss",
+      "route": "not_captured",
+      "invalid_physics": false,
+      "invalid_physics_reasons": [],
+      "maximum_retention_s": 0,
+      "approach_duration_s": 29.2875
+    },
+    {
+      "id": "preserve-01",
+      "cohort": "preservation",
+      "bucket_xy_m": [
+        0.3386040539466571,
+        -0.362789334439759
+      ],
+      "planning_s": null,
+      "admitted": true,
+      "released": true,
+      "capture": true,
+      "outcome": "capture",
+      "route": "direct",
+      "invalid_physics": false,
+      "invalid_physics_reasons": [],
+      "maximum_retention_s": 1,
+      "approach_duration_s": 41.325
+    },
+    {
+      "id": "preserve-02",
+      "cohort": "preservation",
+      "bucket_xy_m": [
+        0.9864227914018793,
+        -0.3173192117398081
+      ],
+      "planning_s": null,
+      "admitted": true,
+      "released": true,
+      "capture": true,
+      "outcome": "capture",
+      "route": "table_assisted",
+      "invalid_physics": false,
+      "invalid_physics_reasons": [],
+      "maximum_retention_s": 1,
+      "approach_duration_s": 31.8375
+    },
+    {
+      "id": "preserve-03",
+      "cohort": "preservation",
+      "bucket_xy_m": [
+        0.4322791783312283,
+        -0.06329365984678435
+      ],
+      "planning_s": null,
+      "admitted": true,
+      "released": true,
+      "capture": true,
+      "outcome": "capture",
+      "route": "direct",
+      "invalid_physics": false,
+      "invalid_physics_reasons": [],
+      "maximum_retention_s": 0.9999999999999999,
+      "approach_duration_s": 42.81666666666666
+    },
+    {
+      "id": "preserve-04",
+      "cohort": "preservation",
+      "bucket_xy_m": [
+        0.9318996589496261,
+        -0.04985454102169855
+      ],
+      "planning_s": null,
+      "admitted": true,
+      "released": true,
+      "capture": true,
+      "outcome": "capture",
+      "route": "robot_assisted",
+      "invalid_physics": false,
+      "invalid_physics_reasons": [],
+      "maximum_retention_s": 0.9999999999999999,
+      "approach_duration_s": 115.19166666666668
+    },
+    {
+      "id": "preserve-05",
+      "cohort": "preservation",
+      "bucket_xy_m": [
+        0.12202417747181853,
+        -0.17606665724155485
+      ],
+      "planning_s": null,
+      "admitted": true,
+      "released": true,
+      "capture": true,
+      "outcome": "capture",
+      "route": "direct",
+      "invalid_physics": false,
+      "invalid_physics_reasons": [],
+      "maximum_retention_s": 0.9999999999999999,
+      "approach_duration_s": 39.0125
+    },
+    {
+      "id": "preserve-06",
+      "cohort": "preservation",
+      "bucket_xy_m": [
+        1.1889676907909574,
+        -0.1835674268034744
+      ],
+      "planning_s": null,
+      "admitted": true,
+      "released": true,
+      "capture": true,
+      "outcome": "capture",
+      "route": "table_assisted",
+      "invalid_physics": false,
+      "invalid_physics_reasons": [],
+      "maximum_retention_s": 0.9999999999999999,
+      "approach_duration_s": 73.1125
+    },
+    {
+      "id": "preserve-07",
+      "cohort": "preservation",
+      "bucket_xy_m": [
+        0.5567235312317556,
+        -0.6267466056307327
+      ],
+      "planning_s": null,
+      "admitted": true,
+      "released": true,
+      "capture": true,
+      "outcome": "capture",
+      "route": "direct",
+      "invalid_physics": false,
+      "invalid_physics_reasons": [],
+      "maximum_retention_s": 0.9999999999999999,
+      "approach_duration_s": 33.20833333333333
+    },
+    {
+      "id": "preserve-08",
+      "cohort": "preservation",
+      "bucket_xy_m": [
+        0.8051232798642589,
+        0.2073529107023634
+      ],
+      "planning_s": null,
+      "admitted": true,
+      "released": true,
+      "capture": true,
+      "outcome": "capture",
+      "route": "direct",
+      "invalid_physics": false,
+      "invalid_physics_reasons": [],
+      "maximum_retention_s": 0.9999999999999999,
+      "approach_duration_s": 81.47916666666666
+    },
+    {
+      "id": "preserve-09",
+      "cohort": "preservation",
+      "bucket_xy_m": [
+        0.22335606924219464,
+        -0.04736707397607298
+      ],
+      "planning_s": null,
+      "admitted": true,
+      "released": true,
+      "capture": true,
+      "outcome": "capture",
+      "route": "direct",
+      "invalid_physics": false,
+      "invalid_physics_reasons": [],
+      "maximum_retention_s": 0.9999999999999999,
+      "approach_duration_s": 41.4375
+    },
+    {
+      "id": "preserve-10",
+      "cohort": "preservation",
+      "bucket_xy_m": [
+        1.1648010763056866,
+        0.1342459146511199
+      ],
+      "planning_s": null,
+      "admitted": true,
+      "released": true,
+      "capture": true,
+      "outcome": "capture",
+      "route": "table_assisted",
+      "invalid_physics": false,
+      "invalid_physics_reasons": [],
+      "maximum_retention_s": 1,
+      "approach_duration_s": 25.1625
+    }
+  ],
+  "sampling": {
+    "seed": 2026120917,
+    "positions": 50,
+    "intergrid_rectangle_count": 24,
+    "samples_per_rectangle": 2,
+    "near_base_positions": 2,
+    "minimum_separation_m": 0.005
+  },
+  "later_trace_diagnosis": {
+    "case_id": "fresh-31",
+    "event_values_rounded": true,
+    "official_invalid_reason": "through_wall_after_entry",
+    "finding": "Ball entered, bounced up over the rim, then fell outside; the through-wall guard incorrectly flags this ordinary bounce-out",
+    "whole_ball_entry_time_s": 0.578581,
+    "first_crossing_outside_side_plane_time_s": 0.778516,
+    "ball_bottom_at_side_crossing_m": 0.253041,
+    "bucket_rim_height_m": 0.183,
+    "maximum_retention_s_rounded": 0.080859,
+    "capture_remains_false": true,
+    "official_report_and_labels_changed": false,
+    "fresh_capture_total_unchanged": 40,
+    "scope": "CPU review of the same saved trace; no new drop or scoring change"
+  },
+  "publication": {
+    "status": "live_browser_verified",
+    "panel": "drivenFresh50",
+    "planner_option": "motion",
+    "default_planner": "revised",
+    "default_execution": "held",
+    "result_rows": 60,
+    "measured_replays": 60,
+    "browser_checked_replays": ["fresh-01", "fresh-14"],
+    "browser_verified": {
+      "capture_and_miss_replays_opened": true,
+      "recorded_approach_and_release_phases_visible": true,
+      "motion_planner_and_driven_execution_selectable": true,
+      "console_errors_observed": 0,
+      "new_drop_triggered_by_replay_check": false
+    },
+    "historical_report_fields_preserved": 43,
+    "historical_videos_preserved": 17
+  },
+  "native_wall_s": {
+    "batch_000": 648.4068540169974,
+    "batch_001": 645.3242445869982,
+    "total": 1293.7310986039956
+  },
+  "native_wall_s_scope": "Separate native batch wall times; excludes CPU planning, independent audit and publication",
+  "limitations": [
+    "Single frozen planner, with no simultaneous comparator; no A/B improvement claim",
+    "One attempt per new position; no repeated-position or perturbation reliability claim",
+    "Coordinate novelty is relative to the frozen metadata inventory and the 5 mm exclusion rule",
+    "Actual simulated actuator motion with idealized ball carry; grasp acquisition and perception are not tested",
+    "Finite sampled geometric checks and native contacts; no physical-hardware or continuous-clearance guarantee"
+  ]
+}
