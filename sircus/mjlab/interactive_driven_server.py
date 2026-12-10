@@ -37,6 +37,12 @@ def last_miss_recorded_replay(directory, identifier):
                             'sircus-driven-last-miss-replay-manifest-v1')
 
 
+def fresh50_recorded_replay(directory, identifier):
+    """Fresh-position records use a separate authenticated, read-only namespace."""
+    return _recorded_replay(directory, identifier, r'[a-z0-9][a-z0-9-]{0,79}',
+                            'sircus-driven-fresh50-replay-manifest-v1')
+
+
 def _recorded_replay(directory, identifier, pattern, version):
     import hashlib
     if directory is None or not re.fullmatch(pattern, identifier):
@@ -60,14 +66,15 @@ def _recorded_replay(directory, identifier, pattern, version):
         raise RequestError('Recorded motion failed its evidence check', 404) from exc
 
 
-def driven_handler(interface, physics, replay_directory, recovery_directory=None, last_miss_directory=None):
+def driven_handler(interface, physics, replay_directory, recovery_directory=None, last_miss_directory=None, fresh50_directory=None):
     class Handler(physics_handler(interface, physics)):
         def do_GET(self):
             path = urlsplit(self.path).path
             for prefix, reader, directory in (
                     ('/api/driven-replays/', recorded_replay, replay_directory),
                     ('/api/driven-recovery-replays/', recovery_recorded_replay, recovery_directory),
-                    ('/api/driven-last-miss-replays/', last_miss_recorded_replay, last_miss_directory)):
+                    ('/api/driven-last-miss-replays/', last_miss_recorded_replay, last_miss_directory),
+                    ('/api/driven-fresh50-replays/', fresh50_recorded_replay, fresh50_directory)):
                 if not path.startswith(prefix):
                     continue
                 try:
@@ -153,6 +160,7 @@ def parser():
     p.add_argument('--motion-replays', type=Path)
     p.add_argument('--recovery-replays', type=Path)
     p.add_argument('--last-miss-replays', type=Path)
+    p.add_argument('--fresh50-replays', type=Path)
     return p
 
 
@@ -181,7 +189,7 @@ def main():
             raise KeyboardInterrupt
         signal.signal(signal.SIGTERM, shutdown_signal)
         with ThreadingHTTPServer(('127.0.0.1', args.port), driven_handler(
-                interface, physics, args.motion_replays, args.recovery_replays, args.last_miss_replays)) as server:
+                interface, physics, args.motion_replays, args.recovery_replays, args.last_miss_replays, args.fresh50_replays)) as server:
             print(f'Sircus mjlab measured arm motion: http://127.0.0.1:{server.server_port}/', flush=True)
             try:
                 server.serve_forever()

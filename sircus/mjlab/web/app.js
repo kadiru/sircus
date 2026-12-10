@@ -69,7 +69,7 @@ const bucketBase = new THREE.Mesh(new THREE.CylinderGeometry(.079, .079, .008, 6
 bucketBase.rotation.x = Math.PI / 2; bucketBase.position.z = .004; bucketGroup.add(bucketBase);
 let sceneSpec = {}, report = {}, pending = false, activeRequest = null, currentTrajectory = [], playTime = 0, playing = false, pathLine;
 let drivenReplayEpoch = 0, drivenReplayAbort = null, loadDrivenReplay;
-let renderDrivenLastMiss, renderDrivenRecovery, renderDrivenMotionComparison, measuredMotionTrace, measuredMotionFrame, measuredMotionMarkers, motionMeasurementRows, currentMotion = null, lastMotionFrame = null;
+let renderDrivenFresh50, renderDrivenLastMiss, renderDrivenRecovery, renderDrivenMotionComparison, measuredMotionTrace, measuredMotionFrame, measuredMotionMarkers, motionMeasurementRows, currentMotion = null, lastMotionFrame = null;
 let renderRevisedRuleInteractive, renderRevisedRuleComparison, renderUncertainFlight, renderBoardRecontact, renderConfirmedSeedDiagnosis, renderConfirmedSeedComparison, renderPlacementAim, renderRemainingTwo, renderNearbyFour, renderCheckedAlternatives, renderPostikRanker, renderPreservedShot, renderApproachComparison, renderBucketApproach, renderExpandedSelectorReplays, expandedSelectorReplayAssets, renderExpandedSelector, renderBoardFirst, physics = null, physicsViewerResult, physicsProgress, physicsPlannerHelp, physicsPreviewExplanation, savedPhysicsRecordings, clearanceExpansionSummary, neuralShotSummary, planningBudgetSummary, fastPlanningSummary, interactiveFastAcceptanceSummary, armCheckSpeedSummary, directPathFirstSummary, stalledReferenceSummary, hybridMissCorrectionSummary, boardPoseRecoverySummary, boardFallbackSummary, guardedBoardFallbackSummary, parallelBoardSummary, nearbyShotTransferSummary, remainingLinkClearanceSummary, clearShotRangeSummary, physicsSceneActive = false, physicsViewKey = '';
 let savedReplayRows = [], savedReplaySignature = '';
 const physicsSelected = () => $('mode').value === 'physics' && physics?.available === true;
@@ -227,7 +227,7 @@ function interactiveOutcomeLabel(outcome) {
   return Object.hasOwn(labels, outcome) ? labels[outcome] : 'Outcome unknown';
 }
 function interactivePlannerLabel(planner) {
-  const labels = { revised: 'Revised planner', hybrid: 'Current planner · manual fallback', fast: 'Faster planner', classic: 'Original planner' };
+  const labels = { motion: 'Motion-aware planner', revised: 'Revised planner', hybrid: 'Current planner · manual fallback', fast: 'Faster planner', classic: 'Original planner' };
   return Object.hasOwn(labels, planner) ? labels[planner] : 'Physics planner';
 }
 function applyResult(result, { recordedPlayback = false, physicsPreview = false, physicsResult = false } = {}) {
@@ -1095,6 +1095,7 @@ async function loadStatus() {
     showRemainingLinkClearance();
     showClearShotRange();
     if (renderBoardFirst) renderBoardFirst($('boardFirstStudy'), report?.board_first_study);
+    if (renderDrivenFresh50) renderDrivenFresh50($('drivenFresh50'), report?.driven_fresh50, replayDrivenFresh50);
     if (renderDrivenLastMiss) renderDrivenLastMiss($('drivenLastMiss'), report?.driven_last_miss, replayDrivenLastMiss);
     if (renderDrivenRecovery) renderDrivenRecovery($('drivenRecovery'), report?.driven_recovery, replayDrivenRecovery);
     if (renderDrivenMotionComparison) renderDrivenMotionComparison($('drivenMotionComparison'), report?.driven_motion_comparison, replayDrivenComparison);
@@ -2024,6 +2025,9 @@ function showClearanceExpansion() {
   $('clearanceExpansionScope').textContent = view.scope;
   $('clearanceExpansionNext').textContent = view.next;
 }
+function replayDrivenFresh50(row) {
+  return replayDrivenComparison(row,{statusId:'drivenFresh50ReplayStatus',prefix:'driven-fresh50'});
+}
 function replayDrivenLastMiss(row) {
   return replayDrivenComparison(row,{statusId:'drivenLastMissReplayStatus',prefix:'driven-last-miss'});
 }
@@ -2134,6 +2138,7 @@ async function initializePhysics() {
     measuredMotionTrace = module.measuredMotionTrace; measuredMotionFrame = module.measuredMotionFrame;
     measuredMotionMarkers = module.measuredMotionMarkers;
     motionMeasurementRows = module.motionMeasurementRows;
+    renderDrivenFresh50 = module.renderDrivenFresh50;
     renderDrivenLastMiss = module.renderDrivenLastMiss;
     renderDrivenRecovery = module.renderDrivenRecovery;
     renderDrivenMotionComparison = module.renderDrivenMotionComparison;
@@ -2193,6 +2198,7 @@ async function initializePhysics() {
     showRemainingLinkClearance();
     showClearShotRange();
     if (renderBoardFirst) renderBoardFirst($('boardFirstStudy'), report?.board_first_study);
+    if (renderDrivenFresh50) renderDrivenFresh50($('drivenFresh50'), report?.driven_fresh50, replayDrivenFresh50);
     if (renderDrivenLastMiss) renderDrivenLastMiss($('drivenLastMiss'), report?.driven_last_miss, replayDrivenLastMiss);
     if (renderDrivenRecovery) renderDrivenRecovery($('drivenRecovery'), report?.driven_recovery, replayDrivenRecovery);
     if (renderDrivenMotionComparison) renderDrivenMotionComparison($('drivenMotionComparison'), report?.driven_motion_comparison, replayDrivenComparison);
