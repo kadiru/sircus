@@ -8,6 +8,15 @@
 <p id="savedReplayExplanation" class="fine">Recorded native simulation. Playback runs in your browser.</p><div id="savedReplayMarkers" class="saved-replay-markers" aria-label="Jump to a measured event"></div>
 </section>
 <div class="result" role="status" aria-live="polite"><span class="status-dot" id="resultDot"></span><div><strong id="resultTitle">Waiting for the learning study</strong><p id="resultText">Manual solves unlock after the completed study and frozen-checkpoint evaluation.</p></div></div>
+<section id="drivenFresh50" class="results-section fast-planning-section" hidden>
+<p class="eyebrow">50 FRESH POSITIONS · ONE ATTEMPT EACH · MEASURED ARM MOTION</p><h2>Can the corrected planner capture at new bucket positions?</h2>
+<p class="scope-note">One frozen planner chooses a shot at each new position. Both simulated arms follow checked paths, settle, then release only when accepted. Ten known successful settings are separate preservation controls.</p>
+<p data-driven-fresh50="status" class="subtle" role="status"></p><p data-driven-fresh50="summary" class="fine"></p><div data-driven-fresh50="counts" class="table-wrap" tabindex="0" role="region" aria-label="Capture and failure counts including every fresh position"></div>
+<h3>Planning time</h3><div data-driven-fresh50="timing" class="table-wrap" tabindex="0" role="region" aria-label="Planning times across all fifty requests"></div><p data-driven-fresh50="timing-note" class="fine"></p>
+<h3>Every fresh position</h3><div data-driven-fresh50="positions" class="table-wrap" tabindex="0" role="region" aria-label="All fifty positions, exact settings, outcomes and measured replays"></div>
+<h3>Ten known successful controls</h3><p data-driven-fresh50="controls-summary" class="fine"></p><div data-driven-fresh50="controls" class="table-wrap" tabindex="0" role="region" aria-label="Separate known-position controls and full-motion replays"></div>
+<p id="drivenFresh50ReplayStatus" class="fine" role="status" aria-live="polite"></p><p data-driven-fresh50="scope" class="fine"></p><details><summary>Independent evidence</summary><p data-driven-fresh50="proof" class="fine"></p></details>
+</section>
 <section id="drivenLastMiss" class="results-section fast-planning-section" hidden>
 <p class="eyebrow">LAST KNOWN MISS · CHECKED MOTION · FRESH REPEATS</p><h2>Can we recover the remaining bucket position?</h2>
 <p class="scope-note">Case 10 is the remaining missed position at (1164.8, 134.2) mm. Search tests new shot settings, then repeats a selected capture three times. The nine already successful positions stay separate preservation controls. This is simulation development, not a new policy or a generalization benchmark.</p>

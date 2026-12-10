@@ -874,7 +874,7 @@ export function parallelBoardSummary(study) {
 }
 
 export function physicsPlanners(capabilities) {
-  const labels = { revised: 'Revised planner · recommended', hybrid: 'Current planner · manual fallback', fast: 'Faster planner · ~30 s decision budget', classic: 'Original planner · explicit fallback' };
+  const labels = { motion: 'Motion-aware · confirmed moving-arm shots', revised: 'Revised planner · recommended', hybrid: 'Current planner · manual fallback', fast: 'Faster planner · ~30 s decision budget', classic: 'Original planner · explicit fallback' };
   const ids = Array.isArray(capabilities?.planners)
     ? [...new Set(capabilities.planners.map(row => row?.id).filter(id => Object.hasOwn(labels, id)))] : [];
   const choices = (ids.length ? ids : ['classic']).map(id => ({ id, label: labels[id] }));
@@ -886,6 +886,7 @@ export function physicsPlanners(capabilities) {
 export function physicsPlannerHelp(planner, advertised = true) {
   if (!advertised) return 'This server offers the original planner. Other planning methods are not configured here.';
   const help = {
+    motion: 'Adds three settings confirmed after simulated arm motion to the expanded shot library, while preserving the current checked-shot fallback. This is a planner update, not new model training. Choose Plan shot, inspect both arms, then Run one drop. The motion selector still controls held versus driven execution.',
     revised: 'Checks the current shot and an expanded-library alternative, then predicts which flight to use. The current checked shot remains a fallback. Each search has a 30-second decision budget; startup and waiting can take longer. To use the current planner alone, select Current planner · manual fallback, then press Plan shot.',
     hybrid: 'Runs the current checked planner alone. This is the manual fallback. Select it, press Plan shot, review both arm poses, then press Run one drop.',
     fast: 'Returns a checked shot early when possible. The ~30 s decision budget excludes worker startup, queue waits and result checks. No automatic fallback.',
@@ -896,9 +897,13 @@ export function physicsPlannerHelp(planner, advertised = true) {
 export function physicsPreviewExplanation(snapshot) {
   if (!['ready', 'completed'].includes(snapshot?.state)) return '';
   const value = snapshot.state === 'ready' ? snapshot.preview : snapshot.result;
-  if (snapshot.planner !== 'revised' && value?.planner !== 'revised') return '';
+  if (!['revised','motion'].includes(snapshot.planner) && !['revised','motion'].includes(value?.planner)) return '';
+  const plannerName=snapshot.planner==='motion'||value?.planner==='motion'?'Motion-aware planner':'Revised planner';
   const selection = value?.selection || snapshot.preview?.selection;
-  if (!selection) return 'Revised planner. The server did not report which checked shot was selected.';
+  if (!selection) return `${plannerName}. The server did not report which checked shot was selected.`;
+  if (plannerName === 'Motion-aware planner' && selection.source === 'confirmed_motion_exact' && selection.reason === 'exact_confirmed_position_rechecked') {
+    return 'This exact bucket position has a previously confirmed moving-arm shot. Its complete approach path and final arm poses were checked again before preview. This preview is not a new drop result or evidence for other bucket positions.';
+  }
   const reasons = {
     supported_challenger_margin_exceeds_threshold_with_unknown_baseline: 'The current shot’s flight prediction was unresolved; the alternative has a supported prediction with more than 5 mm clearance.',
     positive_corrected_margin_exceeds_checked_baseline: 'The alternative’s positive predicted clearance exceeds the current shot by more than 5 mm.',
@@ -2714,7 +2719,7 @@ export function motionMeasurementRows(value) {
 
 export function drivenReplayPointer(row) {
   return !!row && typeof row.replay_url==='string' && (/^\/api\/driven-replays\/[a-zA-Z0-9_-]{1,120}$/.test(row.replay_url)
-    || /^\/api\/driven-(?:recovery|last-miss)-replays\/[a-z0-9][a-z0-9-]{0,79}$/.test(row.replay_url))
+    || /^\/api\/driven-(?:recovery|last-miss|fresh50)-replays\/[a-z0-9][a-z0-9-]{0,79}$/.test(row.replay_url))
     && typeof row.replay_sha256==='string' && /^[a-f0-9]{64}$/.test(row.replay_sha256);
 }
 
@@ -2943,3 +2948,71 @@ const lastDrivenMiss=createDrivenRecoveryPanel({
   scope:'This is targeted development search at case 10, a known missed position, followed by fresh repeats of a selected setting and unchanged original controls. The nine preserved successes use the seven original settings and the separately confirmed corrections at cases 04 and 06. All requested settings remain visible, including setup declines, withheld releases and invalid physics. Full-motion replay uses measured actuator/link, board and ball samples; the pre-release carry is idealized, not a simulated grasp. Earlier recovery and ten-position comparisons are unchanged. No policy training, automatic promotion, camera perception or hardware validation.'
 });
 export const drivenLastMissReady=lastDrivenMiss.ready,renderDrivenLastMiss=lastDrivenMiss.render;
+
+
+// A single frozen planner on fresh positions. Known controls never enter the /50 rate.
+export const {drivenFresh50Ready,renderDrivenFresh50}=(()=>{
+  const VERSION='sircus-driven-fresh50-display-v1',PREFIX='/api/driven-fresh50-replays/';
+  const hash=v=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v),safe=v=>typeof v==='string'&&/^[a-z0-9][a-z0-9-]{0,79}$/.test(v);
+  const finite=v=>Number.isFinite(v),num=v=>Number.isFinite(v)&&v>=0;
+  function parameters(p){return !!p&&vector(p.board_center_m,3)&&vector(p.release_center_m,3)
+    &&['board_tilt_deg','drop_gap_m','board_heading_offset_deg','board_twist_deg'].every(k=>finite(p[k]))&&p.drop_gap_m>0
+    &&['q10_rad','q14_rad'].every(k=>vector(p[k],6))
+    &&['board_quaternion_wxyz','dropper_quaternion_wxyz'].every(k=>p[k]===undefined||p[k]===null||vector(p[k],4)&&Math.abs(Math.hypot(...p[k])-1)<1e-3);}
+  function ready(raw){
+    if(raw?.version!==VERSION||raw.status!=='completed'||raw.audit_status!=='passed'||raw.positions!==50||raw.control_positions!==10||raw.attempts_per_position!==1
+      ||raw.physics_substeps!==64||raw.planner_id!=='motion'||raw.training_performed!==false||raw.promoted!==false||!Number.isInteger(raw.checks_count)||raw.checks_count<1
+      ||!Array.isArray(raw.results)||raw.results.length!==60||!['report_sha256','audit_sha256','contract_sha256','positions_sha256','replay_manifest_sha256'].every(k=>hash(raw.provenance?.[k])))return false;
+    const ids=new Set(),cases=new Set(),coordinates=new Set();let fresh=0,preservation=0;
+    for(const row of raw.results){
+      if(!safe(row.id)||ids.has(row.id)||!['fresh','preservation'].includes(row.cohort)||cases.has(row.case)||!vector(row.bucket_xy_m,2)
+        ||!['admitted','released','capture','invalid_physics'].every(k=>typeof row[k]==='boolean')||!num(row.retention_s)
+        ||typeof row.outcome!=='string'||!row.outcome||row.reason!==undefined&&row.reason!==null&&typeof row.reason!=='string')return false;
+      if(row.cohort==='fresh'){if(!/^fresh-(0[1-9]|[1-4][0-9]|50)$/.test(row.case)||!num(row.planning_s))return false;fresh++;}
+      else{if(!/^(0[1-9]|10)$/.test(row.case)||row.planning_s!==null)return false;preservation++;}
+      const key=JSON.stringify(row.bucket_xy_m);if(coordinates.has(key))return false;
+      coordinates.add(key);ids.add(row.id);cases.add(row.case);
+      if(row.released&&!row.admitted||row.capture&&(!row.released||row.invalid_physics||row.retention_s<1-1e-12)
+        ||!row.released&&(row.capture||row.invalid_physics||row.retention_s!==0))return false;
+      if(row.admitted){if(!parameters(row.parameters)||!drivenReplayPointer(row)||!row.replay_url.startsWith(PREFIX))return false;}
+      else if(row.replay_url||row.replay_sha256||row.parameters!==null&&row.parameters!==undefined&&!parameters(row.parameters))return false;
+    }
+    return fresh===50&&preservation===10;
+  }
+  const count=(rows,test)=>rows.filter(test).length;
+  const outcome=row=>!row.admitted?'Setup declined':!row.released?'Release withheld':row.invalid_physics?'Invalid physics':row.capture?'Capture':'Released · no capture';
+  const totals=rows=>({attempts:rows.length,captures:count(rows,r=>r.capture),declined:count(rows,r=>!r.admitted),blocked:count(rows,r=>r.admitted&&!r.released),invalid:count(rows,r=>r.invalid_physics),misses:count(rows,r=>r.released&&!r.capture&&!r.invalid_physics),released:count(rows,r=>r.released)});
+  const cache=new WeakMap();
+  function render(root,raw,onReplay){
+    if(!root)return;root.hidden=raw?.version!==VERSION;if(root.hidden)return;
+    const signature=JSON.stringify(raw);if(cache.get(root)===signature)return;cache.set(root,signature);
+    const find=k=>root.querySelector(`[data-driven-fresh50="${k}"]`),doc=root.ownerDocument;
+    for(const k of ['counts','timing','positions','controls'])find(k).replaceChildren();
+    for(const k of ['status','summary','controls-summary','timing-note','scope','proof'])find(k).textContent='';
+    if(!ready(raw)){find('status').textContent='Fresh-position results await all 50 attempts, ten controls and independent audit.';return;}
+    const el=(parent,tag,text)=>{const n=doc.createElement(tag);if(text!==undefined)n.textContent=String(text);parent.append(n);return n;};
+    const table=(slot,head,rows)=>{const t=el(find(slot),'table'),h=el(el(t,'thead'),'tr'),b=el(t,'tbody');head.forEach(s=>{el(h,'th',s).scope='col';});rows.forEach(row=>{const tr=el(b,'tr');row.forEach((s,i)=>{const c=el(tr,i?'td':'th');if(typeof s==='function')s(c);else c.textContent=String(s);if(!i)c.scope='row';});});};
+    const fresh=raw.results.filter(r=>r.cohort==='fresh').sort((a,b)=>a.case.localeCompare(b.case)),controls=raw.results.filter(r=>r.cohort==='preservation').sort((a,b)=>a.case.localeCompare(b.case)),n=totals(fresh),c=totals(controls);
+    find('status').textContent='50 fresh positions complete · one frozen planner · measured arm motion · independently audited';
+    find('summary').textContent=`Captured ${n.captures}/50 first attempts (${(n.captures*2).toFixed(0)}%). All 50 requested positions stay in the denominator: ${n.declined} setup declines, ${n.blocked} withheld releases, ${n.invalid} invalid simulations and ${n.misses} other released misses. No retries or per-position tuning after observing the drop.`;
+    table('counts',['Observed result','Fresh positions / 50','Known controls / 10'],[['Captures',n.captures,c.captures],['Released',n.released,c.released],['Setup declined',n.declined,c.declined],['Release withheld',n.blocked,c.blocked],['Invalid physics',n.invalid,c.invalid],['Other released misses',n.misses,c.misses]]);
+    const times=fresh.map(r=>r.planning_s).sort((a,b)=>a-b),mean=times.reduce((a,b)=>a+b,0)/50,median=(times[24]+times[25])/2,p90=times[44];
+    table('timing',['Planning wall time · seconds','Measured across all 50 requests'],[['Mean',mean.toFixed(2)],['Median',median.toFixed(2)],['90th percentile',p90.toFixed(2)],['Maximum',times[49].toFixed(2)]]);
+    find('timing-note').textContent='Planning wall time includes all 50 planning calls, including declined setups. It excludes GPU queue wait and native arm motion/drop simulation. Known controls replay fixed settings and have no new planning time.';
+    const details=row=>cell=>{
+      el(cell,'p',outcome(row));if(row.reason)el(cell,'p',row.reason.replaceAll('_',' '));
+      if(row.replay_url&&typeof onReplay==='function'){const button=el(cell,'button','Replay full motion');button.type='button';button.onclick=()=>onReplay({...row,mode:'driven'});}
+      else el(cell,'p',row.admitted?'Replay callback unavailable':'No motion recorded');
+      if(row.parameters){const d=el(cell,'details');el(d,'summary','Exact requested setting');el(d,'pre',JSON.stringify({bucket_xy_m:row.bucket_xy_m,...row.parameters},null,2));}
+      const measurements=motionMeasurementRows(row);if(measurements.length){const d=el(cell,'details');el(d,'summary','Measured motion and settling');for(const [label,value] of measurements)el(d,'p',`${label}: ${value}`);}
+    };
+    const entry=row=>[`${row.case} · ${row.bucket_xy_m.map(v=>(v*1000).toFixed(1)).join(', ')} mm`,row.planning_s===null?'Fixed control':row.planning_s.toFixed(2),details(row)];
+    table('positions',['Fresh case · bucket X, Y','Plan · seconds','Observed outcome and recording'],fresh.map(entry));
+    find('controls-summary').textContent=`${c.captures}/10 known successful settings captured; ${c.declined} setup declines, ${c.blocked} withheld releases and ${c.invalid} invalid simulations. These ten checks are excluded from the fresh-position capture rate and planning timings.`;
+    table('controls',['Known case · bucket X, Y','Planning','Observed outcome and recording'],controls.map(entry));
+    find('scope').textContent='A frozen motion-aware planner adds three confirmed moving-arm settings and retains the current checked-shot fallback. This is one test on 50 new placements, not a matched comparison with an older planner or proof of coverage everywhere. Earlier results are unchanged. Both simulated arms follow checked paths and settle; ball carrying before release is idealized. Capture requires board-first rebound and one continuous second of whole-ball retention; later table, robot, rim and board contacts are allowed. No new model training, automatic default change, perception, grasping or hardware validation.';
+    const hashes=Object.entries(raw.provenance).filter(([key,value])=>key.endsWith('_sha256')&&hash(value)).map(([key,value])=>`${key}: ${value}`);
+    find('proof').textContent=`${raw.checks_count.toLocaleString()} independent checks. ${hashes.join('; ')}`;
+  }
+  return {drivenFresh50Ready:ready,renderDrivenFresh50:render};
+})();
