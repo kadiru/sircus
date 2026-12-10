@@ -167,7 +167,7 @@ def run(output, wait_s=300, batch_size=32):
                   admitted=len(prepared), setup_declined=len(slots(contract))-len(prepared), batches=len(groups)))
 
 
-def summarize(records):
+def summarize(records, *, cases=("04", "06")):
     def group(rows):
         return dict(requests=len(rows), admitted=sum(row["admitted"] for row in rows),
                     released=sum(row["audit"]["released"] for row in rows),
@@ -185,10 +185,10 @@ def summarize(records):
     return dict(overall=group(records), confirmation_groups=groups,
                 by_kind={kind: group([row for row in records if row["kind"] == kind]) for kind in sorted(KINDS)},
                 by_case=[dict(case=case, **group([row for row in records if row["case"] == case and row["kind"] != "preservation"]))
-                         for case in ("04", "06")])
+                         for case in cases])
 
 
-def audit(output):
+def audit(output, *, cases=("04", "06"), version=VERSION):
     from .driven_motion_audit import audit_motion, audit_flight
     from .driven_motion_study import audit_assets, native_identity
     from .driven_environment import PROTOCOL
@@ -246,11 +246,11 @@ def audit(output):
         elif slot["id"] not in records:
             raise ValueError("Incomplete native trial: " + slot["id"])
     ordered_records = [records[identifier] for identifier in ordered]
-    report = dict(version=VERSION, status="completed", stage=contract["stage"], contract_sha256=sha(output / "contract.json"),
-                  records=ordered_records, summary=summarize(ordered_records), physics_substeps=64,
+    report = dict(version=version, status="completed", stage=contract["stage"], contract_sha256=sha(output / "contract.json"),
+                  records=ordered_records, summary=summarize(ordered_records, cases=cases), physics_substeps=64,
                   training_performed=False, promoted=False, asset_verification=audit_assets(contract))
     atomic(output / "report.json", report)
-    atomic(output / "audit.json", dict(version=VERSION, status="passed", checks_count=checks_count,
+    atomic(output / "audit.json", dict(version=version, status="passed", checks_count=checks_count,
         contract_sha256=sha(output / "contract.json"), report_sha256=sha(output / "report.json"), evidence=evidence,
         summary=report["summary"]))
     return report
@@ -269,10 +269,10 @@ def audited_report(output):
     return contract, report, receipt
 
 
-def select_winners(records):
+def select_winners(records, *, cases=("04", "06")):
     """Predeclared deterministic ranking of screening captures, never test data."""
     winners = {}
-    for case in ("04", "06"):
+    for case in cases:
         eligible = [record for record in records if record["case"] == case and record["kind"] == "search"
                     and record["admitted"] and record["audit"]["capture"]
                     and record["audit"]["released"] and not record["audit"].get("invalid_physics", False)]
@@ -399,21 +399,39 @@ def parameters(slot):
     return result
 
 
-def publish(output, destination, confirmation=None):
+def publish(output, destination, confirmation=None, *, cases=("04", "06"),
+            display_version=DISPLAY_VERSION, replay_subdir="recovery-replays",
+            replay_endpoint="/api/driven-recovery-replays/",
+            replay_manifest_version="sircus-driven-recovery-replay-manifest-v1",
+            association_verifier=None, metadata=None, earlier_searches=(),
+            earlier_association_verifier=None, earlier_chain=False):
     output, destination = Path(output), Path(destination)
-    sources = [output] + ([Path(confirmation)] if confirmation is not None else [])
-    replay_dir = destination.parent / "recovery-replays"
+    earlier_searches = tuple(Path(path) for path in earlier_searches)
+    sources = list(earlier_searches) + [output] + ([Path(confirmation)] if confirmation is not None else [])
+    if len({path.resolve() for path in sources}) != len(sources):
+        raise ValueError("Published study directories must be distinct")
+    if earlier_searches and earlier_association_verifier is None:
+        raise ValueError("Earlier search publication needs an explicit provenance verifier")
+    replay_dir = destination.parent / replay_subdir
     replay_dir.mkdir(parents=True, exist_ok=True)
     replay_manifest, results, combined, provenance, total_checks = {}, [], [], [], 0
     search_contract = search_report = None
+    previous = []
     for directory in sources:
         contract, report, receipt = audited_report(directory)
-        if search_contract is None:
+        if directory in earlier_searches:
+            if contract["stage"] != "search":
+                raise ValueError("Earlier records must come from an audited search")
+            previous.append((directory, contract, report))
+        elif directory == output:
             if contract["stage"] != "search":
                 raise ValueError("The primary publication must be a search study")
             search_contract, search_report = contract, report
+            for index, prior in enumerate(previous):
+                successor = previous[index+1][1] if earlier_chain and index+1 < len(previous) else contract
+                earlier_association_verifier(*prior, successor)
         else:
-            verify_confirmation_association(output, search_contract, search_report, contract)
+            (association_verifier or verify_confirmation_association)(output, search_contract, search_report, contract)
         total_checks += receipt["checks_count"]
         provenance.append(dict(stage=contract["stage"], contract_sha256=sha(directory / "contract.json"),
                                report_sha256=sha(directory / "report.json"), audit_sha256=sha(directory / "audit.json")))
@@ -459,17 +477,21 @@ def publish(output, destination, confirmation=None):
                 else:
                     path.write_bytes(raw)
                 replay_manifest[identifier] = dict(file=path.name, sha256=sha(path))
-                result.update(replay_url="/api/driven-recovery-replays/"+identifier, replay_sha256=sha(path),
+                result.update(replay_url=replay_endpoint+identifier, replay_sha256=sha(path),
                     settle_gate=row["settle_gate"], approach_duration_s=row["approach_duration_s"],
                     settling_duration_s=row["settling_duration_s"], duration_s=row["motion_trace"]["frames"][-1]["time"])
             results.append(result)
             combined.append(record)
-    atomic(replay_dir / "manifest.json", dict(version="sircus-driven-recovery-replay-manifest-v1", replays=replay_manifest))
-    payload = dict(version=DISPLAY_VERSION, status="completed", audit_status="passed", phase="confirmation" if confirmation else "search",
-        physics_substeps=64, training_performed=False, promoted=False, results=results, summary=summarize(combined),
+    atomic(replay_dir / "manifest.json", dict(version=replay_manifest_version, replays=replay_manifest))
+    payload = dict(version=display_version, status="completed", audit_status="passed", phase="confirmation" if confirmation else "search",
+        physics_substeps=64, training_performed=False, promoted=False, results=results, summary=summarize(combined, cases=cases),
         checks_count=total_checks, provenance=dict(studies=provenance, **provenance[-1],
             replay_manifest_sha256=sha(replay_dir / "manifest.json")),
         interpretation="Targeted search and exact-setting repeats at previously inspected positions; not new policy training or unseen-position generalization")
+    if metadata:
+        if set(metadata) & set(payload):
+            raise ValueError("Publication metadata cannot replace audited fields")
+        payload.update(metadata)
     atomic(destination, payload)
     return payload
 

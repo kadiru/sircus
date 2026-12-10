@@ -69,7 +69,7 @@ const bucketBase = new THREE.Mesh(new THREE.CylinderGeometry(.079, .079, .008, 6
 bucketBase.rotation.x = Math.PI / 2; bucketBase.position.z = .004; bucketGroup.add(bucketBase);
 let sceneSpec = {}, report = {}, pending = false, activeRequest = null, currentTrajectory = [], playTime = 0, playing = false, pathLine;
 let drivenReplayEpoch = 0, drivenReplayAbort = null, loadDrivenReplay;
-let renderDrivenRecovery, renderDrivenMotionComparison, measuredMotionTrace, measuredMotionFrame, measuredMotionMarkers, motionMeasurementRows, currentMotion = null, lastMotionFrame = null;
+let renderDrivenLastMiss, renderDrivenRecovery, renderDrivenMotionComparison, measuredMotionTrace, measuredMotionFrame, measuredMotionMarkers, motionMeasurementRows, currentMotion = null, lastMotionFrame = null;
 let renderRevisedRuleInteractive, renderRevisedRuleComparison, renderUncertainFlight, renderBoardRecontact, renderConfirmedSeedDiagnosis, renderConfirmedSeedComparison, renderPlacementAim, renderRemainingTwo, renderNearbyFour, renderCheckedAlternatives, renderPostikRanker, renderPreservedShot, renderApproachComparison, renderBucketApproach, renderExpandedSelectorReplays, expandedSelectorReplayAssets, renderExpandedSelector, renderBoardFirst, physics = null, physicsViewerResult, physicsProgress, physicsPlannerHelp, physicsPreviewExplanation, savedPhysicsRecordings, clearanceExpansionSummary, neuralShotSummary, planningBudgetSummary, fastPlanningSummary, interactiveFastAcceptanceSummary, armCheckSpeedSummary, directPathFirstSummary, stalledReferenceSummary, hybridMissCorrectionSummary, boardPoseRecoverySummary, boardFallbackSummary, guardedBoardFallbackSummary, parallelBoardSummary, nearbyShotTransferSummary, remainingLinkClearanceSummary, clearShotRangeSummary, physicsSceneActive = false, physicsViewKey = '';
 let savedReplayRows = [], savedReplaySignature = '';
 const physicsSelected = () => $('mode').value === 'physics' && physics?.available === true;
@@ -1095,6 +1095,7 @@ async function loadStatus() {
     showRemainingLinkClearance();
     showClearShotRange();
     if (renderBoardFirst) renderBoardFirst($('boardFirstStudy'), report?.board_first_study);
+    if (renderDrivenLastMiss) renderDrivenLastMiss($('drivenLastMiss'), report?.driven_last_miss, replayDrivenLastMiss);
     if (renderDrivenRecovery) renderDrivenRecovery($('drivenRecovery'), report?.driven_recovery, replayDrivenRecovery);
     if (renderDrivenMotionComparison) renderDrivenMotionComparison($('drivenMotionComparison'), report?.driven_motion_comparison, replayDrivenComparison);
     if (renderRevisedRuleInteractive) renderRevisedRuleInteractive($('revisedRuleInteractive'), report?.revised_rule_interactive);
@@ -2023,6 +2024,9 @@ function showClearanceExpansion() {
   $('clearanceExpansionScope').textContent = view.scope;
   $('clearanceExpansionNext').textContent = view.next;
 }
+function replayDrivenLastMiss(row) {
+  return replayDrivenComparison(row,{statusId:'drivenLastMissReplayStatus',prefix:'driven-last-miss'});
+}
 function replayDrivenRecovery(row) {
   return replayDrivenComparison(row,{statusId:'drivenRecoveryReplayStatus',prefix:'driven-recovery'});
 }
@@ -2089,7 +2093,7 @@ function updatePhysics(snapshot) {
   if([...motionSelect.options].map(o=>o.value).join(',')!==motion.choices.join(','))motionSelect.replaceChildren(...motion.choices.map(id=>{const option=document.createElement('option');option.value=id;option.textContent=motionLabels[id];return option;}));
   motionSelect.value=physics.motionMode;
   $('physicsMotionHelp').textContent=physics.motionMode==='driven'?'Both arms follow checked paths in simulation. The ball is released only after motion and settling checks pass.':'Fallback: both arms are held at their checked final poses during the drop.';
-  $('physicsImplementationScope').textContent=physics.motionMode==='driven'?'Actuator-driven arm motion is simulated. The ball is carried kinematically before release; grasping and physical deployment are not tested.':'This selects shot endpoints. Grasping, collision-free transit and whole-arm motion are separate tasks.';
+  $('physicsImplementationScope').textContent='Held mode keeps the arms at checked end poses. Driven mode follows checked paths and settles before release. Ball carry is idealized; grasping and hardware are not tested.';
   $('physicsDropScope').textContent=physics.motionMode==='driven'?'Preview is a planned endpoint. Run one drop moves both simulated arms, checks settling, then releases only if accepted. Editing the scene requires a new plan.':'Preview ≠ capture. Both arms stay at the planned endpoints during the simulated drop. Editing the scene requires a new plan.';
 
   if (physicsSelected()) {
@@ -2130,6 +2134,7 @@ async function initializePhysics() {
     measuredMotionTrace = module.measuredMotionTrace; measuredMotionFrame = module.measuredMotionFrame;
     measuredMotionMarkers = module.measuredMotionMarkers;
     motionMeasurementRows = module.motionMeasurementRows;
+    renderDrivenLastMiss = module.renderDrivenLastMiss;
     renderDrivenRecovery = module.renderDrivenRecovery;
     renderDrivenMotionComparison = module.renderDrivenMotionComparison;
     loadDrivenReplay = module.loadDrivenReplay;
@@ -2188,6 +2193,7 @@ async function initializePhysics() {
     showRemainingLinkClearance();
     showClearShotRange();
     if (renderBoardFirst) renderBoardFirst($('boardFirstStudy'), report?.board_first_study);
+    if (renderDrivenLastMiss) renderDrivenLastMiss($('drivenLastMiss'), report?.driven_last_miss, replayDrivenLastMiss);
     if (renderDrivenRecovery) renderDrivenRecovery($('drivenRecovery'), report?.driven_recovery, replayDrivenRecovery);
     if (renderDrivenMotionComparison) renderDrivenMotionComparison($('drivenMotionComparison'), report?.driven_motion_comparison, replayDrivenComparison);
     if (renderRevisedRuleInteractive) renderRevisedRuleInteractive($('revisedRuleInteractive'), report?.revised_rule_interactive);
