@@ -41,9 +41,9 @@ COORDINATE_KEYS = frozenset(("bucket_xy_m", "bucket_xy", "coordinates", "exclusi
     "historical_coordinates", "train_layouts", "validation_layouts", "test_layouts",
     "train", "validation", "test", "usable_grid"))
 HISTORY_NAMES = frozenset(("contract.json", "study.json", "splits.json", "layouts.json", "grid.json",
-    "exclusions.json", "collection-plan.json", "plan.json", "test-plan.json", "choices.json",
+    "exclusions.json", "collection-plan.json", "collection-plans.json", "positions.json", "preview.json", "plan.json", "test-plan.json", "choices.json",
     "shot-library-rows.json", "confirmed-seeds.json", "driven-seeds.json", "summary.json",
-    "report.json", "results.json", "records.jsonl", "rows.jsonl", "shots.jsonl", "requests.jsonl"))
+    "report.json", "results.json", "request.json", "requests.json", "records.jsonl", "rows.jsonl", "shots.jsonl", "requests.jsonl"))
 SKIP_DIRS = frozenset((".git", "venv", ".venv", "__pycache__", "node_modules", "assets", "videos",
     "video", "frames", "motion-replays", "recovery-replays", "last-miss-replays", "fresh50-replays", "batches"))
 
@@ -64,8 +64,8 @@ def coordinates(value, result, coordinate_list=False):
             coordinates(item, result, coordinate_list)
 
 
-def history_inventory(roots, *, exclude=(), max_files=50000, max_bytes=4*1024**3,
-                      max_json_bytes=32*1024**2):
+def history_inventory(roots, *, exclude=(), max_files=50000, max_bytes=8*1024**3,
+                      max_json_bytes=128*1024**2):
     """Bound discovery to coordinate-bearing JSON metadata and streamed JSONL.
 
     Oversized dense reports are inventoried as skipped; oversized contracts or
@@ -73,6 +73,7 @@ def history_inventory(roots, *, exclude=(), max_files=50000, max_bytes=4*1024**3
     """
     points, files, skipped = set(), {}, []
     total, visited = 0, set()
+    parsed, duplicate_files = {}, {}
     exclusions = [Path(path).resolve() for path in exclude]
     for raw_root in roots:
         root = Path(raw_root).resolve()
@@ -100,21 +101,35 @@ def history_inventory(roots, *, exclude=(), max_files=50000, max_bytes=4*1024**3
                 total += size
                 if len(files)+1 > max_files or total > max_bytes:
                     raise ValueError("Historical metadata inventory exceeded its frozen resource budget")
-                h = hashlib.sha256()
+                bare_coordinates = "exclusion" in name or "layout" in name
                 if path.suffix == ".jsonl":
-                    with path.open("rb") as stream:
-                        for line in stream:
-                            h.update(line)
-                            if line.strip():
-                                coordinates(json.loads(line), points)
+                    checksum = sha(path)  # Stream hash first; repeated archives need no second parse.
+                    cache_key = (checksum, bare_coordinates)
+                    if cache_key not in parsed:
+                        h = hashlib.sha256()
+                        with path.open("rb") as stream:
+                            for line in stream:
+                                h.update(line)
+                                if line.strip():
+                                    coordinates(json.loads(line), points, coordinate_list=bare_coordinates)
+                        if h.hexdigest() != checksum:
+                            raise ValueError("Historical JSONL changed while reading: " + str(path))
                 else:
-                    raw = path.read_bytes(); h.update(raw)
-                    coordinates(json.loads(raw), points, coordinate_list="exclusion" in name)
-                files[str(resolved)] = h.hexdigest()
+                    raw = path.read_bytes()
+                    checksum = hashlib.sha256(raw).hexdigest()
+                    cache_key = (checksum, bare_coordinates)
+                    if cache_key not in parsed:
+                        coordinates(json.loads(raw), points, coordinate_list=bare_coordinates)
+                if cache_key in parsed:
+                    duplicate_files[str(resolved)] = parsed[cache_key]
+                else:
+                    parsed[cache_key] = str(resolved)
+                files[str(resolved)] = checksum
     if not points:
         raise ValueError("Historical coordinate inventory is empty")
     excluded = [list(xy) for xy in sorted(points)]
-    return dict(files_sha256=files, skipped=skipped, bytes_read=total,
+    return dict(files_sha256=files, skipped=skipped, metadata_bytes=total,
+        duplicate_files=duplicate_files, unique_payloads_parsed=len(parsed),
         excluded_coordinates_m=excluded, excluded_coordinates_sha256=digest(excluded),
         limits=dict(max_files=max_files, max_bytes=max_bytes, max_json_bytes=max_json_bytes),
         scope="Freshness against the inventoried coordinate metadata and its archived exclusion closures, not all possible past placements")

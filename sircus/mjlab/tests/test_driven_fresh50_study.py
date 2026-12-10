@@ -45,6 +45,38 @@ class Fresh50ContractTests(unittest.TestCase):
             self.assertEqual(len(result["files_sha256"]),2)
             self.assertEqual(result["files_sha256"][str((root/"contract.json").resolve())],sha(root/"contract.json"))
 
+    def test_identical_archived_libraries_parsed_once_but_every_path_is_bound(self):
+        with tempfile.TemporaryDirectory() as name:
+            root=Path(name)
+            raw=json.dumps(dict(original=[dict(bucket_xy_m=[.5,.6])],additions=[dict(bucket_xy_m=[.7,.8])]))
+            for label in ("archive-a","archive-b"):
+                folder=root/label;folder.mkdir();(folder/"shot-library-rows.json").write_text(raw)
+            result=study.history_inventory([root])
+            self.assertEqual(result["unique_payloads_parsed"],1)
+            self.assertEqual(len(result["duplicate_files"]),1)
+            self.assertEqual(len(result["files_sha256"]),2)
+            self.assertEqual(result["excluded_coordinates_m"],[[.5,.6],[.7,.8]])
+            self.assertEqual(result["metadata_bytes"],2*len(raw.encode()))
+
+    def test_bare_legacy_layout_coordinates_are_not_lost_to_dedup(self):
+        with tempfile.TemporaryDirectory() as name:
+            root=Path(name);raw="[[0.2,0.3],[0.4,0.5]]"
+            (root/"contract.json").write_text(raw);(root/"layouts.json").write_text(raw)
+            result=study.history_inventory([root])
+            self.assertEqual(result["excluded_coordinates_m"],[[.2,.3],[.4,.5]])
+            self.assertEqual(result["unique_payloads_parsed"],2)
+
+    def test_singular_interactive_request_coordinates_are_inventoried(self):
+        with tempfile.TemporaryDirectory() as name:
+            root=Path(name);folder=root/"evidence/interactive-random-id";folder.mkdir(parents=True)
+            (folder/"request.json").write_text('{"bucket_xy_m":[1.1,0.12]}')
+            (folder/"preview.json").write_text('{"bucket_xy_m":[1.2,0.13]}')
+            (root/"positions.json").write_text('[{"bucket_xy_m":[1.3,0.14]}]')
+            (root/"collection-plans.json").write_text('[{"bucket_xy_m":[1.4,0.15]}]')
+            result=study.history_inventory([root])
+            self.assertEqual(result["excluded_coordinates_m"],[[1.1,.12],[1.2,.13],[1.3,.14],[1.4,.15]])
+            self.assertEqual(len(result["files_sha256"]),4)
+
     def test_inventory_fails_closed_on_oversize_placement_contract(self):
         with tempfile.TemporaryDirectory() as name:
             root=Path(name);(root/"contract.json").write_text('{"bucket_xy_m":[1,2]}')

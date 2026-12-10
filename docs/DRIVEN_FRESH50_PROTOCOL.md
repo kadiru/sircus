@@ -25,7 +25,10 @@ Coordinate discovery reads selected JSON metadata and streamed JSONL from all
 three archived data roots. It imports previous exclusion closures, including
 `excluded_coordinates_m`. Dense trajectory/video/cache directories are excluded;
 oversized dense reports are listed as skipped. Oversized contracts/layouts and
-exceeded global discovery budgets fail closed. `history.json` lists every read
+exceeded global discovery budgets fail closed. The inventory allows at most
+50,000 files, 8 GiB of selected metadata, and 128 MiB per JSON document. Exact
+SHA256 duplicates are parsed once while every archived path/hash is retained.
+JSONL is read line by line; duplicate JSONL payloads only require a streaming hash. `history.json` lists every read
 file/hash and every size-based skip, so freshness is limited to that inventory.
 
 ## Exactly one decision and at most one drop at each new position
